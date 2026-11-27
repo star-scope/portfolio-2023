@@ -10,7 +10,7 @@ const MyApp: React.FC<AppProps> = ({ Component, pageProps }) => {
 
   useEffect(() => {
     const body = document.body;
-    const scrollablePages = ['/marquez', '/photography'];
+    const scrollablePages = ['/marquez', '/photography', '/library'];
     if (scrollablePages.includes(router.pathname)) {
       body.classList.add('scrollable-page');
     } else {
@@ -26,7 +26,7 @@ const MyApp: React.FC<AppProps> = ({ Component, pageProps }) => {
       <main>
         <Component {...pageProps} />
       </main>
-      {router.pathname !== '/marquez' && <Footer />}
+      {!['/marquez', '/library'].includes(router.pathname) && <Footer />}
     </div>
   );
 };

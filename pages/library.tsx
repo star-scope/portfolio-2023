@@ -1,0 +1,246 @@
+import React, { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import Head from 'next/head';
+import { Toaster, toast } from 'sonner';
+import type { GetServerSideProps } from 'next';
+
+// The lock screen is the same one the work page uses; sharing the stylesheet
+// keeps the two gates visually identical instead of drifting apart.
+import lockStyles from './work.module.css';
+import styles from '../src/components/library/library.module.css';
+
+import GamesTab from '../src/components/library/gamesTab';
+import GotyTab from '../src/components/library/gotyTab';
+import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../src/lib/libraryAuth';
+import { readLibrary } from '../src/lib/libraryStore';
+import { EMPTY_LIBRARY, type GotyByYear, type LibraryData, type LibraryGame } from '../src/lib/libraryTypes';
+
+interface LibraryPageProps {
+  initialHasAccess: boolean;
+  initialData: LibraryData | null;
+}
+
+export const getServerSideProps: GetServerSideProps<LibraryPageProps> = async (context) => {
+  const hasAccess = isValidLibraryAccessToken(context.req.cookies[LIBRARY_COOKIE_NAME]);
+
+  // Nothing about the collection reaches the browser without a valid cookie,
+  // so the password is doing real work rather than hiding rendered markup.
+  let initialData: LibraryData | null = null;
+  if (hasAccess) {
+    try {
+      initialData = await readLibrary();
+    } catch {
+      initialData = { ...EMPTY_LIBRARY };
+    }
+  }
+
+  return { props: { initialHasAccess: hasAccess, initialData } };
+};
+
+type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
+type TabId = 'games' | 'goty';
+
+const SAVE_DEBOUNCE_MS = 800;
+
+const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData }) => {
+  const [hasAccess, setHasAccess] = useState(initialHasAccess);
+  const [submitting, setSubmitting] = useState(false);
+  const [data, setData] = useState<LibraryData>(initialData ?? EMPTY_LIBRARY);
+  const [tab, setTab] = useState<TabId>('games');
+  const [saveState, setSaveState] = useState<SaveState>('idle');
+
+  // Edits should persist, but the first render and the unlock both set state
+  // without the user having changed anything, and saving then would write the
+  // data straight back over itself.
+  const skipNextSave = useRef(true);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handlePasswordSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const entered = (e.target as any).password.value;
+
+    if (entered.trim() === '') {
+      toast.dismiss();
+      toast.error('Please enter a password');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/auth/library', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: entered }),
+      });
+
+      if (response.ok) {
+        const body = await response.json();
+        skipNextSave.current = true;
+        setData(body.data ?? EMPTY_LIBRARY);
+        setHasAccess(true);
+        if (body.warning) {
+          toast.dismiss();
+          toast.error(`Unlocked, but storage is unavailable: ${body.warning}`);
+        }
+      } else {
+        const body = await response.json().catch(() => ({}));
+        toast.dismiss();
+        toast.error(body?.error === 'Incorrect password' ? 'Password Incorrect' : body?.error || 'Could not unlock');
+      }
+    } catch {
+      toast.dismiss();
+      toast.error('Something went wrong, please try again');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const save = useCallback(async (payload: LibraryData) => {
+    setSaveState('saving');
+    try {
+      const response = await fetch('/api/library/data', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      setSaveState(response.ok ? 'saved' : 'error');
+    } catch {
+      setSaveState('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasAccess) return;
+    if (skipNextSave.current) {
+      skipNextSave.current = false;
+      return;
+    }
+
+    setSaveState('dirty');
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => save(data), SAVE_DEBOUNCE_MS);
+
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [data, hasAccess, save]);
+
+  // A debounced save can still be pending when the tab closes, and losing an
+  // edit silently would be worse than a browser prompt.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (saveState === 'dirty' || saveState === 'saving') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [saveState]);
+
+  const setGames = useCallback((games: LibraryGame[]) => setData((d) => ({ ...d, games })), []);
+  const setGoty = useCallback((goty: GotyByYear) => setData((d) => ({ ...d, goty })), []);
+
+  const saveLabel: Record<SaveState, string> = {
+    idle: '',
+    dirty: 'UNSAVED',
+    saving: 'SAVING',
+    saved: 'SAVED',
+    error: 'SAVE FAILED',
+  };
+
+  const head = (
+    <Head>
+      <title>Library</title>
+      {/* Unlisted rather than secret, but there is no reason for it to turn up
+          in a search result for his name. */}
+      <meta name="robots" content="noindex, nofollow" />
+    </Head>
+  );
+
+  if (!hasAccess) {
+    return (
+      <>
+        {head}
+        <div className={lockStyles.passwordWrapper}>
+          <img id="logo" src="/images/Logo.png" alt="Logo" />
+          <h1 id="section1">PLEASE ENTER PASSWORD</h1>
+          <form className={lockStyles.form} onSubmit={handlePasswordSubmit}>
+            <input className={lockStyles.input} id="section2" type="password" name="password" />
+            <div className={lockStyles.buttonWrapper} id="section3">
+              <button className={lockStyles.button} type="submit" disabled={submitting}>
+                SUBMIT
+              </button>
+            </div>
+          </form>
+          <Toaster
+            toastOptions={{ className: 'toast' }}
+            position="top-right"
+            richColors
+            closeButton
+            theme="dark"
+          />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {head}
+      <div className={styles.page}>
+        <div className={styles.topBar}>
+          <h1 className={styles.pageTitle}>LIBRARY</h1>
+          <span
+            className={`${styles.saveState} ${saveState === 'dirty' ? styles.saveStateDirty : ''} ${
+              saveState === 'error' ? styles.saveStateError : ''
+            }`}
+          >
+            {saveLabel[saveState]}
+          </span>
+        </div>
+
+        <div className={styles.tabs}>
+          <button
+            type="button"
+            className={`${styles.tab} ${tab === 'games' ? styles.tabActive : ''}`}
+            onClick={() => setTab('games')}
+          >
+            GAMES
+          </button>
+          <button
+            type="button"
+            className={`${styles.tab} ${tab === 'goty' ? styles.tabActive : ''}`}
+            onClick={() => setTab('goty')}
+          >
+            GOTY
+          </button>
+        </div>
+
+        {tab === 'games' ? (
+          <GamesTab games={data.games} onChange={setGames} />
+        ) : (
+          <GotyTab goty={data.goty} games={data.games} onChange={setGoty} />
+        )}
+
+        {/* RAWG's terms require a visible, linked credit on any page using their
+            data or images. */}
+        <p className={styles.credit}>
+          GAME DATA AND ARTWORK FROM{' '}
+          <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
+            RAWG
+          </a>
+        </p>
+
+        <Toaster
+          toastOptions={{ className: 'toast' }}
+          position="top-right"
+          richColors
+          closeButton
+          theme="dark"
+        />
+      </div>
+    </>
+  );
+};
+
+export default LibraryPage;
