@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
@@ -117,10 +117,6 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
   );
   const [draft, setDraft] = useState<Draft | null>(null);
   const years = gotyYears();
-
-  // Built once rather than searched per slot: the board holds 135 of them and
-  // the library is a few hundred entries.
-  const libraryIds = useMemo(() => new Set(games.map((g) => g.id)), [games]);
 
   const picksFor = (year: number): GotyPick[] => goty[String(year)] || [];
 
@@ -521,15 +517,10 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                         justDropped.current = false;
                         return;
                       }
-                      // A pick whose game has since left the library has no
-                      // page to open, and routing there used to answer with a
-                      // 404. The slot's own dialog is offered instead, which
-                      // is where it can be repointed or cleared.
-                      if (!libraryIds.has(pick.gameId)) {
-                        openSlot(year, rank);
-                        return;
-                      }
-                      // Otherwise the game, the same as a card on the grid.
+                      // Always the game, the same as a card on the grid. A
+                      // pick whose game has left the library has no page and
+                      // will answer 404; the slot's own unrank button is how
+                      // one of those gets cleared.
                       router.push(`/library/${encodeURIComponent(pick.gameId)}`);
                     }}
                   >
