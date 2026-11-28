@@ -10,8 +10,10 @@ const MyApp: React.FC<AppProps> = ({ Component, pageProps }) => {
 
   useEffect(() => {
     const body = document.body;
+    // startsWith, because a game's own page is /library/[id] and wants the
+    // same treatment as the library it belongs to.
     const scrollablePages = ['/marquez', '/photography', '/library'];
-    if (scrollablePages.includes(router.pathname)) {
+    if (scrollablePages.some((p) => router.pathname === p || router.pathname.startsWith(`${p}/`))) {
       body.classList.add('scrollable-page');
     } else {
       body.classList.remove('scrollable-page');
@@ -26,7 +28,9 @@ const MyApp: React.FC<AppProps> = ({ Component, pageProps }) => {
       <main>
         <Component {...pageProps} />
       </main>
-      {!['/marquez', '/library'].includes(router.pathname) && <Footer />}
+      {!['/marquez', '/library'].some(
+        (p) => router.pathname === p || router.pathname.startsWith(`${p}/`)
+      ) && <Footer />}
     </div>
   );
 };

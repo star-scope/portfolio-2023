@@ -36,3 +36,5 @@ next-env.d.ts
 
 # local data for the /library page in development
 .library-dev.json
+.library-art/
+.next-verify

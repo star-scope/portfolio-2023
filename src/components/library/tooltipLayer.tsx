@@ -1,4 +1,11 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+// useLayoutEffect has no meaning on the server and React says so loudly. This
+// component renders nothing until a pointer has moved, so the server pass is
+// always null and the warning is pure noise -- but silencing it by reaching
+// for useEffect on the client too would let the bubble paint once in the
+// wrong place before being measured.
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { createPortal } from 'react-dom';
 import styles from './library.module.css';
 
@@ -85,7 +92,7 @@ const TooltipLayer: React.FC = () => {
 
   // Measured once it is in the document but before the browser paints it, so
   // it never appears in the wrong place first.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!tip || !bubble.current) return;
     const box = bubble.current.getBoundingClientRect();
     const below = tip.top - box.height - GAP < EDGE;

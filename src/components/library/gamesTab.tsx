@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
 import Dropdown from './dropdown';
 import GameCard from './gameCard';
 import PlatformPicker from './platformPicker';
+import ArtUpload from './artUpload';
 import {
   ALL_GENRES,
   ALL_PLATFORMS,
   GENRE_GROUPS,
+  coverUrl,
   genreLabel,
   matchesSearch,
   PLATFORM_GROUPS,
@@ -32,10 +35,11 @@ interface GamesTabProps {
 // Anything never looked up: undefined poster means it has not been tried.
 function needsBackfill(g: LibraryGame): boolean {
   return (
-    g.poster === undefined ||
+    (g.poster === undefined && !g.customArt) ||
     (g.availablePlatforms?.length ?? 0) === 0 ||
     (g.genres?.length ?? 0) === 0 ||
-    (g.studios?.length ?? 0) === 0
+    (g.studios?.length ?? 0) === 0 ||
+    g.metacritic === undefined
   );
 }
 
@@ -55,17 +59,19 @@ function hasAnythingToBackfill(games: LibraryGame[], done: Set<string>): boolean
   return games.some((g) => needsBackfill(g) && !done.has(g.id));
 }
 
-type SortKey = 'added' | 'name' | 'year' | 'oldest' | 'rating';
+type SortKey = 'added' | 'name' | 'year' | 'oldest' | 'rating' | 'critic';
 
 const SORTS: { id: SortKey; label: string }[] = [
   { id: 'year', label: 'NEWEST RELEASE' },
   { id: 'oldest', label: 'OLDEST RELEASE' },
   { id: 'name', label: 'NAME A-Z' },
+  { id: 'critic', label: 'BEST REVIEWED' },
   { id: 'rating', label: 'MY RATING' },
   { id: 'added', label: 'RECENTLY ADDED' },
 ];
 
 const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) => {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [studioFilter, setStudioFilter] = useState<string>('all');
@@ -191,6 +197,19 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     sorted.sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name);
       if (sort === 'rating') return (b.rating ?? -1) - (a.rating ?? -1);
+      // Best reviewed first. An unscored game is not a zero-scoring one, so
+      // rather than sinking it to the bottom of a hundred-point scale it is
+      // grouped at the end and ordered by name, which is what makes this
+      // useful against a backlog: the ones worth playing next come first and
+      // the unknowns stay together instead of being salted through the list.
+      if (sort === 'critic') {
+        const left = a.metacritic ?? null;
+        const right = b.metacritic ?? null;
+        if (left === null && right === null) return a.name.localeCompare(b.name);
+        if (left === null) return 1;
+        if (right === null) return -1;
+        return right - left || a.name.localeCompare(b.name);
+      }
       if (sort === 'added') return b.addedAt - a.addedAt;
       // Games with no known release date sort last either way, rather than
       // leading the list because an empty string compares low.
@@ -307,7 +326,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
             // hard and for good reason, but that means widening the payload
             // would otherwise be masked by replies cached before the new
             // field existed, which is how studios first came back empty.
-            const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}&v=2`);
+            const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}&v=3`);
             if (!response.ok) continue;
             const body = await response.json();
             if (stopped) return;
@@ -318,7 +337,14 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
             }
             if (Array.isArray(body.genres) && body.genres.length > 0) patch.genres = body.genres;
             if (Array.isArray(body.studios)) patch.studios = body.studios;
-            patch.poster = typeof body.poster === 'string' ? body.poster : null;
+            if ('metacritic' in body) {
+              patch.metacritic = typeof body.metacritic === 'number' ? body.metacritic : null;
+            }
+            // Never over a hand-picked image. The whole reason one was
+            // uploaded is that what the lookup found was no good.
+            if (!gamesRef.current.find((g) => g.id === id)?.customArt) {
+              patch.poster = typeof body.poster === 'string' ? body.poster : null;
+            }
             updateGameById(id, patch);
           } catch {
             // A gap left unfilled is not worth interrupting anything for.
@@ -336,6 +362,20 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     // in does not immediately restart the sweep.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [games.map((g) => g.id).join(',')]);
+
+  // The game page has no editor of its own; its edit button comes back here
+  // with the id in the query. Cleared from the URL once open, so a refresh or
+  // a shared link does not reopen a dialog nobody asked for.
+  useEffect(() => {
+    const requested = router.query.edit;
+    if (typeof requested !== 'string') return;
+    if (!games.some((g) => g.id === requested)) return;
+    setShowAllPlatforms(false);
+    setReplacing(false);
+    setEditingId(requested);
+    router.replace('/library', undefined, { shallow: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.query.edit, games.length]);
 
   const openEditor = (id: string) => {
     setShowAllPlatforms(false);
@@ -619,7 +659,13 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
         <div className={styles.grid}>
           {visible.map((game) => {
             const status = STATUS_BY_ID[game.status];
-            return <GameCard key={game.id} game={game} onOpen={openEditor} />;
+            return (
+              <GameCard
+                key={game.id}
+                game={game}
+                onOpen={(id) => router.push(`/library/${encodeURIComponent(id)}`)}
+              />
+            );
           })}
         </div>
       )}
@@ -707,6 +753,20 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               stores={editing.stores}
             />
 
+            <ArtUpload
+              gameId={editing.id}
+              currentArt={editing.poster ?? coverUrl(editing.cover, 'card')}
+              hasCustomArt={Boolean(editing.customArt)}
+              onUploaded={(url) =>
+                updateGame(editing.id, { poster: url, customArt: true })
+              }
+              onCleared={() =>
+                // Back to undefined rather than null: null is the recorded
+                // answer "there is no Steam capsule for this", which would
+                // stop the backfill ever looking again.
+                updateGame(editing.id, { poster: undefined, customArt: false })
+              }
+            />
 
             <span className={styles.fieldLabel}>GENRES</span>
             {GENRE_GROUPS.map((group) => (

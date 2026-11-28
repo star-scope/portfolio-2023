@@ -1486,3 +1486,303 @@
     overflow-x: auto;
   }
 }
+
+/* ---------- a single game's page ---------- */
+
+.gameTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.backLink {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #6a6a6a;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #cccccc;
+}
+
+.editAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #171717;
+  border: 1px solid #242424;
+  border-radius: 999px;
+  color: #888888;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 8px 15px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.editAction:hover {
+  color: #cccccc;
+  border-color: #3a3a3a;
+}
+
+/* Key art the full width of the page, with the title sitting on it. */
+.gameHero {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #141414;
+  border: 1px solid #1f1f1f;
+  margin-bottom: 26px;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.gameHeroArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Key art is busy, and the title has to stay readable over whatever part of
+     it happens to be behind the text. */
+  filter: saturate(1.05);
+}
+
+/* The art is faded into the page rather than cropped against it, so the
+   bottom edge is a gradient instead of a line. */
+.gameHeroFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 17, 17, 0.1) 0%,
+    rgba(17, 17, 17, 0.55) 45%,
+    rgba(17, 17, 17, 0.93) 100%
+  );
+}
+
+.gameHeroBody {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  padding: 26px;
+  width: 100%;
+}
+
+.gamePoster {
+  width: 132px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+}
+
+.gameHeadline {
+  min-width: 0;
+}
+
+.gameTitle {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 34px;
+  color: #f0f0f0;
+}
+
+.gameSubtitle {
+  margin: 0 0 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #9a9a9a;
+}
+
+.gameTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* A row of numbers that can be read at a glance and compared between games. */
+.gameStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.gameStat {
+  position: relative;
+  background: #151515;
+  border: 1px solid #1f1f1f;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gameStatLabel {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #5a5a5a;
+}
+
+.gameStatValue {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #d8d8d8;
+}
+
+.gameStatValueSmall {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #d8d8d8;
+}
+
+.gameSection {
+  margin-bottom: 28px;
+}
+
+.gameSectionTitle {
+  margin: 0 0 12px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: #5a5a5a;
+}
+
+.gameDescription {
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 22px;
+  color: #a8a8a8;
+}
+
+.gameDescription p {
+  margin: 0 0 14px;
+}
+
+.gameMeta {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #8a8a8a;
+}
+
+.gameEmpty {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #5a5a5a;
+}
+
+.gameLink {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #00a9fb;
+  text-decoration: none;
+}
+
+.gameLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .gameHeroBody {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .gamePoster {
+    width: 104px;
+  }
+
+  .gameTitle {
+    font-size: 23px;
+    line-height: 27px;
+  }
+}
+
+/* ---------- custom cover art ---------- */
+
+.artRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.artPreview {
+  width: 86px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #1c1c1c;
+  border: 1px solid #262626;
+  flex-shrink: 0;
+  display: block;
+}
+
+.artSide {
+  min-width: 0;
+  flex: 1;
+}
+
+.artSpec {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #cccccc;
+}
+
+.artHint {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 17px;
+  color: #6a6a6a;
+}
+
+.artButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.artError {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: #e06a6a;
+}
+
+/* Reachable by the keyboard and to screen readers, out of the way visually.
+   display: none would take the file input out of the tab order and stop the
+   label-free button from being able to open it. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

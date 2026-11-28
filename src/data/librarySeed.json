@@ -1,6 +1,5778 @@
 {
   "games": [
     {
+      "id": "25057",
+      "name": "Wii Sports",
+      "released": "2006-11-19",
+      "cover": "https://media.rawg.io/media/games/173/1739bdc5c33e85a0fa54b499a173690b.jpg",
+      "status": "completed",
+      "platforms": [
+        "Wii"
+      ],
+      "availablePlatforms": [
+        "Wii"
+      ],
+      "stores": [
+        "Nintendo Store"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858919779
+    },
+    {
+      "id": "24901",
+      "name": "Wii Play",
+      "released": "2007-02-12",
+      "cover": "https://media.rawg.io/media/screenshots/d19/d1927887af067fc1d763a99dfe653f35.jpg",
+      "status": "completed",
+      "platforms": [
+        "Wii"
+      ],
+      "availablePlatforms": [
+        "Wii"
+      ],
+      "stores": [
+        "Nintendo Store"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858906888
+    },
+    {
+      "id": "26002",
+      "name": "Wii Sports Resort",
+      "released": "2009-07-26",
+      "cover": "https://media.rawg.io/media/screenshots/472/472c6954864d52a7681e7c8ef3d3a94b.jpg",
+      "status": "completed",
+      "platforms": [
+        "Wii"
+      ],
+      "availablePlatforms": [
+        "Wii"
+      ],
+      "stores": [
+        "Nintendo Store"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858886602
+    },
+    {
+      "id": "959817",
+      "name": "Wuthering Waves",
+      "released": "2024-05-22",
+      "cover": "https://media.rawg.io/media/screenshots/910/9105352cbef7c8156e334a200d5c9aa8.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "iOS",
+        "Android",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "Steam",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858313988,
+      "studios": [
+        "KURO GAMES"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3513350/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "776267",
+      "name": "Viewfinder",
+      "released": "2023-07-17",
+      "cover": "https://media.rawg.io/media/games/bee/beeefcd4af46510aec135d098d03bf72.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox Series S/X",
+        "Nintendo Switch",
+        "PlayStation 5",
+        "PC",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "GOG",
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858290911,
+      "studios": [
+        "Sad Owl Studios",
+        "Thunderful Publishing"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1382070/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "61232",
+      "name": "Swarmlake",
+      "released": "2018-03-12",
+      "cover": "https://media.rawg.io/media/screenshots/197/19795ccd6cfcbd7305b5ec9baf59fb18.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858274056,
+      "studios": [
+        "Dominique Grieshofer"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/793350/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "2188",
+      "name": "The Room Three",
+      "released": "2015-11-04",
+      "cover": "https://media.rawg.io/media/screenshots/4d0/4d0019048c722dee6e4f8dbd4e6b1914.jpeg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "Android",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play",
+        "App Store"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858248329,
+      "studios": [
+        "Fireproof Games",
+        "Fireproof Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/456750/library_600x900.jpg",
+      "metacritic": 90
+    },
+    {
+      "id": "5916",
+      "name": "The Room Two",
+      "released": "2013-12-12",
+      "cover": "https://media.rawg.io/media/games/212/212da454bc72d30d8a8c0c89922cbef4.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "PC",
+        "iOS"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play",
+        "App Store"
+      ],
+      "genres": [
+        "Indie",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858242382,
+      "studios": [
+        "Fireproof Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/425580/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "2020",
+      "name": "The Room",
+      "released": "2012-09-19",
+      "cover": "https://media.rawg.io/media/games/dd6/dd66543e244d63598252c0116a98ba1c.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "PC",
+        "iOS",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play",
+        "Nintendo Store",
+        "App Store"
+      ],
+      "genres": [
+        "Indie",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858220994,
+      "studios": [
+        "Fireproof Games",
+        "Team17 Digital"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/288160/library_600x900.jpg",
+      "metacritic": 73
+    },
+    {
+      "id": "61415",
+      "name": "Pummel Party",
+      "released": "2018-09-20",
+      "cover": "https://media.rawg.io/media/screenshots/c96/c968a71ce3529528065cc27385c1e0a9.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858211159,
+      "studios": [
+        "Rebuilt Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/880940/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "274480",
+      "name": "Mortal Kombat 11",
+      "released": "2019-04-22",
+      "cover": "https://media.rawg.io/media/games/eb5/eb514db62d397c64288160d5bd8fd67a.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "Xbox One",
+        "PC",
+        "PlayStation 4",
+        "Xbox Series S/X",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Nintendo Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fighting"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858189257,
+      "studios": [
+        "NetherRealm Studios",
+        "QLOC",
+        "Shiver Games",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/976310/library_600x900.jpg",
+      "metacritic": 82
+    },
+    {
+      "id": "769683",
+      "name": "Helen Keller Simulator",
+      "released": "2022-04-14",
+      "cover": "https://media.rawg.io/media/screenshots/299/299d90265f031bbde7872652b0e969c9.jpg",
+      "status": "hundred",
+      "platforms": [],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "itch.io"
+      ],
+      "genres": [
+        "Simulation",
+        "Educational"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858126347,
+      "studios": [
+        "Kxffie"
+      ],
+      "poster": null,
+      "metacritic": null
+    },
+    {
+      "id": "9459",
+      "name": "House Flipper",
+      "released": "2018-05-16",
+      "cover": "https://media.rawg.io/media/screenshots/dd9/dd91beec6add2a49038d62d67fd0733f.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Nintendo Switch",
+        "PlayStation 4",
+        "Xbox One",
+        "iOS",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Nintendo Store",
+        "Steam",
+        "App Store",
+        "GOG"
+      ],
+      "genres": [
+        "Adventure",
+        "Simulation",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858102309,
+      "studios": [
+        "Ultimate Games",
+        "Empyrean",
+        "Ruslan Visaitov",
+        "PlayWay",
+        "Frozen District"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/613100/library_600x900.jpg",
+      "metacritic": 62
+    },
+    {
+      "id": "987205",
+      "name": "green ogre gives you terrible life advice and dies",
+      "released": "2024-08-12",
+      "cover": "https://media.rawg.io/media/screenshots/a38/a3838a9960c7d5ec0824be65581aea75.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858083414,
+      "studios": [
+        "forster82"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3007170/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "16552",
+      "name": "Dead Bits",
+      "released": "2014-06-07",
+      "cover": "https://media.rawg.io/media/screenshots/e17/e170c8d8082a31897e38cfd3cbd9c1e6.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858062096,
+      "studios": [
+        "Microblast Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/303390/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "9811",
+      "name": "DayZ",
+      "released": "2013-12-16",
+      "cover": "https://media.rawg.io/media/games/7d7/7d7c89793578f721df56022c6cf53bb0.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Massively Multiplayer",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858046365,
+      "studios": [
+        "Bohemia Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/221100/library_600x900.jpg",
+      "metacritic": 44
+    },
+    {
+      "id": "10997",
+      "name": "de Blob",
+      "released": "2008-09-22",
+      "cover": "https://media.rawg.io/media/screenshots/b53/b5369b0c2b182122a65a868aa2aaae01.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "Wii"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Wii",
+        "Nintendo Switch",
+        "PC",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "GOG",
+        "Nintendo Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual",
+        "Indie",
+        "Platformer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795858037980,
+      "studios": [
+        "THQ Nordic",
+        "Blue Tongue Entertainment",
+        "THQ",
+        "Nordic Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/532320/library_600x900.jpg",
+      "metacritic": 70
+    },
+    {
+      "id": "10434",
+      "name": "VRMark",
+      "released": "2016-11-03",
+      "cover": "https://media.rawg.io/media/screenshots/176/1760e5d5e859714441ed1e9c5f1e0cac.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857999324,
+      "studios": [
+        "Futuremark"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/464170/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "349920",
+      "name": "VirtualCast",
+      "released": "2019-07-29",
+      "cover": "https://media.rawg.io/media/screenshots/be7/be77784b0750959bb3f91fd4f4de6426.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857964395,
+      "studios": [
+        "VirtualCast"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/947890/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "17475",
+      "name": "Star Wars: Trials on Tatooine",
+      "released": "2016-07-18",
+      "cover": "https://media.rawg.io/media/screenshots/3eb/3eb66904f7de7c252673a280ea8bd2c8.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857944398,
+      "studios": [
+        "ILMxLAB"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/381940/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "9789",
+      "name": "Google Earth VR",
+      "released": "2016-11-16",
+      "cover": "https://media.rawg.io/media/screenshots/e46/e467e49e03b95b4733c44303d0102cb3.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Simulation",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857902161,
+      "studios": [
+        "Google"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/348250/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10020",
+      "name": "Arizona Sunshine",
+      "released": "2016-12-06",
+      "cover": "https://media.rawg.io/media/games/a1b/a1b735e48a08900f9e80a0ffa9f41e74.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857862557,
+      "studios": [
+        "Vertigo Games",
+        "Jaywalkers Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/342180/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "335384",
+      "name": "Portal Stories: VR",
+      "released": "2016-05-27",
+      "cover": null,
+      "status": "played",
+      "platforms": [],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [],
+      "genres": [
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857832350,
+      "studios": [
+        "Prism Studios"
+      ],
+      "poster": null,
+      "metacritic": null
+    },
+    {
+      "id": "19709",
+      "name": "Half-Life 2: Episode Two",
+      "released": "2007-10-10",
+      "cover": "https://media.rawg.io/media/games/198/1988a337305e008b41d7f536ce9b73f6.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "macOS",
+        "PC",
+        "Linux",
+        "Xbox 360"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857771125,
+      "studios": [
+        "Valve Software",
+        "NVIDIA Lightspeed Studios",
+        "Valve",
+        "Buka Entertainment",
+        "NVIDIA"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/420/library_600x900.jpg",
+      "metacritic": 90
+    },
+    {
+      "id": "19710",
+      "name": "Half-Life 2: Episode One",
+      "released": "2006-06-01",
+      "cover": "https://media.rawg.io/media/games/7a2/7a2500ee8b2c0e1ff268bb4479463dea.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "Linux",
+        "macOS",
+        "PC",
+        "Xbox 360"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857761677,
+      "studios": [
+        "Valve Software",
+        "NVIDIA Lightspeed Studios",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/380/library_600x900.jpg",
+      "metacritic": 87
+    },
+    {
+      "id": "11279",
+      "name": "Day of Defeat: Source",
+      "released": "2005-09-26",
+      "cover": "https://media.rawg.io/media/games/bff/bff7d82316cddea9541261a045ba008a.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857751259,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/300/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "19410",
+      "name": "Day of Defeat",
+      "released": "2003-05-01",
+      "cover": "https://media.rawg.io/media/games/ccc/ccc0d5396e3331d58e5eb58a6a1fa1b7.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857742298,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/30/library_600x900.jpg",
+      "metacritic": 79
+    },
+    {
+      "id": "18613",
+      "name": "Counter-Strike: Condition Zero",
+      "released": "2004-03-01",
+      "cover": "https://media.rawg.io/media/games/8bd/8bd24e3c15354a9555bb1437fe555a69.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "macOS",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857720342,
+      "studios": [
+        "Valve Software",
+        "Turtle Rock Studios",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/80/library_600x900.jpg",
+      "metacritic": 65
+    },
+    {
+      "id": "19301",
+      "name": "Counter-Strike",
+      "released": "2000-11-01",
+      "cover": "https://media.rawg.io/media/games/9c4/9c47f320eb73c9a02d462e12f6206b26.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox",
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857710964,
+      "studios": [
+        "Valve Software",
+        "Turtle Rock Studios",
+        "Ritual Entertainment",
+        "Barking Dog Studios",
+        "Valve",
+        "Sierra On-Line",
+        "Microsoft Game Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/10/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "748414",
+      "name": "Aperture Desk Job",
+      "released": "2022-03-01",
+      "cover": "https://media.rawg.io/media/games/acc/acc3de7aaa850ad998d49b15f8901e23.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857690741,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1902490/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "16543",
+      "name": "LEGO Batman",
+      "released": "2008-09-23",
+      "cover": "https://media.rawg.io/media/games/9f7/9f750cb69a31a42648f45e3681abed3a.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "Wii"
+      ],
+      "availablePlatforms": [
+        "Nintendo DS",
+        "macOS",
+        "PC",
+        "PSP",
+        "PlayStation 3",
+        "Xbox 360",
+        "Wii",
+        "PlayStation 2",
+        "Xbox One"
+      ],
+      "stores": [
+        "Epic Games",
+        "Xbox Store",
+        "GOG",
+        "Nintendo Store",
+        "PlayStation Store",
+        "Steam",
+        "Xbox 360 Store",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "Family"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857663072,
+      "studios": [
+        "Traveller's Tales",
+        "TT Fusion",
+        "Feral Interactive",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/21000/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "15856",
+      "name": "STAR WARS - X-Wing Special Edition",
+      "released": "2015-04-28",
+      "cover": "https://media.rawg.io/media/screenshots/3fa/3fa178b060f618576f7d59849a086880.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857637057,
+      "studios": [
+        "Lucasfim",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/354430/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10871",
+      "name": "STAR WARS: TIE Fighter Special Edition",
+      "released": "2015-04-28",
+      "cover": "https://media.rawg.io/media/screenshots/71c/71c5da4df97e92d838bcd3f0f3614af2.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857618911,
+      "studios": [
+        "Totally Games",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/355250/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "3439",
+      "name": "Life is Strange",
+      "released": "2015-01-29",
+      "cover": "https://media.rawg.io/media/games/562/562553814dd54e001a541e4ee83a591c.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "PC",
+        "Linux",
+        "PlayStation 3",
+        "macOS",
+        "Xbox 360",
+        "Android",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "GOG",
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Google Play",
+        "Xbox 360 Store",
+        "App Store"
+      ],
+      "genres": [
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857521681,
+      "studios": [
+        "DONTNOD Entertainment",
+        "Square Enix",
+        "Feral Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/319630/library_600x900.jpg",
+      "metacritic": 83
+    },
+    {
+      "id": "17576",
+      "name": "Batman: Arkham City - Game of the Year Edition",
+      "released": "2012-09-07",
+      "cover": "https://media.rawg.io/media/games/c50/c5085506fe4b5e20fc7aa5ace842c20b.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Xbox 360",
+        "Xbox One",
+        "PlayStation 3",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Epic Games",
+        "Steam",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857473920,
+      "studios": [
+        "Feral Interactive",
+        "Rocksteady Studios",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/200260/library_600x900.jpg",
+      "metacritic": 91
+    },
+    {
+      "id": "2235",
+      "name": "Batman: Arkham Origins",
+      "released": "2013-10-25",
+      "cover": "https://media.rawg.io/media/games/fc3/fc30790a3b3c738d7a271b02c1e26dc2.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 3",
+        "PC",
+        "Android",
+        "Xbox 360"
+      ],
+      "stores": [
+        "App Store",
+        "GOG",
+        "Steam",
+        "PlayStation Store",
+        "Nintendo Store",
+        "Xbox 360 Store",
+        "Google Play"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857453750,
+      "studios": [
+        "Warner Bros. Interactive",
+        "Splash Damage"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/209000/library_600x900.jpg",
+      "metacritic": 74
+    },
+    {
+      "id": "3287",
+      "name": "Batman: Arkham Knight",
+      "released": "2015-06-23",
+      "cover": "https://media.rawg.io/media/games/310/3106b0e012271c5ffb16497b070be739.jpg",
+      "status": "completed",
+      "platforms": [
+        "PlayStation 4",
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Nintendo Switch",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "PlayStation Store",
+        "Epic Games",
+        "GOG",
+        "Xbox Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857404459,
+      "studios": [
+        "Rocksteady Studios",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/208650/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "17572",
+      "name": "Batman: Arkham Asylum Game of the Year Edition",
+      "released": "2010-03-26",
+      "cover": "https://media.rawg.io/media/games/fd8/fd882c8267a44621a0de6f9cec77ae90.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 3",
+        "PC",
+        "PlayStation 4",
+        "Xbox 360"
+      ],
+      "stores": [
+        "Epic Games",
+        "Steam",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Platformer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857383464,
+      "studios": [
+        "Feral Interactive",
+        "Rocksteady Studios",
+        "Square Enix",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/35140/library_600x900.jpg",
+      "metacritic": 91
+    },
+    {
+      "id": "59677",
+      "name": "Lethal League Blaze",
+      "released": "2018-10-24",
+      "cover": "https://media.rawg.io/media/games/2ae/2ae1c72fcdf0d9fa2e950129c1ce7880.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "Steam",
+        "Xbox Store",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Sports",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857355914,
+      "studios": [
+        "Team Reptile",
+        "Reptile Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/553310/library_600x900.jpg",
+      "metacritic": 82
+    },
+    {
+      "id": "818074",
+      "name": "FPS Chess",
+      "released": "2022-07-16",
+      "cover": "https://media.rawg.io/media/screenshots/8a0/8a0f29116ef52247c6aaaf59ee6e1b01.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Strategy",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857343297,
+      "studios": [
+        "Meta Fork",
+        "DigiPen Institute of Technology"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2021910/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "7712",
+      "name": "Zoo Tycoon",
+      "released": "2001-10-17",
+      "cover": "https://media.rawg.io/media/screenshots/5db/5dbf8a9f7e1c166e010b7685b27ce13b.jpg",
+      "status": "completed",
+      "platforms": [],
+      "availablePlatforms": [
+        "Xbox 360",
+        "Xbox One",
+        "macOS",
+        "Nintendo DS",
+        "PC"
+      ],
+      "stores": [
+        "Xbox 360 Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Strategy",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857308803,
+      "studios": [
+        "Frontier Developments",
+        "Blue Fang Games",
+        "Microsoft Studios"
+      ],
+      "poster": null,
+      "metacritic": 68
+    },
+    {
+      "id": "58561",
+      "name": "Zoo Tycoon: Ultimate Animal Collection",
+      "released": "2018-09-14",
+      "cover": "https://media.rawg.io/media/screenshots/4a7/4a70c734fd9919a5ca0406f56abcc3d5.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC"
+      ],
+      "stores": [
+        "Xbox Store",
+        "Steam"
+      ],
+      "genres": [
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857301924,
+      "studios": [
+        "Frontier Developments",
+        "Asobo Studios",
+        "Microsoft Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/613880/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "42187",
+      "name": "The Sims 4",
+      "released": "2014-09-02",
+      "cover": "https://media.rawg.io/media/games/e44/e445335e611b4ccf03af71fffcbd30a4.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "macOS",
+        "PC",
+        "Xbox One",
+        "Xbox Series S/X"
+      ],
+      "stores": [
+        "Steam",
+        "Xbox Store",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Strategy",
+        "Simulation",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857284697,
+      "studios": [
+        "Electronic Arts",
+        "Maxis"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222670/library_600x900.jpg",
+      "metacritic": 67
+    },
+    {
+      "id": "10297",
+      "name": "Sid Meier’s Civilization VI",
+      "released": "2016-10-20",
+      "cover": "https://media.rawg.io/media/games/997/997ab4d67e96fb20a4092383477d4463.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "PC",
+        "macOS",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch",
+        "Linux"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Epic Games",
+        "Steam",
+        "Nintendo Store",
+        "App Store"
+      ],
+      "genres": [
+        "Strategy",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857278450,
+      "studios": [
+        "Aspyr Media",
+        "Firaxis",
+        "2K Games",
+        "Aspyr"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/289070/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "10065",
+      "name": "Cities: Skylines",
+      "released": "2015-03-10",
+      "cover": "https://media.rawg.io/media/games/25c/25c4776ab5723d5d735d8bf617ca12d9.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC",
+        "macOS",
+        "Linux",
+        "Nintendo Switch",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Nintendo Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Strategy",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857265403,
+      "studios": [
+        "Colossal Order",
+        "Paradox Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/255710/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "4331",
+      "name": "Sonic Generations",
+      "released": "2011-11-01",
+      "cover": "https://media.rawg.io/media/games/9a1/9a18c226cf379272c698f26d2b79b3da.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Nintendo 3DS",
+        "Xbox 360",
+        "PlayStation 3",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Nintendo Store",
+        "Xbox 360 Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Arcade",
+        "Family",
+        "Platformer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857245868,
+      "studios": [
+        "SEGA",
+        "Sonic Team",
+        "Devil's Details"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/71340/library_600x900.jpg",
+      "metacritic": 77
+    },
+    {
+      "id": "490",
+      "name": "The Turing Test",
+      "released": "2016-08-30",
+      "cover": "https://media.rawg.io/media/games/b90/b90af2554ee2660b2bf79afdabeea30b.jpg",
+      "status": "playing",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "PC",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Nintendo Store",
+        "Xbox Store",
+        "Steam"
+      ],
+      "genres": [
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857224503,
+      "studios": [
+        "Bulkhead Interactive",
+        "Square Enix"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/499520/library_600x900.jpg",
+      "metacritic": 74
+    },
+    {
+      "id": "12929",
+      "name": "The Talos Principle",
+      "released": "2014-12-11",
+      "cover": "https://media.rawg.io/media/games/948/948fe7f00b6cba8472f5ecd07a455077.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "iOS",
+        "PC",
+        "macOS",
+        "Linux",
+        "Nintendo Switch",
+        "Android"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "Epic Games",
+        "Xbox Store",
+        "Steam",
+        "Google Play",
+        "App Store"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857210523,
+      "studios": [
+        "Devolver Digital",
+        "Croteam",
+        "GHI Media"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/257510/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "23458",
+      "name": "SUPERHOT VR",
+      "released": "2017-05-25",
+      "cover": "https://media.rawg.io/media/screenshots/65e/65e41ec8f819b718adb4286b16df45e5.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "itch.io",
+        "Steam",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Simulation",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857192855,
+      "studios": [
+        "SUPERHOT Team",
+        "SUPERHOT"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/617830/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "22992",
+      "name": "STAR WARS: X-Wing vs. TIE Fighter",
+      "released": "1997-04-16",
+      "cover": "https://media.rawg.io/media/screenshots/f8c/f8c860df0a6826108bb31eea4919e30c.jpg",
+      "status": "backlog",
+      "platforms": [],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "GOG"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857173950,
+      "studios": [
+        "Lucasfilm",
+        "Disney Interactive"
+      ],
+      "poster": null,
+      "metacritic": null
+    },
+    {
+      "id": "1002691",
+      "name": "Star Wars Zero Company",
+      "released": "2026-08-27",
+      "cover": "https://media.rawg.io/media/games/dae/dae6fd03dd5edbf15b193f20bec3cd58.jpg",
+      "status": "completed",
+      "platforms": [],
+      "availablePlatforms": [
+        "PlayStation 5",
+        "PC",
+        "Xbox Series S/X"
+      ],
+      "stores": [],
+      "genres": [
+        "Strategy"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857136097,
+      "studios": [],
+      "poster": null,
+      "metacritic": null
+    },
+    {
+      "id": "15854",
+      "name": "STAR WARS - X-Wing Alliance",
+      "released": "1999-02-28",
+      "cover": "https://media.rawg.io/media/screenshots/e22/e223324f42af56a3b4f5dd93444f78ec.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857106386,
+      "studios": [
+        "Totally Games",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/361670/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "15860",
+      "name": "STAR WARS: The Force Unleashed II",
+      "released": "2010-10-25",
+      "cover": "https://media.rawg.io/media/games/693/693952316d4b90984a92e7ab0f5c9b81.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 3",
+        "Xbox One",
+        "Nintendo DS",
+        "Xbox 360",
+        "PC",
+        "Wii"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Xbox 360 Store",
+        "GOG",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857078781,
+      "studios": [
+        "Aspyr Media",
+        "LucasArts Entertainment",
+        "Lucasfilm",
+        "Red Fly Studio",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32500/library_600x900.jpg",
+      "metacritic": 59
+    },
+    {
+      "id": "15861",
+      "name": "STAR WARS - The Force Unleashed Ultimate Sith Edition",
+      "released": "2009-12-15",
+      "cover": "https://media.rawg.io/media/games/b2d/b2db4496b084b235742cf6e9894bbf36.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "Xbox 360",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857051707,
+      "studios": [
+        "Aspyr Media",
+        "LucasArts Entertainment",
+        "Aspyr",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32430/library_600x900.jpg",
+      "metacritic": 65
+    },
+    {
+      "id": "15853",
+      "name": "STAR WARS Starfighter",
+      "released": "2001-02-18",
+      "cover": "https://media.rawg.io/media/screenshots/0d1/0d1c5bbec6febd7fdfcb0c6f5a172110.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 2",
+        "PlayStation 3",
+        "Xbox 360",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "GOG",
+        "Xbox 360 Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795857008166,
+      "studios": [
+        "Sony Interactive Entertainment",
+        "LucasArts Entertainment",
+        "Lucasfilm",
+        "Secret Level",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32350/library_600x900.jpg",
+      "metacritic": 71
+    },
+    {
+      "id": "35561",
+      "name": "Star Wars: Republic Commando",
+      "released": "2005-03-01",
+      "cover": "https://media.rawg.io/media/games/b1d/b1de33eca64ad293702d9554f5ac5cd5.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "Xbox One",
+        "Xbox",
+        "Nintendo Switch",
+        "PlayStation 4",
+        "PlayStation 5",
+        "PC"
+      ],
+      "stores": [
+        "Xbox Store",
+        "Nintendo Store",
+        "Steam",
+        "GOG",
+        "Xbox 360 Store",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856971456,
+      "studios": [
+        "LucasArts Entertainment",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6000/library_600x900.jpg",
+      "metacritic": 78
+    },
+    {
+      "id": "30525",
+      "name": "Star Wars: Rebellion",
+      "released": "1998-02-27",
+      "cover": "https://media.rawg.io/media/screenshots/6bf/6bf0a770665068bf497a4c808a473730.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "GOG",
+        "Steam"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856955923,
+      "studios": [
+        "Lucasfilm",
+        "Coolhand Interactive",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/441550/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11970",
+      "name": "Star Wars Jedi Knight: Jedi Academy",
+      "released": "2003-09-16",
+      "cover": "https://media.rawg.io/media/games/7e8/7e8890a662539b1bdefcf57409aef765.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "Xbox One",
+        "PC",
+        "macOS",
+        "Nintendo Switch",
+        "PlayStation 4",
+        "Xbox"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Nintendo Store",
+        "Xbox 360 Store",
+        "Steam",
+        "GOG",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856805209,
+      "studios": [
+        "Aspyr Media",
+        "Raven Software",
+        "Lucasfilm",
+        "Aspyr",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6020/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "12018",
+      "name": "Star Wars Jedi Knight II: Jedi Outcast",
+      "released": "2002-03-01",
+      "cover": "https://media.rawg.io/media/games/0a5/0a56e2bb9ce95359e69ff9689c553a45.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "PC",
+        "macOS",
+        "PlayStation 4",
+        "Classic Macintosh",
+        "Xbox",
+        "GameCube"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "PlayStation Store",
+        "App Store",
+        "Steam",
+        "GOG",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856797569,
+      "studios": [
+        "Aspyr Media",
+        "Raven Software",
+        "Lucasfilm",
+        "Aspyr",
+        "Activision Blizzard",
+        "Disney Interactive",
+        "LucasArts Entertainment",
+        "small",
+        "(Mac)"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6030/library_600x900.jpg",
+      "metacritic": 89
+    },
+    {
+      "id": "15852",
+      "name": "STAR WARS Jedi Knight - Mysteries of the Sith",
+      "released": "1998-02-17",
+      "cover": "https://media.rawg.io/media/screenshots/3ee/3ee387f0e1681ec4c7f082ce371ce904.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856784533,
+      "studios": [
+        "LucasArts Entertainment",
+        "Activision Blizzard",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32390/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11975",
+      "name": "STAR WARS Jedi Knight: Dark Forces II",
+      "released": "1997-09-30",
+      "cover": "https://media.rawg.io/media/screenshots/841/841b827812b7e2bf8b00cd200f35406d.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856772613,
+      "studios": [
+        "LucasArts Entertainment",
+        "Lucasfilm",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32380/library_600x900.jpg",
+      "metacritic": 91
+    },
+    {
+      "id": "15851",
+      "name": "Star Wars: Dark Forces",
+      "released": "1995-02-28",
+      "cover": "https://media.rawg.io/media/games/5ad/5ad8b055d14c14fd626d5eb42f218bc6.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Classic Macintosh",
+        "PlayStation",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856761379,
+      "studios": [
+        "Sony Interactive Entertainment",
+        "LucasArts Entertainment",
+        "Lucasfilm",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32400/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "15850",
+      "name": "STAR WARS Galactic Battlegrounds Saga",
+      "released": "2001-11-08",
+      "cover": "https://media.rawg.io/media/screenshots/de3/de3dba52972b129f3f01365fbab5feb5_FuRTucc.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Strategy"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856740255,
+      "studios": [
+        "Lucasfilm",
+        "Ensemble Studios",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/356500/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "15857",
+      "name": "STAR WARS Empire at War - Gold Pack",
+      "released": "2010-05-25",
+      "cover": "https://media.rawg.io/media/screenshots/6c3/6c3cea606428109394ef18fbf7f3d8b5.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Strategy"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856728723,
+      "studios": [
+        "Lucasfilm",
+        "Petroglyph",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32470/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "50686",
+      "name": "Star Wars: Droid Repair Bay",
+      "released": "2017-12-06",
+      "cover": "https://media.rawg.io/media/screenshots/f62/f62af7f69a022d39311c194321b62893.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856703619,
+      "studios": [
+        "ILMxLAB",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/726910/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "2900",
+      "name": "Star Wars Bounty Hunter",
+      "released": "2002-11-19",
+      "cover": "https://media.rawg.io/media/screenshots/3fe/3fe7e18172056da6734e327f84cf74ae.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 2",
+        "GameCube",
+        "PlayStation 4",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "GOG",
+        "Steam",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856639041,
+      "studios": [
+        "Aspyr Media",
+        "LucasArts Entertainment",
+        "Disney Interactive Studios",
+        "Aspyr",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2419090/library_600x900.jpg",
+      "metacritic": 65
+    },
+    {
+      "id": "13886",
+      "name": "Star Wars: Battlefront II (2005)",
+      "released": "2005-10-30",
+      "cover": "https://media.rawg.io/media/games/662/6625a20ca1d13699ee7c191b20a02408.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox",
+        "PSP",
+        "PlayStation 2",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG",
+        "Xbox 360 Store",
+        "PlayStation Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856600311,
+      "studios": [
+        "Electronic Arts",
+        "LucasArts Entertainment",
+        "Lucasfilm",
+        "Pandemic Studios",
+        "Disney Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6060/library_600x900.jpg",
+      "metacritic": 78
+    },
+    {
+      "id": "11425",
+      "name": "SPORE",
+      "released": "2008-09-04",
+      "cover": "https://media.rawg.io/media/games/cae/caeb9d0cb154124b132d51861735431e.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Simulation",
+        "Family"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856582116,
+      "studios": [
+        "Maxis",
+        "Electronic Arts"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/17390/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "14606",
+      "name": "Ricochet",
+      "released": "2000-11-01",
+      "cover": "https://media.rawg.io/media/screenshots/120/120d930368bc171c42f9caab94e33c65.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856553508,
+      "studios": [
+        "Valve Software",
+        "Nathaniel Stauffer",
+        "Michael Stauffer",
+        "Valve",
+        "Nix Studio"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/60/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "324199",
+      "name": "Quake II RTX",
+      "released": "2019-06-05",
+      "cover": "https://media.rawg.io/media/screenshots/e6e/e6eb9e747fd7021dba6073e0cab30c91.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856535899,
+      "studios": [
+        "Lightspeed Studios™",
+        "NVIDIA"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1089130/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "43078",
+      "name": "Portal Stories: Mel",
+      "released": "2015-06-25",
+      "cover": "https://media.rawg.io/media/games/9e5/9e5b25a276f9248c36c0fd78288738ce.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856509101,
+      "studios": [
+        "Prism Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/317400/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "975600",
+      "name": "Portal: Revolution",
+      "released": "2024-01-06",
+      "cover": "https://media.rawg.io/media/screenshots/b87/b870833fac4f5ab50afbe997a330e2a5.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856494259,
+      "studios": [],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/601360/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "854354",
+      "name": "Portal with RTX",
+      "released": "2022-12-08",
+      "cover": "https://media.rawg.io/media/screenshots/f72/f728954e667e580ba2ac507db226ae48.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856463231,
+      "studios": [
+        "Lightspeed Studios™",
+        "NVIDIA"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2012840/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "13536",
+      "name": "Portal",
+      "released": "2007-10-09",
+      "cover": "https://media.rawg.io/media/games/7fa/7fa0b586293c5861ee32490e953a4996.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "Android",
+        "PlayStation 3",
+        "Xbox 360",
+        "Linux",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856404612,
+      "studios": [
+        "Valve Software",
+        "NVIDIA Lightspeed Studios",
+        "Valve",
+        "Buka Entertainment",
+        "NVIDIA",
+        "CyberFront"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/400/library_600x900.jpg",
+      "metacritic": 90
+    },
+    {
+      "id": "28201",
+      "name": "Metro Exodus",
+      "released": "2019-02-13",
+      "cover": "https://media.rawg.io/media/games/152/152e788b7504aa2753c86dae912fb34c.jpg",
+      "status": "completed",
+      "platforms": [
+        "Epic Games"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 5",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "GOG",
+        "Steam",
+        "Xbox Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856360401,
+      "studios": [
+        "4A Games",
+        "Deep Silver"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/412020/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "3603",
+      "name": "Metro 2033 Redux",
+      "released": "2014-08-25",
+      "cover": "https://media.rawg.io/media/games/4fb/4fb548e4816c84d1d70f1a228fb167cc.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch",
+        "PC",
+        "macOS",
+        "Linux"
+      ],
+      "stores": [
+        "Epic Games",
+        "Nintendo Store",
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam",
+        "GOG",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856354655,
+      "studios": [
+        "Deep Silver",
+        "4A Games",
+        "Fishlabs Entertainment",
+        "Koch Media",
+        "FISHLABS"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/286690/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "3604",
+      "name": "Metro: Last Light Redux",
+      "released": "2014-08-25",
+      "cover": "https://media.rawg.io/media/games/7a4/7a45e4cdc5b07f316d49cf147b083b27.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "PC",
+        "Linux",
+        "Xbox One",
+        "PlayStation 4",
+        "macOS"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "PlayStation Store",
+        "Steam",
+        "GOG",
+        "Xbox Store",
+        "App Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856336608,
+      "studios": [
+        "Deep Silver",
+        "4A Games",
+        "Fishlabs Entertainment",
+        "Koch Media",
+        "FISHLABS"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/287390/library_600x900.jpg",
+      "metacritic": 76
+    },
+    {
+      "id": "58134",
+      "name": "Marvel's Spider-Man",
+      "released": "2018-09-07",
+      "cover": "https://media.rawg.io/media/games/9aa/9aa42d16d425fa6f179fc9dc2f763647.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "PlayStation 4"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856311005,
+      "genres": [
+        "Action"
+      ],
+      "studios": [
+        "Insomniac Games",
+        "Sony Interactive Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/library_600x900.jpg",
+      "metacritic": 87
+    },
+    {
+      "id": "663742",
+      "name": "Marvel's Spider-Man Remastered",
+      "released": "2020-11-12",
+      "cover": "https://media.rawg.io/media/games/5f1/5f1399f755ed3a40b04a9195f4c06be5.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Epic Games",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856284989,
+      "studios": [
+        "Insomniac Games",
+        "Nixxes software",
+        "Sony Interactive Entertainment",
+        "PlayStation PC"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "616765",
+      "name": "Marvel's Guardians of the Galaxy",
+      "released": "2021-10-26",
+      "cover": "https://media.rawg.io/media/games/708/7080e6c87e0825cb02888bf3c44b3889.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "Nintendo Switch",
+        "PC",
+        "PlayStation 4",
+        "Xbox Series S/X",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856268652,
+      "studios": [
+        "Eidos Montreal",
+        "Square Enix"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1088850/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11148",
+      "name": "The Lab",
+      "released": "2016-04-05",
+      "cover": "https://media.rawg.io/media/screenshots/d33/d331d95adf10b44ee3678129020bc31f.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856250304,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/450390/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "18614",
+      "name": "Half-Life: Source",
+      "released": "2004-06-01",
+      "cover": "https://media.rawg.io/media/games/d54/d54f0267a042f44c032d8ca264584ecf.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "PC",
+        "macOS"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856219467,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/280/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "21265",
+      "name": "Half-Life: Opposing Force",
+      "released": "1999-11-19",
+      "cover": "https://media.rawg.io/media/games/110/1106ebafac87cc573161f1f4f16e84cf.jpeg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856210387,
+      "studios": [
+        "Gearbox Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/50/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11935",
+      "name": "Half-Life Deathmatch: Source",
+      "released": "2006-05-01",
+      "cover": "https://media.rawg.io/media/games/174/174fabfca02d5730531bab2153a7dfcb.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856201102,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/360/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "19103",
+      "name": "Half-Life 2: Lost Coast",
+      "released": "2005-10-27",
+      "cover": "https://media.rawg.io/media/games/b7b/b7b8381707152afc7d91f5d95de70e39.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856185837,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/340/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "19542",
+      "name": "Half-Life: Blue Shift",
+      "released": "2001-06-01",
+      "cover": "https://media.rawg.io/media/games/4cb/4cb463b5588adc672124fb041f09e91c.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC",
+        "Dreamcast"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856132213,
+      "studios": [
+        "Gearbox Software",
+        "Valve",
+        "Sierra On-Line"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/130/library_600x900.jpg",
+      "metacritic": 71
+    },
+    {
+      "id": "11936",
+      "name": "Half-Life 2: Deathmatch",
+      "released": "2004-11-01",
+      "cover": "https://media.rawg.io/media/games/ec3/ec3a7db7b8ab5a71aad622fe7c62632f.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856082542,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/320/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "18080",
+      "name": "Half-Life",
+      "released": "1998-11-19",
+      "cover": "https://media.rawg.io/media/games/6c5/6c55e22185876626881b76c11922b073.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC",
+        "Dreamcast",
+        "PlayStation 2"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856052221,
+      "studios": [
+        "Valve Software",
+        "Gearbox Software",
+        "Valve",
+        "Sierra Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/70/library_600x900.jpg",
+      "metacritic": 96
+    },
+    {
+      "id": "13554",
+      "name": "Fallout",
+      "released": "1997-09-30",
+      "cover": "https://media.rawg.io/media/games/14a/14a83c56ff668baaced6e8c8704b6391.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Classic Macintosh",
+        "PC",
+        "Linux",
+        "macOS"
+      ],
+      "stores": [
+        "Epic Games",
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795856040828,
+      "studios": [
+        "Black Isle Studios",
+        "Interplay Entertainment",
+        "Bethesda Softworks",
+        "Interplay Productions",
+        "MacPlay"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/38400/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "58777",
+      "name": "DOOM Eternal",
+      "released": "2020-03-19",
+      "cover": "https://media.rawg.io/media/games/3ea/3ea3c9bbd940b6cb7f2139e42d3d443f.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "GOG",
+        "PlayStation Store",
+        "Xbox Store",
+        "Nintendo Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855927958,
+      "studios": [
+        "Bethesda Softworks",
+        "id Software",
+        "Bethesda Game Studios",
+        "Panic Button",
+        "Virtuos",
+        "Nerve Software"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/782330/library_600x900.jpg",
+      "metacritic": 86
+    },
+    {
+      "id": "1447",
+      "name": "Deus Ex: Mankind Divided",
+      "released": "2016-08-22",
+      "cover": "https://media.rawg.io/media/games/00d/00d374f12a3ab5f96c500a2cfa901e15.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "PC",
+        "Xbox One",
+        "macOS",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "GOG",
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855917208,
+      "studios": [
+        "Eidos Montreal",
+        "Square Enix",
+        "Feral Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/337000/library_600x900.jpg",
+      "metacritic": 83
+    },
+    {
+      "id": "441",
+      "name": "Deus Ex: The Fall",
+      "released": "2013-07-10",
+      "cover": "https://media.rawg.io/media/games/24d/24df5a8d70c80c15dade8304dd4370a5.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "Android",
+        "PC"
+      ],
+      "stores": [
+        "App Store",
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855907564,
+      "studios": [
+        "N-Fusion Interactive",
+        "Square Enix"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/258180/library_600x900.jpg",
+      "metacritic": 45
+    },
+    {
+      "id": "3876",
+      "name": "Deus Ex: Human Revolution - Director's Cut",
+      "released": "2013-10-22",
+      "cover": "https://media.rawg.io/media/games/a12/a12f806432cb385bc286f0935c49cd14.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Wii U",
+        "PC",
+        "macOS",
+        "Xbox 360",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "App Store",
+        "GOG",
+        "Steam",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855895960,
+      "studios": [
+        "Feral Interactive",
+        "Eidos Montreal",
+        "Square Enix"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/238010/library_600x900.jpg",
+      "metacritic": 91
+    },
+    {
+      "id": "22859",
+      "name": "Deus Ex 2: Invisible War",
+      "released": "2003-12-01",
+      "cover": "https://media.rawg.io/media/screenshots/ca0/ca06700d8184f451b99396c23b4ffbe4.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox"
+      ],
+      "stores": [
+        "GOG",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855888455,
+      "studios": [
+        "Ion Storm",
+        "Square Enix",
+        "Eidos Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6920/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "13913",
+      "name": "Deus Ex: Game of the Year Edition",
+      "released": "2000-06-22",
+      "cover": "https://media.rawg.io/media/screenshots/67e/67e5be6ad7a555248f50bd367e9a071c.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PlayStation 2",
+        "PlayStation 3",
+        "PC"
+      ],
+      "stores": [
+        "GOG",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855874336,
+      "studios": [
+        "Ion Storm",
+        "Square Enix"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/6910/library_600x900.jpg",
+      "metacritic": 90
+    },
+    {
+      "id": "20405",
+      "name": "Deathmatch Classic",
+      "released": "2001-06-01",
+      "cover": "https://media.rawg.io/media/screenshots/b04/b042f8a7d3d9f8fe61d5af5d47ab6088.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855860308,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/40/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11693",
+      "name": "CAT Interstellar",
+      "released": "2015-08-28",
+      "cover": "https://media.rawg.io/media/screenshots/d82/d820b4f07efdb3dc7e97f98b0241d44a.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Linux",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855829321,
+      "studios": [
+        "Ionized Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/384740/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "50675",
+      "name": "Bridge Constructor Portal",
+      "released": "2017-12-19",
+      "cover": "https://media.rawg.io/media/games/cc2/cc2a1f137e7166adebe419cbcc86d207.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch",
+        "Linux",
+        "PC",
+        "macOS",
+        "Android",
+        "iOS"
+      ],
+      "stores": [
+        "GOG",
+        "Nintendo Store",
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam",
+        "Google Play",
+        "App Store"
+      ],
+      "genres": [
+        "Strategy",
+        "Simulation",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855806119,
+      "studios": [
+        "Headup Games",
+        "ClockStone"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/684410/library_600x900.jpg",
+      "metacritic": 78
+    },
+    {
+      "id": "15426",
+      "name": "Black Mesa",
+      "released": "2020-03-06",
+      "cover": "https://media.rawg.io/media/games/009/009e4e84975d6a60173ec1199db25aa3.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855780744,
+      "studios": [
+        "Crowbar Collective"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/362890/library_600x900.jpg",
+      "metacritic": 86
+    },
+    {
+      "id": "4427",
+      "name": "BioShock 2",
+      "released": "2010-02-09",
+      "cover": "https://media.rawg.io/media/games/157/15742f2f67eacff546738e1ab5c19d20.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 3",
+        "Xbox 360",
+        "macOS",
+        "PC",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "App Store",
+        "Xbox Store",
+        "Steam",
+        "PlayStation Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855768271,
+      "studios": [
+        "Feral Interactive",
+        "2K",
+        "Digital Extremes",
+        "2K Australia",
+        "2K Marin",
+        "2K China",
+        "2K Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/8850/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "349677",
+      "name": "Aperture Hand Lab",
+      "released": "2019-06-25",
+      "cover": "https://media.rawg.io/media/screenshots/b31/b3148a269a65f8adb546bd39c4d26dd4.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855748606,
+      "studios": [
+        "Cloudhead Games",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/868020/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "3556",
+      "name": "Alien: Isolation",
+      "released": "2014-10-05",
+      "cover": "https://media.rawg.io/media/games/daa/daaee07fcb40744d90cf8142f94a241f.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "PlayStation 4"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "Nintendo Switch",
+        "Android",
+        "iOS",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "GOG",
+        "Steam",
+        "PlayStation Store",
+        "App Store",
+        "Xbox 360 Store",
+        "Xbox Store",
+        "Epic Games",
+        "Google Play",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855684351,
+      "studios": [
+        "Feral Interactive",
+        "SEGA",
+        "Creative Assembly"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/214490/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "59352",
+      "name": "ACE COMBAT 7: SKIES UNKNOWN",
+      "released": "2019-01-18",
+      "cover": "https://media.rawg.io/media/games/c28/c2802dffd26db3d5af8244044fa1e78c.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Simulation",
+        "Arcade"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855665769,
+      "studios": [
+        "BANDAI NAMCO Entertainment America",
+        "Bandai Namco Entertainment",
+        "Project Aces",
+        "BANDAI NAMCO Entertainment US"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/502500/library_600x900.jpg",
+      "metacritic": 79
+    },
+    {
+      "id": "20511",
+      "name": "TrackMania Nations Forever",
+      "released": "2008-04-16",
+      "cover": "https://media.rawg.io/media/screenshots/81f/81f0b4cb49329b57b6e949d272d09263.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Racing"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855649528,
+      "studios": [
+        "Nadeo",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/11020/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "1017395",
+      "name": "Star Wars: Galactic Racer",
+      "released": "2026-10-06",
+      "cover": "https://media.rawg.io/media/games/553/5536c25da9711a39a5c4d752361de551.jpg",
+      "status": "playing",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 5",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Racing"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855630164,
+      "studios": [
+        "Fuse Games",
+        "Secret Mode"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/4078430/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "313754",
+      "name": "MotoGP 19",
+      "released": "2019-06-06",
+      "cover": "https://media.rawg.io/media/games/3dd/3ddf5ce9c9e58b830922a2d026153561.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Simulation",
+        "Sports",
+        "Racing"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855617932,
+      "studios": [
+        "Milestone"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/984780/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "3191",
+      "name": "Mad Max",
+      "released": "2015-08-31",
+      "cover": "https://media.rawg.io/media/games/d7d/d7d33daa1892e2468cd0263d5dfc957e.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4",
+        "Xbox 360",
+        "Linux",
+        "macOS"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam",
+        "Xbox 360 Store",
+        "App Store",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855606504,
+      "studios": [
+        "Avalanche Studios",
+        "Feral Interactive",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/234140/library_600x900.jpg",
+      "metacritic": 73
+    },
+    {
+      "id": "20406",
+      "name": "Team Fortress Classic",
+      "released": "1999-04-01",
+      "cover": "https://media.rawg.io/media/games/abd/abdb7e589f0a8ccd36c0582673120b1e.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855575976,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/20/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "11859",
+      "name": "Team Fortress 2",
+      "released": "2007-10-10",
+      "cover": "https://media.rawg.io/media/games/46d/46d98e6910fbc0706e2948a7cc9b10c5.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855569214,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/440/library_600x900.jpg",
+      "metacritic": 92
+    },
+    {
+      "id": "752",
+      "name": "SMITE",
+      "released": "2015-08-19",
+      "cover": "https://media.rawg.io/media/games/cc7/cc77035eb972f179f5090ee2a0fabd99.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Nintendo Switch",
+        "Xbox One",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Epic Games",
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855557508,
+      "studios": [
+        "Hi-Rez Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/386360/library_600x900.jpg",
+      "metacritic": 83
+    },
+    {
+      "id": "10142",
+      "name": "PlayerUnknown’s Battlegrounds",
+      "released": "2017-12-20",
+      "cover": "https://media.rawg.io/media/games/1bd/1bd2657b81eb0c99338120ad444b24ff.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Epic Games",
+        "Google Play",
+        "App Store",
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855538507,
+      "studios": [
+        "Krafton",
+        "Bluehole",
+        "PUBG",
+        "KRAFTON"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/578080/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "3290",
+      "name": "PlanetSide 2",
+      "released": "2012-11-20",
+      "cover": "https://media.rawg.io/media/games/2fd/2fd1b58116b10cc1f4442bee5593ca7c.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855524599,
+      "studios": [
+        "Daybreak Games Company",
+        "Daybreak Game Company"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/218230/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "58751",
+      "name": "Halo Infinite",
+      "released": "2021-12-08",
+      "cover": "https://media.rawg.io/media/games/e1f/e1ffbeb1bac25b19749ad285ca29e158.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC",
+        "Xbox Series S/X"
+      ],
+      "stores": [
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855501387,
+      "studios": [
+        "343 Industries",
+        "Microsoft Studios",
+        "Xbox Game Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "18674",
+      "name": "ESEA",
+      "released": "2016-07-08",
+      "cover": "https://media.rawg.io/media/screenshots/7a0/7a09481e64c889b423e13d98db450a0e.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855487103,
+      "studios": [
+        "ESEA"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/479130/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "963088",
+      "name": "BattleBit Remastered",
+      "released": "2023-06-15",
+      "cover": "https://media.rawg.io/media/screenshots/adb/adbbb1f51e66a9f5494dabb986681559.jpeg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855466114,
+      "studios": [],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/671860/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "1935",
+      "name": "LEGO Star Wars: The Force Awakens",
+      "released": "2016-06-27",
+      "cover": "https://media.rawg.io/media/screenshots/52c/52ce473a52dea733e831e1aeacce2d89.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "PlayStation 4"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "Nintendo 3DS",
+        "Wii U",
+        "PlayStation 3",
+        "PlayStation 4",
+        "PC",
+        "macOS",
+        "PS Vita",
+        "Xbox 360",
+        "Android",
+        "iOS"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Xbox 360 Store",
+        "Google Play",
+        "Steam",
+        "Nintendo Store",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Puzzle"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855386549,
+      "studios": [
+        "Feral Interactive",
+        "Warner Bros. Interactive",
+        "Traveller's Tales"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/438640/library_600x900.jpg",
+      "metacritic": 75
+    },
+    {
+      "id": "12662",
+      "name": "LEGO Star Wars - The Complete Saga",
+      "released": "2007-11-06",
+      "cover": "https://media.rawg.io/media/games/cf3/cf39c637f18800b6d3f65d640a8ebbaa.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam",
+        "DS"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "Xbox 360",
+        "Nintendo DS",
+        "PC",
+        "iOS",
+        "Wii",
+        "macOS",
+        "PlayStation 3",
+        "Xbox One"
+      ],
+      "stores": [
+        "Xbox Store",
+        "Xbox 360 Store",
+        "Google Play",
+        "Steam",
+        "App Store",
+        "Nintendo Store",
+        "GOG"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855364756,
+      "studios": [
+        "Feral Interactive",
+        "Warner Bros. Interactive",
+        "Traveller's Tales",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/32440/library_600x900.jpg",
+      "metacritic": 77
+    },
+    {
+      "id": "1019",
+      "name": "LEGO Harry Potter Collection",
+      "released": "2016-10-18",
+      "cover": "https://media.rawg.io/media/screenshots/e51/e51f9a3d6694ceb8bbae0124593f7bd8.jpg",
+      "status": "playing",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855339075,
+      "studios": [
+        "Warner Bros. Interactive",
+        "Traveller's Tales",
+        "Double Eleven",
+        "TT Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2950340/library_600x900.jpg",
+      "metacritic": 73
+    },
+    {
+      "id": "2100",
+      "name": "Tales from the Borderlands: A Telltale Game Series",
+      "released": "2015-10-21",
+      "cover": "https://media.rawg.io/media/games/264/2642b17a7885f7abc4fd018e98943242.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 3",
+        "macOS",
+        "PC",
+        "iOS",
+        "Nintendo Switch",
+        "Android",
+        "PlayStation 4",
+        "Xbox 360",
+        "Xbox One"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "PlayStation Store",
+        "Steam",
+        "GOG",
+        "Xbox 360 Store",
+        "Xbox Store",
+        "Google Play",
+        "App Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855298343,
+      "studios": [
+        "Telltale Games",
+        "2K Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/330830/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "836447",
+      "name": "New Tales from the Borderlands",
+      "released": "2022-10-21",
+      "cover": "https://media.rawg.io/media/games/01d/01dbd8a899ba93b6302a3956c534c550.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 5",
+        "Xbox Series S/X",
+        "PlayStation 4",
+        "Nintendo Switch",
+        "PC",
+        "Xbox One"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "Xbox Store",
+        "PlayStation Store",
+        "Epic Games",
+        "Steam"
+      ],
+      "genres": [
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855281863,
+      "studios": [
+        "Gearbox Software",
+        "2K Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1454970/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "3757",
+      "name": "South Park: The Stick of Truth",
+      "released": "2014-03-04",
+      "cover": "https://media.rawg.io/media/games/8ca/8ca40b562a755d6a0e30d48e6c74b178.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "PlayStation 3",
+        "PC",
+        "Nintendo Switch",
+        "Xbox 360"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Xbox 360 Store",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855251361,
+      "studios": [
+        "Obsidian Entertainment",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/213670/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "10417",
+      "name": "School of Dragons",
+      "released": "2013-12-19",
+      "cover": "https://media.rawg.io/media/screenshots/31c/31c38375c184be8ee616c7df5cff8e0d.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "iOS",
+        "Android"
+      ],
+      "stores": [
+        "App Store",
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG",
+        "Educational",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855229979,
+      "studios": [
+        "Knowledge Adventure",
+        "JumpStart Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/332070/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "40746",
+      "name": "RuneScape",
+      "released": "2001-03-29",
+      "cover": "https://media.rawg.io/media/games/007/0073b6418763a47eb023fba88cb22e7c.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "PC",
+        "iOS"
+      ],
+      "stores": [
+        "Steam",
+        "App Store"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855209493,
+      "studios": [
+        "Jagex"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1343400/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10989",
+      "name": "Paladins",
+      "released": "2016-09-15",
+      "cover": "https://media.rawg.io/media/games/d2c/d2c74dacd89fd817c2deb625b01adb1a.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "PC",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855178194,
+      "studios": [
+        "Hi-Rez Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/444090/library_600x900.jpg",
+      "metacritic": 78
+    },
+    {
+      "id": "108",
+      "name": "Mortal Kombat X",
+      "released": "2015-04-07",
+      "cover": "https://media.rawg.io/media/games/aa3/aa36ba4b486a03ddfaef274fb4f5afd4.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "App Store",
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Fighting"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855169426,
+      "studios": [
+        "Warner Bros. Interactive",
+        "NetherRealm Studios",
+        "High Voltage Software"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/307780/library_600x900.jpg",
+      "metacritic": 76
+    },
+    {
+      "id": "15916",
+      "name": "Minecraft: Story Mode",
+      "released": "2015-10-13",
+      "cover": "https://media.rawg.io/media/games/a5e/a5e718412ecc9fc7008b59b2e2a29da1.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "Xbox One",
+        "Wii U",
+        "PlayStation 3",
+        "PlayStation 4",
+        "iOS",
+        "Xbox 360",
+        "Android",
+        "PC",
+        "macOS"
+      ],
+      "stores": [
+        "App Store",
+        "Steam",
+        "GOG",
+        "Xbox 360 Store",
+        "Nintendo Store",
+        "Xbox Store",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855147465,
+      "studios": [
+        "Telltale Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/376870/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "25",
+      "name": "Middle-earth: Shadow of War",
+      "released": "2017-09-27",
+      "cover": "https://media.rawg.io/media/games/21a/21ad672cedee9b4378abb6c2d2e626ee.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4",
+        "Android"
+      ],
+      "stores": [
+        "GOG",
+        "PlayStation Store",
+        "App Store",
+        "Xbox Store",
+        "Steam",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855102333,
+      "studios": [
+        "Warner Bros. Interactive",
+        "Monolith Productions",
+        "WB Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/356190/library_600x900.jpg",
+      "metacritic": 82
+    },
+    {
+      "id": "11973",
+      "name": "Middle-earth: Shadow of Mordor",
+      "released": "2014-09-30",
+      "cover": "https://media.rawg.io/media/games/d1a/d1a2e99ade53494c6330a0ed945fe823.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "Xbox One",
+        "Xbox 360",
+        "PlayStation 3",
+        "PlayStation 4",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "GOG",
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Xbox 360 Store",
+        "App Store"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855066755,
+      "studios": [
+        "Feral Interactive",
+        "Monolith Productions",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/241930/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "245719",
+      "name": "Magic: The Gathering Arena",
+      "released": "2018-09-27",
+      "cover": "https://media.rawg.io/media/games/0ac/0acd19461e0dec43a60103e7e8346099.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "macOS",
+        "iOS",
+        "Android"
+      ],
+      "stores": [
+        "Steam",
+        "Epic Games",
+        "App Store",
+        "Google Play"
+      ],
+      "genres": [
+        "Strategy",
+        "Board Games",
+        "Card"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855056106,
+      "studios": [
+        "Wizards of the Coast"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2141910/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "2597",
+      "name": "LEGO The Lord of the Rings",
+      "released": "2012-10-30",
+      "cover": "https://media.rawg.io/media/games/89a/89a700d3c6a76bd0610ca89ccd20da54.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "iOS",
+        "Nintendo DS",
+        "PlayStation 3",
+        "Nintendo 3DS",
+        "Xbox 360",
+        "Wii",
+        "PS Vita",
+        "Android"
+      ],
+      "stores": [
+        "GOG",
+        "App Store",
+        "Xbox 360 Store",
+        "Steam",
+        "Nintendo Store",
+        "Google Play"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855039010,
+      "studios": [
+        "Warner Bros. Interactive",
+        "Traveller's Tales"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/214510/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "38",
+      "name": "Injustice 2",
+      "released": "2017-05-09",
+      "cover": "https://media.rawg.io/media/games/e42/e428e70c97064037326d7863a43a0454.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Android",
+        "PlayStation 4",
+        "PC",
+        "Xbox One",
+        "iOS"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam",
+        "Google Play",
+        "App Store"
+      ],
+      "genres": [
+        "Fighting"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855012893,
+      "studios": [
+        "Warner Bros. Interactive",
+        "NetherRealm Studios",
+        "QLOC"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/627270/library_600x900.jpg",
+      "metacritic": 88
+    },
+    {
+      "id": "17540",
+      "name": "Injustice: Gods Among Us Ultimate Edition",
+      "released": "2013-11-12",
+      "cover": "https://media.rawg.io/media/games/234/23410661770ae13eac11066980834367.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PS Vita",
+        "PC",
+        "Xbox 360",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Arcade",
+        "Fighting"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795855006625,
+      "studios": [
+        "NetherRealm Studios",
+        "High Voltage Software",
+        "Armature Studio",
+        "Warner Bros. Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/242700/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "12536",
+      "name": "Hellblade: Senua's Sacrifice",
+      "released": "2017-08-07",
+      "cover": "https://media.rawg.io/media/games/63f/63f0e68688cad279ed38cde931dbfcdb.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "Nintendo Switch",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "GOG",
+        "Xbox Store",
+        "Nintendo Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854901365,
+      "studios": [
+        "Ninja Theory"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/414340/library_600x900.jpg",
+      "metacritic": 83
+    },
+    {
+      "id": "5679",
+      "name": "The Elder Scrolls V: Skyrim",
+      "released": "2011-11-11",
+      "cover": "https://media.rawg.io/media/games/7cf/7cfc9220b401b7a300e409e539c9afd5.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 5",
+        "PlayStation 4",
+        "PC",
+        "Xbox One",
+        "Xbox Series S/X",
+        "Nintendo Switch",
+        "Xbox 360",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Nintendo Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854885844,
+      "studios": [
+        "Bethesda Game Studios",
+        "Bethesda Softworks"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/72850/library_600x900.jpg",
+      "metacritic": 94
+    },
+    {
+      "id": "327999",
+      "name": "Dota Underlords",
+      "released": "2020-02-25",
+      "cover": "https://media.rawg.io/media/games/66e/66e90c9d7b9a17335b310ceb294e9365.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "PC",
+        "macOS",
+        "Linux",
+        "Android"
+      ],
+      "stores": [
+        "Google Play",
+        "Steam",
+        "App Store"
+      ],
+      "genres": [
+        "Strategy",
+        "Board Games",
+        "Casual"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854878872,
+      "studios": [
+        "Valve Software",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1046930/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "51610",
+      "name": "Dark Souls: Remastered",
+      "released": "2018-05-23",
+      "cover": "https://media.rawg.io/media/games/29c/29c6c21cc0c78cff6f45d23631cc82f4.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch",
+        "PC",
+        "PlayStation 4",
+        "Xbox One"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854861671,
+      "studios": [
+        "FromSoftware",
+        "QLOC",
+        "Bandai Namco Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/570940/library_600x900.jpg",
+      "metacritic": 84
+    },
+    {
+      "id": "61051",
+      "name": "Artifact",
+      "released": "2018-11-28",
+      "cover": "https://media.rawg.io/media/games/96f/96f0c07b6c156f05cb76b2ffba32bffc.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "macOS",
+        "Linux"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG",
+        "Strategy",
+        "Simulation",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854844266,
+      "studios": [
+        "Valve Software",
+        "Mesmerizers",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/583950/library_600x900.jpg",
+      "metacritic": 76
+    },
+    {
+      "id": "257201",
+      "name": "Star Wars Jedi: Fallen Order",
+      "released": "2019-11-15",
+      "cover": "https://media.rawg.io/media/games/559/559bc0768f656ad0c63c54b80a82d680.jpg",
+      "status": "hundred",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC",
+        "PlayStation 5",
+        "Xbox One"
+      ],
+      "stores": [
+        "Epic Games",
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854827221,
+      "studios": [
+        "Respawn Entertainment",
+        "Electronic Arts"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172380/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "4252",
+      "name": "Mirror's Edge",
+      "released": "2008-11-11",
+      "cover": "https://media.rawg.io/media/games/8e4/8e4de3f54ac659e08a7ba6a2b731682a.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "PlayStation 3",
+        "PC"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "GOG",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854815208,
+      "studios": [
+        "Electronic Arts DICE",
+        "Electronic Arts"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/17410/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "58494",
+      "name": "Battlefield V",
+      "released": "2018-11-20",
+      "cover": "https://media.rawg.io/media/games/45b/45b57ed59de4b84effd8f6bc4b7bf515.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Adventure",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854801265,
+      "studios": [
+        "Electronic Arts",
+        "Electronic Arts DICE",
+        "Uprise"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238810/library_600x900.jpg",
+      "metacritic": 77
+    },
+    {
+      "id": "3842",
+      "name": "Battlefield 4",
+      "released": "2013-10-29",
+      "cover": "https://media.rawg.io/media/games/ac7/ac7b8327343da12c971cfc418f390a11.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4",
+        "Xbox 360",
+        "PlayStation 3"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854789762,
+      "studios": [
+        "Electronic Arts",
+        "Electronic Arts DICE"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238860/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "17545",
+      "name": "Assassin’s Creed Rogue",
+      "released": "2014-11-11",
+      "cover": "https://media.rawg.io/media/games/3c4/3c4a44ed99c87c56e0cdcfaaaf5c3628.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "PlayStation 3",
+        "Nintendo Switch",
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Xbox Store",
+        "Steam",
+        "Xbox 360 Store",
+        "PlayStation Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854495039,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Kiev",
+        "Ubisoft Sofia",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/311560/library_600x900.jpg",
+      "metacritic": 74
+    },
+    {
+      "id": "28153",
+      "name": "Assassin's Creed Origins",
+      "released": "2017-10-27",
+      "cover": "https://media.rawg.io/media/games/336/336c6bd63d83cf8e59937ab8895d1240.jpg",
+      "status": "playing",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854479094,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montreal",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/582160/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "42895",
+      "name": "Assassin's Creed Syndicate",
+      "released": "2015-10-23",
+      "cover": "https://media.rawg.io/media/games/9f1/9f189c639f70f91166df415811a8b525.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Epic Games",
+        "Steam",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854470890,
+      "studios": [
+        "Ubisoft Montreal",
+        "Ubisoft Quebec",
+        "Ubisoft Singapore",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/368500/library_600x900.jpg",
+      "metacritic": 74
+    },
+    {
+      "id": "28568",
+      "name": "Assassin's Creed II",
+      "released": "2009-11-17",
+      "cover": "https://media.rawg.io/media/games/1be/1bed7fae69d1004c09dfe1101d5a3a94.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam",
+        "PlayStation 3"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "macOS",
+        "Xbox 360",
+        "PlayStation 3",
+        "Xbox One",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "Xbox Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854439097,
+      "studios": [
+        "Ubisoft Montreal",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/33230/library_600x900.jpg",
+      "metacritic": 89
+    },
+    {
+      "id": "3841",
+      "name": "Assassin’s Creed IV: Black Flag",
+      "released": "2013-10-29",
+      "cover": "https://media.rawg.io/media/games/849/849414b978db37d4563ff9e4b0d3a787.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "Xbox One",
+        "PC",
+        "Nintendo Switch",
+        "Wii U",
+        "PlayStation 3",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Xbox 360 Store",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854433074,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montreal",
+        "Ubisoft Toronto",
+        "Ubisoft Bucharest",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/242050/library_600x900.jpg",
+      "metacritic": 85
+    },
+    {
+      "id": "13305",
+      "name": "Assassin’s Creed III",
+      "released": "2012-10-30",
+      "cover": "https://media.rawg.io/media/games/275/2759da6fcaa8f81f21800926168c85f6.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Wii U",
+        "Xbox 360",
+        "PlayStation 3",
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Nintendo Store",
+        "Xbox Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854427495,
+      "studios": [
+        "Ubisoft Montreal",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/208480/library_600x900.jpg",
+      "metacritic": 80
+    },
+    {
+      "id": "3801",
+      "name": "Assassin’s Creed Liberation HD",
+      "released": "2013-11-13",
+      "cover": "https://media.rawg.io/media/games/ffd/ffd241ae3648999c599917f40cf78ca2.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox 360",
+        "PlayStation 4",
+        "Xbox One",
+        "PlayStation 3",
+        "PC",
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Steam",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854416473,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montreal",
+        "Ubisoft Milan",
+        "Ubisoft Sofia",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/260210/library_600x900.jpg",
+      "metacritic": 64
+    },
+    {
+      "id": "4729",
+      "name": "Assassin's Creed",
+      "released": "2007-11-13",
+      "cover": "https://media.rawg.io/media/games/0bc/0bcc108295a244b488d5c25f7d867220.jpg",
+      "status": "completed",
+      "platforms": [
+        "PlayStation 3"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 3",
+        "Xbox 360",
+        "Xbox One"
+      ],
+      "stores": [
+        "Xbox Store",
+        "PlayStation Store",
+        "Xbox 360 Store"
+      ],
+      "genres": [
+        "Action"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854399669,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Entertainment"
+      ],
+      "poster": null,
+      "metacritic": 80
+    },
+    {
+      "id": "43534",
+      "name": "Where the Water Tastes Like Wine",
+      "released": "2018-02-28",
+      "cover": "https://media.rawg.io/media/games/239/239055dd98d2af881b696b3e38ae8eb7.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "macOS",
+        "Xbox One",
+        "PlayStation 4",
+        "Nintendo Switch",
+        "PC",
+        "Linux"
+      ],
+      "stores": [
+        "Epic Games",
+        "PlayStation Store",
+        "Steam",
+        "GOG"
+      ],
+      "genres": [
+        "Adventure",
+        "RPG",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854390806,
+      "studios": [
+        "Serenity Forge",
+        "Dim Bulb Games",
+        "Good Shepherd Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/447120/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "966349",
+      "name": "We Were Here Expeditions: The FriendShip",
+      "released": "2023-09-14",
+      "cover": "https://media.rawg.io/media/games/123/1234ba5e5cfe5c2165fe9bbc814db664.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "Epic Games",
+        "Steam"
+      ],
+      "genres": [
+        "Adventure",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854316167,
+      "studios": [
+        "Total Mayhem Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2296990/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10061",
+      "name": "Watch Dogs 2",
+      "released": "2016-11-28",
+      "cover": "https://media.rawg.io/media/games/f52/f52cf6ba08089cd5f1a9c8f7fcc93d1f.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854265791,
+      "studios": [
+        "Ubisoft Montreal",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/447040/library_600x900.jpg",
+      "metacritic": 79
+    },
+    {
+      "id": "3687",
+      "name": "Watch Dogs",
+      "released": "2014-05-27",
+      "cover": "https://media.rawg.io/media/games/879/879c930f9c6787c920153fa2df452eb3.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "Wii U",
+        "Xbox 360",
+        "PlayStation 3",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "Epic Games",
+        "PlayStation Store",
+        "Nintendo Store",
+        "Xbox 360 Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854259192,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montreal",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/243470/library_600x900.jpg",
+      "metacritic": 77
+    },
+    {
+      "id": "1225",
+      "name": "Warhammer: End Times - Vermintide",
+      "released": "2015-10-23",
+      "cover": "https://media.rawg.io/media/games/1dc/1dc45435c09f844b24eb96cd66eb6325.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "PC",
+        "Xbox One"
+      ],
+      "stores": [
+        "PlayStation Store",
+        "Xbox Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854245536,
+      "studios": [
+        "Fatshark"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/235540/library_600x900.jpg",
+      "metacritic": 79
+    },
+    {
+      "id": "766",
+      "name": "Warframe",
+      "released": "2013-03-25",
+      "cover": "https://media.rawg.io/media/games/f87/f87457e8347484033cb34cde6101d08d.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "iOS",
+        "Xbox Series S/X",
+        "PlayStation 5",
+        "PlayStation 4",
+        "Xbox One",
+        "Nintendo Switch",
+        "PC"
+      ],
+      "stores": [
+        "App Store",
+        "Epic Games",
+        "PlayStation Store",
+        "Steam",
+        "Xbox Store",
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "RPG",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854215683,
+      "studios": [
+        "Digital Extremes",
+        "Panic Button"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/230410/library_600x900.jpg",
+      "metacritic": 73
+    },
+    {
+      "id": "3678",
+      "name": "War Thunder",
+      "released": "2013-08-15",
+      "cover": "https://media.rawg.io/media/games/d07/d0790809a13027251b6d0f4dc7538c58.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC",
+        "macOS",
+        "Linux",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854192249,
+      "studios": [
+        "Gaijin Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/236390/library_600x900.jpg",
+      "metacritic": 81
+    },
+    {
+      "id": "9743",
+      "name": "Unturned",
+      "released": "2014-07-07",
+      "cover": "https://media.rawg.io/media/games/18c/18ca24ed4b700668c36b11ebc35f3d23.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PlayStation 4",
+        "Linux",
+        "macOS",
+        "PC",
+        "Nintendo Switch",
+        "Xbox One"
+      ],
+      "stores": [
+        "Nintendo Store",
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854182076,
+      "studios": [
+        "505 Games",
+        "Smartly Dressed Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/304930/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "22067",
+      "name": "Trailmakers",
+      "released": "2020-05-21",
+      "cover": "https://media.rawg.io/media/screenshots/885/885a7caffb0899f083f095502c968e7d.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Simulation",
+        "Racing",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854175918,
+      "studios": [
+        "Flashbulb"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/585420/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "8488",
+      "name": "Tom Clancy's Rainbow Six Siege",
+      "released": "2015-12-01",
+      "cover": "https://media.rawg.io/media/games/b34/b3419c2706f8f8dbe40d08e23642ad06.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PC",
+        "PlayStation 4",
+        "Xbox Series S/X",
+        "PlayStation 5"
+      ],
+      "stores": [
+        "Epic Games",
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Shooter"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854161366,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montreal",
+        "Sperasoft",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/library_600x900.jpg",
+      "metacritic": 75
+    },
+    {
+      "id": "10125",
+      "name": "Tom Clancy's Ghost Recon Wildlands",
+      "released": "2017-03-06",
+      "cover": "https://media.rawg.io/media/games/72e/72e0e063c817e90c696b2da3ea78abaa.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Xbox One",
+        "PlayStation 4"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Action",
+        "Shooter",
+        "Massively Multiplayer"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854087668,
+      "studios": [
+        "Ubisoft",
+        "Ubisoft Montpellier",
+        "Ubisoft Bucharest",
+        "Ubisoft Annecy",
+        "Ubisoft Paris",
+        "Ubisoft Milan",
+        "Reflections",
+        "Ubisoft Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/460930/library_600x900.jpg",
+      "metacritic": 72
+    },
+    {
+      "id": "9538",
+      "name": "theHunter: Call of the Wild",
+      "released": "2017-02-16",
+      "cover": "https://media.rawg.io/media/games/e6f/e6fed89f004972a1967e181fe63e78b0.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Xbox One",
+        "PlayStation 4",
+        "PC"
+      ],
+      "stores": [
+        "Steam",
+        "PlayStation Store",
+        "Xbox Store",
+        "Epic Games"
+      ],
+      "genres": [
+        "Shooter",
+        "Adventure",
+        "Simulation",
+        "Sports"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854075825,
+      "studios": [
+        "Expansive Worlds",
+        "Astragon Entertainment",
+        "Avalanche Studios"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/518790/library_600x900.jpg",
+      "metacritic": 74
+    },
+    {
+      "id": "428237",
+      "name": "TaleSpire",
+      "released": "2021-04-14",
+      "cover": "https://media.rawg.io/media/screenshots/19d/19d3a2c50aa33c48cae7ee66fb1b9a8d.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG",
+        "Simulation",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854057886,
+      "studios": [
+        "Bouncyrock Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/720620/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10293",
+      "name": "Tabletop Simulator",
+      "released": "2015-06-05",
+      "cover": "https://media.rawg.io/media/games/f86/f869253c68b38fa789f58cc5be2cb996.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "Linux",
+        "macOS",
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "RPG",
+        "Strategy",
+        "Simulation",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854051737,
+      "studios": [
+        "Berserk Games"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/286160/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "14397",
+      "name": "Sven Co-op",
+      "released": "2016-01-22",
+      "cover": "https://media.rawg.io/media/screenshots/7a3/7a3f1c95facb864c76b975bbf807a7a8.jpg",
+      "status": "played",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854026292,
+      "studios": [
+        "Sven Co-op Team"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/225840/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "10436",
+      "name": "Golf With Your Friends",
+      "released": "2016-01-29",
+      "cover": "https://media.rawg.io/media/screenshots/f5a/f5abab52c4d606551cd5ec3ab709e501.jpg",
+      "status": "completed",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC",
+        "Nintendo Switch",
+        "Xbox One",
+        "macOS",
+        "PlayStation 4",
+        "Linux"
+      ],
+      "stores": [
+        "GOG",
+        "Nintendo Store",
+        "Xbox Store",
+        "PlayStation Store",
+        "Steam"
+      ],
+      "genres": [
+        "Sports",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795854013159,
+      "studios": [
+        "Team17 Digital",
+        "Blacklight Interactive®",
+        "Blacklight Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/431240/library_600x900.jpg",
+      "metacritic": 69
+    },
+    {
+      "id": "1016076",
+      "name": "Super Battle Golf",
+      "released": "2026-02-19",
+      "cover": "https://media.rawg.io/media/screenshots/f84/f849476452dfacd99a0c4ec2883e8dac.jpg",
+      "status": "dropped",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Sports",
+        "Casual",
+        "Indie"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795853998071,
+      "studios": [
+        "Brimstone",
+        "Oro Interactive"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/4069520/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
+      "id": "15862",
+      "name": "STAR WARS X-Wing vs TIE Fighter - Balance of Power Campaigns",
+      "released": "2015-04-28",
+      "cover": "https://media.rawg.io/media/screenshots/4e0/4e0798f6018b73c1c9cf9895ca896c77.jpg",
+      "status": "backlog",
+      "platforms": [
+        "Steam"
+      ],
+      "availablePlatforms": [
+        "PC"
+      ],
+      "stores": [
+        "Steam"
+      ],
+      "genres": [
+        "Action",
+        "Simulation"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795853863923,
+      "studios": [
+        "Totally Games",
+        "Disney Interactive",
+        "LucasArts Entertainment"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/361690/library_600x900.jpg",
+      "metacritic": null
+    },
+    {
       "id": "15858",
       "name": "Star Wars: Knights of the Old Republic II – The Sith Lords",
       "released": "2004-12-06",
@@ -39,7 +5811,8 @@
         "Disney Interactive",
         "LucasArts Entertainment"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/208580/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/208580/library_600x900.jpg",
+      "metacritic": 85
     },
     {
       "id": "455532",
@@ -72,7 +5845,8 @@
         "Electronic Arts",
         "Motive Studios"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222730/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222730/library_600x900.jpg",
+      "metacritic": 79
     },
     {
       "id": "9894",
@@ -99,7 +5873,8 @@
       "studios": [
         "Offworld Industries"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/393380/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/393380/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "986889",
@@ -126,7 +5901,8 @@
       "studios": [
         "Mountaintop Studios"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2641470/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2641470/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "428046",
@@ -155,7 +5931,8 @@
       "studios": [
         "Oddshot Games"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1173370/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1173370/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "244698",
@@ -194,7 +5971,8 @@
       "studios": [
         "thatgamecompany"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2325290/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2325290/library_600x900.jpg",
+      "metacritic": 82
     },
     {
       "id": "28179",
@@ -231,7 +6009,8 @@
         "SEGA",
         "d3t"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/34270/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/34270/library_600x900.jpg",
+      "metacritic": 76
     },
     {
       "id": "42359",
@@ -253,7 +6032,8 @@
       "studios": [
         "Regalis"
       ],
-      "poster": null
+      "poster": null,
+      "metacritic": null
     },
     {
       "id": "1012586",
@@ -281,7 +6061,8 @@
       "studios": [
         "Nuggets Entertainment"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3949040/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3949040/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "490752",
@@ -322,7 +6103,8 @@
         "Ubisoft Odesa",
         "Ubisoft Entertainment"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2290180/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2290180/library_600x900.jpg",
+      "metacritic": 78
     },
     {
       "id": "1005321",
@@ -351,7 +6133,8 @@
         "Sloclap",
         "Kepler Interactive"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2138720/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2138720/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "300682",
@@ -380,7 +6163,8 @@
       "studios": [
         "VOID Interactive"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1144200/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1144200/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "593230",
@@ -407,7 +6191,8 @@
       "notes": "",
       "addedAt": 1795853552375,
       "studios": [],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1255980/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1255980/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "2390",
@@ -444,7 +6229,8 @@
       "studios": [
         "Ndemic Creations"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/246620/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/246620/library_600x900.jpg",
+      "metacritic": 80
     },
     {
       "id": "1008671",
@@ -467,7 +6253,8 @@
         "Landfall",
         "Aggro Crab"
       ],
-      "poster": null
+      "poster": null,
+      "metacritic": null
     },
     {
       "id": "3939",
@@ -502,7 +6289,8 @@
         "OVERKILL Software",
         "Starbreeze"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/218620/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/218620/library_600x900.jpg",
+      "metacritic": 79
     },
     {
       "id": "10204",
@@ -530,7 +6318,8 @@
       "studios": [
         "davevillz"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/555160/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/555160/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "10533",
@@ -564,7 +6353,8 @@
       "studios": [
         "Grinding Gear Games"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/238960/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/238960/library_600x900.jpg",
+      "metacritic": 86
     },
     {
       "id": "388308",
@@ -600,7 +6390,8 @@
         "Activision Blizzard",
         "Blizzard Entertainment"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2357570/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2357570/library_600x900.jpg",
+      "metacritic": 78
     },
     {
       "id": "22508",
@@ -633,7 +6424,8 @@
         "Activision Blizzard",
         "Blizzard Entertainment"
       ],
-      "poster": null
+      "poster": null,
+      "metacritic": 91
     },
     {
       "id": "830052",
@@ -664,7 +6456,8 @@
       "studios": [
         "Drakeling Labs"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/736590/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/736590/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "881537",
@@ -697,7 +6490,8 @@
         "Starry Studio",
         "Netease"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2139460/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2139460/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "2992",
@@ -737,7 +6531,8 @@
       "studios": [
         "Vlambeer"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/242680/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/242680/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "993875",
@@ -769,7 +6564,8 @@
         "NetEase Games",
         "Netease"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2767030/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2767030/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "334635",
@@ -789,7 +6585,12 @@
       "rating": null,
       "notes": "",
       "addedAt": 1795853339533,
-      "poster": null
+      "poster": null,
+      "studios": [
+        "Smilegate Entertainment",
+        "SmileGate"
+      ],
+      "metacritic": null
     },
     {
       "id": "865101",
@@ -816,7 +6617,12 @@
       "rating": null,
       "notes": "",
       "addedAt": 1795853325130,
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2933130/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/2933130/library_600x900.jpg",
+      "studios": [
+        "Free Range Games",
+        "North Beach Games"
+      ],
+      "metacritic": null
     },
     {
       "id": "968329",
@@ -841,7 +6647,11 @@
       "rating": null,
       "notes": "",
       "addedAt": 1795853314195,
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1966720/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1966720/library_600x900.jpg",
+      "studios": [
+        "Zeekerss"
+      ],
+      "metacritic": null
     },
     {
       "id": "12020",
@@ -876,7 +6686,8 @@
         "Electronic Arts",
         "Valve",
         "Akella"
-      ]
+      ],
+      "metacritic": 89
     },
     {
       "id": "1073",
@@ -913,7 +6724,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/341800/library_600x900.jpg",
       "studios": [
         "Steel Crate Games"
-      ]
+      ],
+      "metacritic": 67
     },
     {
       "id": "976455",
@@ -942,7 +6754,8 @@
       "studios": [
         "Game barrier",
         "Game Barrier"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "12024",
@@ -972,7 +6785,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/222880/library_600x900.jpg",
       "studios": [
         "New World Interactive"
-      ]
+      ],
+      "metacritic": 74
     },
     {
       "id": "11845",
@@ -1002,7 +6816,8 @@
       "studios": [
         "Fredaikis",
         "OP Productions"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "3498",
@@ -1036,7 +6851,11 @@
       "notes": "",
       "addedAt": 1795853008554,
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3240220/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "Rockstar North",
+        "Rockstar Games"
+      ],
+      "metacritic": 92
     },
     {
       "id": "481908",
@@ -1069,7 +6888,8 @@
         "Warner Bros. Interactive",
         "QLOC",
         "Warner Bros. Games Montréal"
-      ]
+      ],
+      "metacritic": 66
     },
     {
       "id": "58550",
@@ -1101,7 +6921,8 @@
       "studios": [
         "Sucker Punch Productions",
         "Sony Interactive Entertainment"
-      ]
+      ],
+      "metacritic": 83
     },
     {
       "id": "1002847",
@@ -1126,7 +6947,10 @@
       "notes": "",
       "addedAt": 1795852978526,
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3478870/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "GeoGuessr"
+      ],
+      "metacritic": null
     },
     {
       "id": "9721",
@@ -1155,8 +6979,12 @@
       "rating": null,
       "notes": "",
       "addedAt": 1795852958706,
-      "studios": [],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/4000/library_600x900.jpg"
+      "studios": [
+        "Facepunch Studios",
+        "Valve"
+      ],
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/4000/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "9600",
@@ -1186,7 +7014,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/library_600x900.jpg",
       "studios": [
         "Endnight Games"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "362",
@@ -1223,7 +7052,8 @@
         "Ubisoft Quebec",
         "Blue Byte",
         "Ubisoft Entertainment"
-      ]
+      ],
+      "metacritic": 76
     },
     {
       "id": "10379",
@@ -1257,7 +7087,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/380600/library_600x900.jpg",
       "studios": [
         "Fishing Planet"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "366110",
@@ -1286,7 +7117,8 @@
       "studios": [
         "Invisible Walls ApS",
         "TBA"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "840788",
@@ -1318,7 +7150,8 @@
       "studios": [
         "Embark Studios",
         "Nexon"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "51870",
@@ -1346,7 +7179,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/784050/library_600x900.jpg",
       "studios": [
         "Globiss Interactive"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "3497",
@@ -1381,7 +7215,8 @@
         "Ubisoft",
         "Ubisoft Montreal",
         "Ubisoft Entertainment"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "7485",
@@ -1417,7 +7252,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/359320/library_600x900.jpg",
       "studios": [
         "Frontier Developments"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "1018441",
@@ -1447,7 +7283,8 @@
       "studios": [
         "Electronic Arts Tiburon",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "894",
@@ -1477,7 +7314,11 @@
       "notes": "",
       "addedAt": 1795852322658,
       "poster": null,
-      "studios": []
+      "studios": [
+        "Bungie",
+        "Activision Blizzard"
+      ],
+      "metacritic": 76
     },
     {
       "id": "32",
@@ -1510,7 +7351,11 @@
       "notes": "",
       "addedAt": 1795852287214,
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "Bungie",
+        "Activision Blizzard"
+      ],
+      "metacritic": 82
     },
     {
       "id": "961198",
@@ -1534,7 +7379,11 @@
       "notes": "",
       "addedAt": 1795852269032,
       "poster": null,
-      "studios": []
+      "studios": [
+        "Virtuos Games",
+        "Konami"
+      ],
+      "metacritic": null
     },
     {
       "id": "59356",
@@ -1563,7 +7412,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/555440/library_600x900.jpg",
       "studios": [
         "Behaviour Digital"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "2551",
@@ -1597,7 +7447,8 @@
         "FromSoftware",
         "Bandai Namco Entertainment",
         "BANDAI NAMCO Entertainment US"
-      ]
+      ],
+      "metacritic": 89
     },
     {
       "id": "985528",
@@ -1624,7 +7475,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3064370/library_600x900.jpg",
       "studios": [
         "Piece of Cake studios"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "20992",
@@ -1652,7 +7504,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/223710/library_600x900.jpg",
       "studios": [
         "Team Psykskallar"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "705002",
@@ -1683,7 +7536,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1782210/library_600x900.jpg",
       "studios": [
         "Dani"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "10243",
@@ -1714,7 +7568,8 @@
         "Feral Interactive",
         "Relic Entertainment",
         "SEGA"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "991137",
@@ -1744,7 +7599,8 @@
       "studios": [
         "Çağatay Demir",
         "Enes Kaplan"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "21924",
@@ -1776,7 +7632,8 @@
       "studios": [
         "Sledgehammer Games",
         "Activision Blizzard"
-      ]
+      ],
+      "metacritic": 77
     },
     {
       "id": "10633",
@@ -1803,7 +7660,8 @@
       "studios": [
         "Mindware Studios",
         "THQ Nordic"
-      ]
+      ],
+      "metacritic": 64
     },
     {
       "id": "3543",
@@ -1845,7 +7703,8 @@
         "2K Australia",
         "2K Games",
         "Aspyr"
-      ]
+      ],
+      "metacritic": 75
     },
     {
       "id": "4828",
@@ -1880,7 +7739,8 @@
         "2K",
         "Gearbox Software",
         "2K Games"
-      ]
+      ],
+      "metacritic": 81
     },
     {
       "id": "58617",
@@ -1921,7 +7781,8 @@
         "Gearbox Software",
         "2K Games",
         "Gearbox Publishing"
-      ]
+      ],
+      "metacritic": 83
     },
     {
       "id": "802",
@@ -1965,7 +7826,8 @@
         "Sony Computer Entertainment America",
         "2K Games",
         "Aspyr"
-      ]
+      ],
+      "metacritic": 89
     },
     {
       "id": "3028",
@@ -1998,7 +7860,8 @@
       "studios": [
         "Quantic Dream",
         "Sony Computer Entertainment"
-      ]
+      ],
+      "metacritic": 73
     },
     {
       "id": "397473",
@@ -2033,7 +7896,8 @@
       "studios": [
         "Turtle Rock Studios",
         "Warner Bros. Interactive"
-      ]
+      ],
+      "metacritic": 76
     },
     {
       "id": "8146",
@@ -2067,7 +7931,8 @@
         "Ubisoft Toronto",
         "Ubisoft Montpellier",
         "Ubisoft Entertainment"
-      ]
+      ],
+      "metacritic": 71
     },
     {
       "id": "787593",
@@ -2094,7 +7959,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1874880/library_600x900.jpg",
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "9997",
@@ -2123,7 +7989,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/107410/library_600x900.jpg",
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": 74
     },
     {
       "id": "40522",
@@ -2147,7 +8014,8 @@
       "poster": null,
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "9495",
@@ -2175,7 +8043,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/33930/library_600x900.jpg",
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": 73
     },
     {
       "id": "40662",
@@ -2199,7 +8068,8 @@
       "poster": null,
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "9494",
@@ -2227,7 +8097,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/33900/library_600x900.jpg",
       "studios": [
         "Bohemia Interactive"
-      ]
+      ],
+      "metacritic": 77
     },
     {
       "id": "290856",
@@ -2262,7 +8133,8 @@
       "studios": [
         "Respawn Entertainment",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "966102",
@@ -2290,7 +8162,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/714010/library_600x900.jpg",
       "studios": [
         "Statespace"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "3328",
@@ -2327,7 +8200,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/library_600x900.jpg",
       "studios": [
         "CD PROJEKT RED"
-      ]
+      ],
+      "metacritic": 92
     },
     {
       "id": "16944",
@@ -2359,7 +8233,8 @@
       "studios": [
         "CD PROJEKT RED",
         "1C-SoftClub"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "17822",
@@ -2390,7 +8265,8 @@
         "CD PROJEKT RED",
         "1C-SoftClub",
         "Atari"
-      ]
+      ],
+      "metacritic": 86
     },
     {
       "id": "9575",
@@ -2420,7 +8296,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/438100/library_600x900.jpg",
       "studios": [
         "VRChat"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "9824",
@@ -2455,7 +8332,8 @@
         "Lab Zero Games",
         "Autumn Games",
         "MarvelousAQL"
-      ]
+      ],
+      "metacritic": 81
     },
     {
       "id": "9744",
@@ -2493,7 +8371,8 @@
         "Tequila Works",
         "Grey Box",
         "Grey Box - Six Foot"
-      ]
+      ],
+      "metacritic": 78
     },
     {
       "id": "10179",
@@ -2523,7 +8402,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/559210/library_600x900.jpg",
       "studios": [
         "Laura Shigihara"
-      ]
+      ],
+      "metacritic": 84
     },
     {
       "id": "1237",
@@ -2553,7 +8433,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/536930/library_600x900.jpg",
       "studios": [
         "Square Enix"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "750",
@@ -2583,7 +8464,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/637650/library_600x900.jpg",
       "studios": [
         "Square Enix"
-      ]
+      ],
+      "metacritic": 82
     },
     {
       "id": "17133",
@@ -2610,7 +8492,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/393980/library_600x900.jpg",
       "studios": [
         "Zoo"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "46956",
@@ -2640,7 +8523,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/698780/library_600x900.jpg",
       "studios": [
         "Team Salvato"
-      ]
+      ],
+      "metacritic": 78
     },
     {
       "id": "10202",
@@ -2669,7 +8553,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/459820/library_600x900.jpg",
       "studios": [
         "Sad Panda Studios"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "10270",
@@ -2697,7 +8582,8 @@
       "studios": [
         "Orange_Juice",
         "Fruitbat Factory"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "5286",
@@ -2732,7 +8618,8 @@
       "studios": [
         "Crystal Dynamics",
         "Square Enix"
-      ]
+      ],
+      "metacritic": 86
     },
     {
       "id": "28152",
@@ -2766,7 +8653,8 @@
         "Electronic Arts DICE",
         "Electronic Arts"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1237950/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1237950/library_600x900.jpg",
+      "metacritic": 74
     },
     {
       "id": "7689",
@@ -2803,7 +8691,8 @@
         "Nixxes",
         "Square Enix",
         "Microsoft Studios"
-      ]
+      ],
+      "metacritic": 86
     },
     {
       "id": "1099",
@@ -2834,7 +8723,8 @@
       "studios": [
         "Warner Bros. Interactive",
         "Rocksteady Studios"
-      ]
+      ],
+      "metacritic": 74
     },
     {
       "id": "13627",
@@ -2873,7 +8763,8 @@
       "studios": [
         "8-4",
         "Toby Fox"
-      ]
+      ],
+      "metacritic": 92
     },
     {
       "id": "422",
@@ -2925,7 +8816,8 @@
         "505 Games",
         "Headup Games",
         "Spike Chunsoft"
-      ]
+      ],
+      "metacritic": 81
     },
     {
       "id": "3408",
@@ -2966,7 +8858,8 @@
       "studios": [
         "Devolver Digital",
         "Dennaton Games"
-      ]
+      ],
+      "metacritic": 72
     },
     {
       "id": "2139",
@@ -3008,7 +8901,8 @@
       "studios": [
         "Heart Machine",
         "Abylight"
-      ]
+      ],
+      "metacritic": 84
     },
     {
       "id": "3612",
@@ -3046,7 +8940,8 @@
       "studios": [
         "Devolver Digital",
         "Dennaton Games"
-      ]
+      ],
+      "metacritic": 85
     },
     {
       "id": "89",
@@ -3079,7 +8974,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/322170/library_600x900.jpg",
       "studios": [
         "RobTop Games"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "2574",
@@ -3118,7 +9014,8 @@
       "studios": [
         "Dodge Roll",
         "Devolver Digital"
-      ]
+      ],
+      "metacritic": 84
     },
     {
       "id": "60790",
@@ -3144,7 +9041,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/816380/library_600x900.jpg",
       "studios": [
         "Hardcore Studio"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "356714",
@@ -3182,7 +9080,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/library_600x900.jpg",
       "studios": [
         "Innersloth"
-      ]
+      ],
+      "metacritic": 82
     },
     {
       "id": "457728",
@@ -3212,7 +9111,8 @@
         "Rocksteady Studios",
         "Warner Bros. Interactive"
       ],
-      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/315210/library_600x900.jpg"
+      "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/315210/library_600x900.jpg",
+      "metacritic": null
     },
     {
       "id": "51329",
@@ -3247,7 +9147,8 @@
       "studios": [
         "Eidos Montreal",
         "Square Enix"
-      ]
+      ],
+      "metacritic": 78
     },
     {
       "id": "10419",
@@ -3284,7 +9185,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/264710/library_600x900.jpg",
       "studios": [
         "Unknown Worlds Entertainment"
-      ]
+      ],
+      "metacritic": 83
     },
     {
       "id": "287342",
@@ -3321,7 +9223,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/848450/library_600x900.jpg",
       "studios": [
         "Unknown Worlds Entertainment"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "1018408",
@@ -3348,7 +9251,8 @@
       "poster": null,
       "studios": [
         "Unknown Worlds Entertainment"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "58779",
@@ -3378,7 +9282,8 @@
       "studios": [
         "Bethesda Game Studios",
         "Bethesda Softworks"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "654",
@@ -3421,7 +9326,8 @@
       "studios": [
         "Chucklefish",
         "ConcernedApe"
-      ]
+      ],
+      "metacritic": 89
     },
     {
       "id": "58386",
@@ -3456,7 +9362,8 @@
         "GSC Game World",
         "SEGA",
         "4Divinity"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "28",
@@ -3487,7 +9394,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/library_600x900.jpg",
       "studios": [
         "Rockstar Games"
-      ]
+      ],
+      "metacritic": 96
     },
     {
       "id": "452650",
@@ -3517,7 +9425,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/3357650/library_600x900.jpg",
       "studios": [
         "Capcom"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "10141",
@@ -3550,7 +9459,8 @@
         "Platinum Games",
         "8-4",
         "Square Enix"
-      ]
+      ],
+      "metacritic": 86
     },
     {
       "id": "137",
@@ -3582,7 +9492,8 @@
       "studios": [
         "BioWare",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": 73
     },
     {
       "id": "3729",
@@ -3624,7 +9535,8 @@
         "Feral Interactive",
         "Warner Bros. Interactive",
         "Traveller's Tales"
-      ]
+      ],
+      "metacritic": 70
     },
     {
       "id": "326239",
@@ -3661,7 +9573,8 @@
         "Microsoft Studios",
         "Warner Bros. Interactive",
         "WB Games"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "894431",
@@ -3687,7 +9600,8 @@
       "poster": null,
       "studios": [
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "9767",
@@ -3724,7 +9638,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/library_600x900.jpg",
       "studios": [
         "Team Cherry"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "1001843",
@@ -3757,7 +9672,8 @@
         "Bethesda Game Studios",
         "Virtuos",
         "Bethesda Softworks"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "840775",
@@ -3788,7 +9704,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172710/library_600x900.jpg",
       "studios": [
         "Funcom"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "2454",
@@ -3829,7 +9746,8 @@
         "Certain Affinity",
         "Digital Domain",
         "BattleCry Studios"
-      ]
+      ],
+      "metacritic": 85
     },
     {
       "id": "9687",
@@ -3870,7 +9788,8 @@
         "WhisperGames",
         "Deck13",
         "Deck 13"
-      ]
+      ],
+      "metacritic": 82
     },
     {
       "id": "262389",
@@ -3905,7 +9824,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/746850/library_600x900.jpg",
       "studios": [
         "ION LANDS"
-      ]
+      ],
+      "metacritic": 65
     },
     {
       "id": "42908",
@@ -3931,7 +9851,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/280740/library_600x900.jpg",
       "studios": [
         "Aperture Tag Team"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "2093",
@@ -3968,7 +9889,10 @@
         "Indie"
       ],
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/275850/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "Hello Games"
+      ],
+      "metacritic": 75
     },
     {
       "id": "3272",
@@ -4003,7 +9927,10 @@
         "Indie"
       ],
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/252950/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "Psyonix"
+      ],
+      "metacritic": 86
     },
     {
       "id": "3052",
@@ -4035,7 +9962,11 @@
         "Strategy"
       ],
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1237980/library_600x900.jpg",
-      "studios": []
+      "studios": [
+        "Electronic Arts",
+        "Electronic Arts DICE"
+      ],
+      "metacritic": 73
     },
     {
       "id": "1010949",
@@ -4061,7 +9992,8 @@
       "studios": [
         "Playground Games",
         "Xbox Game Studios"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "976564",
@@ -4091,7 +10023,8 @@
         "Arrowhead Game Studios",
         "Sony Interactive Entertainment",
         "PlayStation PC"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "622492",
@@ -4125,7 +10058,8 @@
       "studios": [
         "Playground Games",
         "Xbox Game Studios"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "58812",
@@ -4162,7 +10096,8 @@
       "studios": [
         "505 Games",
         "Remedy Entertainment"
-      ]
+      ],
+      "metacritic": 84
     },
     {
       "id": "50738",
@@ -4195,7 +10130,8 @@
         "Kojima Productions",
         "Sony Interactive Entertainment",
         "505 Games"
-      ]
+      ],
+      "metacritic": 84
     },
     {
       "id": "25924",
@@ -4223,7 +10159,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 95
     },
     {
       "id": "56092",
@@ -4247,7 +10184,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "15859",
@@ -4291,7 +10229,8 @@
         "Lucasfilm",
         "Aspyr",
         "LucasArts Entertainment"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "857",
@@ -4323,7 +10262,8 @@
         "Splash Damage",
         "Ruffian Games",
         "Microsoft Studios"
-      ]
+      ],
+      "metacritic": 85
     },
     {
       "id": "13537",
@@ -4358,7 +10298,8 @@
         "Valve Software",
         "NVIDIA Lightspeed Studios",
         "Valve"
-      ]
+      ],
+      "metacritic": 96
     },
     {
       "id": "23943",
@@ -4385,7 +10326,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 91
     },
     {
       "id": "27015",
@@ -4414,7 +10356,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "4286",
@@ -4454,7 +10397,8 @@
         "2K China",
         "2K Games",
         "Feral Interactive"
-      ]
+      ],
+      "metacritic": 96
     },
     {
       "id": "27024",
@@ -4482,7 +10426,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 97
     },
     {
       "id": "5390",
@@ -4512,7 +10457,8 @@
       "studios": [
         "Electronic Arts",
         "Criterion Games"
-      ]
+      ],
+      "metacritic": 87
     },
     {
       "id": "13535",
@@ -4545,7 +10491,8 @@
         "Turtle Rock Studios",
         "Electronic Arts",
         "Valve"
-      ]
+      ],
+      "metacritic": 89
     },
     {
       "id": "24761",
@@ -4571,7 +10518,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 82
     },
     {
       "id": "22509",
@@ -4619,7 +10567,8 @@
         "4J Studios",
         "Mojang",
         "Microsoft Studios"
-      ]
+      ],
+      "metacritic": 83
     },
     {
       "id": "4200",
@@ -4656,7 +10605,8 @@
         "Valve Software",
         "Electronic Arts",
         "Valve"
-      ]
+      ],
+      "metacritic": 95
     },
     {
       "id": "52106",
@@ -4687,7 +10637,8 @@
       "studios": [
         "Battle State games",
         "Battlestate Games"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "962020",
@@ -4727,7 +10678,8 @@
         "Ubisoft Chengdu",
         "Massive Entertainment – A Ubisoft Studio",
         "Ubisoft Entertainment"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "793647",
@@ -4760,7 +10712,8 @@
         "Respawn Entertainment",
         "Respawn",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "906547",
@@ -4799,7 +10752,8 @@
         "Portkey Games",
         "Warner Bros. Interactive",
         "Wizarding World"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "452638",
@@ -4841,7 +10795,8 @@
         "BlueTwelve",
         "BlueTwelve Studio",
         "Annapurna Interactive"
-      ]
+      ],
+      "metacritic": 82
     },
     {
       "id": "452635",
@@ -4877,7 +10832,8 @@
       "poster": "https://cdn.cloudflare.steamstatic.com/steam/apps/1954200/library_600x900.jpg",
       "studios": [
         "Ember Lab"
-      ]
+      ],
+      "metacritic": 80
     },
     {
       "id": "516111",
@@ -4914,7 +10870,8 @@
         "BioWare",
         "EA Swiss",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "41494",
@@ -4952,7 +10909,8 @@
       "studios": [
         "CD PROJEKT RED",
         "CD PROJEKT"
-      ]
+      ],
+      "metacritic": 73
     },
     {
       "id": "614954",
@@ -4990,7 +10948,8 @@
         "Electronic Arts DICE",
         "Criterion Games",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "998",
@@ -5022,7 +10981,8 @@
       "studios": [
         "Electronic Arts",
         "Electronic Arts DICE"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "392019",
@@ -5051,7 +11011,8 @@
       "studios": [
         "Valve Software",
         "Valve"
-      ]
+      ],
+      "metacritic": 93
     },
     {
       "id": "11934",
@@ -5080,7 +11041,8 @@
       "studios": [
         "Valve Software",
         "Valve"
-      ]
+      ],
+      "metacritic": 88
     },
     {
       "id": "965470",
@@ -5106,7 +11068,8 @@
       "studios": [
         "Valve Software",
         "Valve"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "4291",
@@ -5139,7 +11102,8 @@
         "Valve Software",
         "Hidden Path Entertainment",
         "Valve"
-      ]
+      ],
+      "metacritic": 81
     },
     {
       "id": "642797",
@@ -5162,7 +11126,8 @@
       "poster": null,
       "studios": [
         "VedesxYT"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "715",
@@ -5199,7 +11164,8 @@
         "Ubisoft Annecy",
         "Ubisoft Kiev",
         "Ubisoft Entertainment"
-      ]
+      ],
+      "metacritic": 72
     },
     {
       "id": "1019942",
@@ -5226,7 +11192,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": null
     },
     {
       "id": "22511",
@@ -5255,7 +11222,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 97
     },
     {
       "id": "327239",
@@ -5282,7 +11250,8 @@
       "poster": null,
       "studios": [
         "Nintendo"
-      ]
+      ],
+      "metacritic": 96
     },
     {
       "id": "923",
@@ -5314,7 +11283,8 @@
       "studios": [
         "Respawn Entertainment",
         "Electronic Arts"
-      ]
+      ],
+      "metacritic": 87
     }
   ],
   "goty": {
@@ -5331,9 +11301,40 @@
         ]
       }
     ],
+    "2001": [
+      {
+        "rank": 1,
+        "gameId": "19542",
+        "name": "Half-Life: Blue Shift",
+        "cover": "https://media.rawg.io/media/games/4cb/4cb463b5588adc672124fb041f09e91c.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Linux",
+          "macOS",
+          "PC",
+          "Dreamcast"
+        ]
+      }
+    ],
     "2002": [
       {
         "rank": 1,
+        "gameId": "12018",
+        "name": "Star Wars Jedi Knight II: Jedi Outcast",
+        "cover": "https://media.rawg.io/media/games/0a5/0a56e2bb9ce95359e69ff9689c553a45.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Nintendo Switch",
+          "PC",
+          "macOS",
+          "PlayStation 4",
+          "Classic Macintosh",
+          "Xbox",
+          "GameCube"
+        ]
+      },
+      {
+        "rank": 2,
         "gameId": "56092",
         "name": "The Legend of Zelda: The Wind Waker",
         "cover": "https://media.rawg.io/media/games/45f/45f6d31b0fcefe029e33d258a7beb6a2.jpg",
@@ -5341,11 +11342,41 @@
         "availablePlatforms": [
           "GameCube"
         ]
+      },
+      {
+        "rank": 3,
+        "gameId": "2900",
+        "name": "Star Wars Bounty Hunter",
+        "cover": "https://media.rawg.io/media/screenshots/3fe/3fe7e18172056da6734e327f84cf74ae.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "PlayStation 2",
+          "GameCube",
+          "PlayStation 4",
+          "PlayStation 3"
+        ]
       }
     ],
     "2003": [
       {
         "rank": 1,
+        "gameId": "11970",
+        "name": "Star Wars Jedi Knight: Jedi Academy",
+        "cover": "https://media.rawg.io/media/games/7e8/7e8890a662539b1bdefcf57409aef765.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox 360",
+          "Xbox One",
+          "PC",
+          "macOS",
+          "Nintendo Switch",
+          "PlayStation 4",
+          "Xbox"
+        ]
+      },
+      {
+        "rank": 2,
         "gameId": "15859",
         "name": "Star Wars: Knights of the Old Republic",
         "cover": "https://media.rawg.io/media/games/6e0/6e0c19bb111bd4fa20cf0eb72a049519.jpg",
@@ -5382,6 +11413,35 @@
     "2005": [
       {
         "rank": 1,
+        "gameId": "35561",
+        "name": "Star Wars: Republic Commando",
+        "cover": "https://media.rawg.io/media/games/b1d/b1de33eca64ad293702d9554f5ac5cd5.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox 360",
+          "Xbox One",
+          "Xbox",
+          "Nintendo Switch",
+          "PlayStation 4",
+          "PlayStation 5",
+          "PC"
+        ]
+      },
+      {
+        "rank": 2,
+        "gameId": "13886",
+        "name": "Star Wars: Battlefront II (2005)",
+        "cover": "https://media.rawg.io/media/games/662/6625a20ca1d13699ee7c191b20a02408.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox",
+          "PSP",
+          "PlayStation 2",
+          "PC"
+        ]
+      },
+      {
+        "rank": 3,
         "gameId": "23943",
         "name": "Mario Kart DS",
         "cover": "https://media.rawg.io/media/screenshots/bc0/bc02ade70c7d92900b1f4950f4c845ba.jpg",
@@ -5404,6 +11464,16 @@
           "Wii",
           "GameCube"
         ]
+      },
+      {
+        "rank": 2,
+        "gameId": "25057",
+        "name": "Wii Sports",
+        "cover": "https://media.rawg.io/media/games/173/1739bdc5c33e85a0fa54b499a173690b.jpg",
+        "platform": "Wii",
+        "availablePlatforms": [
+          "Wii"
+        ]
       }
     ],
     "2007": [
@@ -5420,6 +11490,22 @@
       },
       {
         "rank": 2,
+        "gameId": "13536",
+        "name": "Portal",
+        "cover": "https://media.rawg.io/media/games/7fa/7fa0b586293c5861ee32490e953a4996.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "macOS",
+          "PC",
+          "Android",
+          "PlayStation 3",
+          "Xbox 360",
+          "Linux",
+          "Nintendo Switch"
+        ]
+      },
+      {
+        "rank": 3,
         "gameId": "4286",
         "name": "BioShock",
         "cover": "https://media.rawg.io/media/games/bc0/bc06a29ceac58652b684deefe7d56099.jpg",
@@ -5429,6 +11515,16 @@
           "macOS",
           "Xbox 360",
           "PlayStation 3"
+        ]
+      },
+      {
+        "rank": 4,
+        "gameId": "24901",
+        "name": "Wii Play",
+        "cover": "https://media.rawg.io/media/screenshots/d19/d1927887af067fc1d763a99dfe653f35.jpg",
+        "platform": "Wii",
+        "availablePlatforms": [
+          "Wii"
         ]
       }
     ],
@@ -5504,6 +11600,19 @@
       },
       {
         "rank": 3,
+        "gameId": "15861",
+        "name": "STAR WARS - The Force Unleashed Ultimate Sith Edition",
+        "cover": "https://media.rawg.io/media/games/b2d/b2db4496b084b235742cf6e9894bbf36.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "macOS",
+          "Xbox 360",
+          "PlayStation 3"
+        ]
+      },
+      {
+        "rank": 4,
         "gameId": "12020",
         "name": "Left 4 Dead 2",
         "cover": "https://media.rawg.io/media/games/d58/d588947d4286e7b5e0e12e1bea7d9844.jpg",
@@ -5513,6 +11622,46 @@
           "Linux",
           "PC",
           "macOS"
+        ]
+      },
+      {
+        "rank": 5,
+        "gameId": "26002",
+        "name": "Wii Sports Resort",
+        "cover": "https://media.rawg.io/media/screenshots/472/472c6954864d52a7681e7c8ef3d3a94b.jpg",
+        "platform": "Wii",
+        "availablePlatforms": [
+          "Wii"
+        ]
+      }
+    ],
+    "2010": [
+      {
+        "rank": 1,
+        "gameId": "17572",
+        "name": "Batman: Arkham Asylum Game of the Year Edition",
+        "cover": "https://media.rawg.io/media/games/fd8/fd882c8267a44621a0de6f9cec77ae90.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PlayStation 3",
+          "PC",
+          "PlayStation 4",
+          "Xbox 360"
+        ]
+      },
+      {
+        "rank": 2,
+        "gameId": "15860",
+        "name": "STAR WARS: The Force Unleashed II",
+        "cover": "https://media.rawg.io/media/games/693/693952316d4b90984a92e7ab0f5c9b81.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PlayStation 3",
+          "Xbox One",
+          "Nintendo DS",
+          "Xbox 360",
+          "PC",
+          "Wii"
         ]
       }
     ],
@@ -5536,6 +11685,34 @@
     "2012": [
       {
         "rank": 1,
+        "gameId": "4291",
+        "name": "Counter-Strike: Global Offensive",
+        "cover": "https://media.rawg.io/media/games/736/73619bd336c894d6941d926bfd563946.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "Linux",
+          "Xbox 360",
+          "PlayStation 3"
+        ]
+      },
+      {
+        "rank": 2,
+        "gameId": "17576",
+        "name": "Batman: Arkham City - Game of the Year Edition",
+        "cover": "https://media.rawg.io/media/games/c50/c5085506fe4b5e20fc7aa5ace842c20b.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PlayStation 4",
+          "Xbox 360",
+          "Xbox One",
+          "PlayStation 3",
+          "macOS",
+          "PC"
+        ]
+      },
+      {
+        "rank": 3,
         "gameId": "802",
         "name": "Borderlands 2",
         "cover": "https://media.rawg.io/media/games/49c/49c3dfa4ce2f6f140cc4825868e858cb.jpg",
@@ -5551,7 +11728,7 @@
         ]
       },
       {
-        "rank": 2,
+        "rank": 4,
         "gameId": "23027",
         "name": "The Walking Dead: Season 1",
         "cover": "https://media.rawg.io/media/games/8d6/8d69eb6c32ed6acfd75f82d532144993.jpg",
@@ -5567,19 +11744,6 @@
           "Xbox 360",
           "PlayStation 3",
           "PS Vita"
-        ]
-      },
-      {
-        "rank": 3,
-        "gameId": "4291",
-        "name": "Counter-Strike: Global Offensive",
-        "cover": "https://media.rawg.io/media/games/736/73619bd336c894d6941d926bfd563946.jpg",
-        "platform": "Steam",
-        "availablePlatforms": [
-          "PC",
-          "Linux",
-          "Xbox 360",
-          "PlayStation 3"
         ]
       }
     ],
@@ -5622,6 +11786,19 @@
           "PlayStation 3",
           "PlayStation 4"
         ]
+      },
+      {
+        "rank": 4,
+        "gameId": "2235",
+        "name": "Batman: Arkham Origins",
+        "cover": "https://media.rawg.io/media/games/fc3/fc30790a3b3c738d7a271b02c1e26dc2.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PlayStation 3",
+          "PC",
+          "Android",
+          "Xbox 360"
+        ]
       }
     ],
     "2014": [
@@ -5654,21 +11831,6 @@
       },
       {
         "rank": 3,
-        "gameId": "3543",
-        "name": "Borderlands: The Pre-Sequel",
-        "cover": "https://media.rawg.io/media/games/530/5302dd22a190e664531236ca724e8726.jpg",
-        "platform": "Steam",
-        "availablePlatforms": [
-          "Linux",
-          "macOS",
-          "PC",
-          "PlayStation 3",
-          "Xbox 360",
-          "Android"
-        ]
-      },
-      {
-        "rank": 4,
         "gameId": "894",
         "name": "Destiny",
         "cover": "https://media.rawg.io/media/games/062/062420d85c7143f72ad3557f32c41ead.jpg",
@@ -5679,11 +11841,54 @@
           "Xbox 360",
           "Xbox One"
         ]
+      },
+      {
+        "rank": 4,
+        "gameId": "3556",
+        "name": "Alien: Isolation",
+        "cover": "https://media.rawg.io/media/games/daa/daaee07fcb40744d90cf8142f94a241f.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "Xbox One",
+          "Nintendo Switch",
+          "Android",
+          "iOS",
+          "PlayStation 4"
+        ]
+      },
+      {
+        "rank": 5,
+        "gameId": "3687",
+        "name": "Watch Dogs",
+        "cover": "https://media.rawg.io/media/games/879/879c930f9c6787c920153fa2df452eb3.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox One",
+          "Wii U",
+          "Xbox 360",
+          "PlayStation 3",
+          "PlayStation 4",
+          "PC"
+        ]
       }
     ],
     "2015": [
       {
         "rank": 1,
+        "gameId": "3287",
+        "name": "Batman: Arkham Knight",
+        "cover": "https://media.rawg.io/media/games/310/3106b0e012271c5ffb16497b070be739.jpg",
+        "platform": "PlayStation 4",
+        "availablePlatforms": [
+          "PC",
+          "Nintendo Switch",
+          "Xbox One",
+          "PlayStation 4"
+        ]
+      },
+      {
+        "rank": 2,
         "gameId": "7689",
         "name": "Rise of the Tomb Raider",
         "cover": "https://media.rawg.io/media/games/b45/b45575f34285f2c4479c9a5f719d972e.jpg",
@@ -5696,7 +11901,7 @@
         ]
       },
       {
-        "rank": 2,
+        "rank": 3,
         "gameId": "3272",
         "name": "Rocket League",
         "cover": "https://media.rawg.io/media/games/8cc/8cce7c0e99dcc43d66c8efd42f9d03e3.jpg",
@@ -5711,7 +11916,7 @@
         ]
       },
       {
-        "rank": 3,
+        "rank": 4,
         "gameId": "3052",
         "name": "STAR WARS Battlefront",
         "cover": "https://media.rawg.io/media/games/bd2/bd2cc7714e0b9b1adad1ba1b2400d436.jpg",
@@ -5720,6 +11925,17 @@
           "PC",
           "Xbox One",
           "PlayStation 4"
+        ]
+      },
+      {
+        "rank": 5,
+        "gameId": "10020",
+        "name": "Arizona Sunshine",
+        "cover": "https://media.rawg.io/media/games/a1b/a1b735e48a08900f9e80a0ffa9f41e74.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PlayStation 4",
+          "PC"
         ]
       }
     ],
@@ -5754,6 +11970,30 @@
           "Xbox One",
           "PlayStation 4",
           "Nintendo Switch"
+        ]
+      },
+      {
+        "rank": 3,
+        "gameId": "10061",
+        "name": "Watch Dogs 2",
+        "cover": "https://media.rawg.io/media/games/f52/f52cf6ba08089cd5f1a9c8f7fcc93d1f.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox One",
+          "PlayStation 4",
+          "PC"
+        ]
+      },
+      {
+        "rank": 4,
+        "gameId": "923",
+        "name": "Titanfall 2",
+        "cover": "https://media.rawg.io/media/games/569/56978b5a77f13aa2ec5d09ec81d01cad.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "Xbox One",
+          "PlayStation 4",
+          "PC"
         ]
       }
     ],
@@ -5790,6 +12030,19 @@
       },
       {
         "rank": 3,
+        "gameId": "25",
+        "name": "Middle-earth: Shadow of War",
+        "cover": "https://media.rawg.io/media/games/21a/21ad672cedee9b4378abb6c2d2e626ee.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "Xbox One",
+          "PlayStation 4",
+          "Android"
+        ]
+      },
+      {
+        "rank": 4,
         "gameId": "137",
         "name": "Mass Effect: Andromeda",
         "cover": "https://media.rawg.io/media/games/a3a/a3a13c2a388a44a28401e8bd705eec77.jpg",
@@ -5801,27 +12054,15 @@
         ]
       },
       {
-        "rank": 4,
-        "gameId": "28152",
-        "name": "STAR WARS Battlefront II",
-        "cover": "https://media.rawg.io/media/games/f54/f54e9fb2f4aac37810ea1a69a3e4480a.jpg",
+        "rank": 5,
+        "gameId": "10125",
+        "name": "Tom Clancy's Ghost Recon Wildlands",
+        "cover": "https://media.rawg.io/media/games/72e/72e0e063c817e90c696b2da3ea78abaa.jpg",
         "platform": "Steam",
         "availablePlatforms": [
           "PC",
           "Xbox One",
           "PlayStation 4"
-        ]
-      },
-      {
-        "rank": 5,
-        "gameId": "46956",
-        "name": "Doki Doki Literature Club!",
-        "cover": "https://media.rawg.io/media/games/972/972aea3c9eb253e893947bec2d2cfbb9.jpg",
-        "platform": "Steam",
-        "availablePlatforms": [
-          "Linux",
-          "PC",
-          "macOS"
         ]
       }
     ],
@@ -5878,11 +12119,47 @@
           "macOS",
           "Linux"
         ]
+      },
+      {
+        "rank": 5,
+        "gameId": "58134",
+        "name": "Marvel's Spider-Man",
+        "cover": "https://media.rawg.io/media/games/9aa/9aa42d16d425fa6f179fc9dc2f763647.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "PlayStation 5",
+          "PlayStation 4"
+        ]
       }
     ],
     "2019": [
       {
         "rank": 1,
+        "gameId": "50738",
+        "name": "Death Stranding",
+        "cover": "https://media.rawg.io/media/games/2ad/2ad87a4a69b1104f02435c14c5196095.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "PlayStation 4"
+        ]
+      },
+      {
+        "rank": 2,
+        "gameId": "28201",
+        "name": "Metro Exodus",
+        "cover": "https://media.rawg.io/media/games/152/152e788b7504aa2753c86dae912fb34c.jpg",
+        "platform": "Epic Games",
+        "availablePlatforms": [
+          "PC",
+          "PlayStation 5",
+          "Xbox One",
+          "PlayStation 4"
+        ]
+      },
+      {
+        "rank": 3,
         "gameId": "257201",
         "name": "Star Wars Jedi: Fallen Order",
         "cover": "https://media.rawg.io/media/games/559/559bc0768f656ad0c63c54b80a82d680.jpg",
@@ -5895,18 +12172,7 @@
         ]
       },
       {
-        "rank": 2,
-        "gameId": "50738",
-        "name": "Death Stranding",
-        "cover": "https://media.rawg.io/media/games/2ad/2ad87a4a69b1104f02435c14c5196095.jpg",
-        "platform": "Steam",
-        "availablePlatforms": [
-          "PC",
-          "PlayStation 4"
-        ]
-      },
-      {
-        "rank": 3,
+        "rank": 4,
         "gameId": "58812",
         "name": "Control",
         "cover": "https://media.rawg.io/media/games/253/2534a46f3da7fa7c315f1387515ca393.jpg",
@@ -5946,6 +12212,17 @@
           "PlayStation 4",
           "Xbox Series S/X",
           "Nintendo Switch"
+        ]
+      },
+      {
+        "rank": 4,
+        "gameId": "15426",
+        "name": "Black Mesa",
+        "cover": "https://media.rawg.io/media/games/009/009e4e84975d6a60173ec1199db25aa3.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "Linux"
         ]
       }
     ],
@@ -6063,6 +12340,18 @@
       },
       {
         "rank": 2,
+        "gameId": "976564",
+        "name": "HELLDIVERS 2",
+        "cover": "https://media.rawg.io/media/screenshots/755/7552f856f88b0de1dee040121039b079.jpg",
+        "platform": "Steam",
+        "availablePlatforms": [
+          "PC",
+          "PlayStation 5",
+          "Xbox Series S/X"
+        ]
+      },
+      {
+        "rank": 3,
         "gameId": "962020",
         "name": "Star Wars Outlaws",
         "cover": "https://media.rawg.io/media/games/853/853aa2b76ae85fcf2782ace58cf7479f.jpg",
@@ -6072,18 +12361,6 @@
           "PlayStation 5",
           "Xbox Series S/X",
           "Nintendo Switch"
-        ]
-      },
-      {
-        "rank": 3,
-        "gameId": "976564",
-        "name": "HELLDIVERS 2",
-        "cover": "https://media.rawg.io/media/screenshots/755/7552f856f88b0de1dee040121039b079.jpg",
-        "platform": "Steam",
-        "availablePlatforms": [
-          "PC",
-          "PlayStation 5",
-          "Xbox Series S/X"
         ]
       }
     ],
@@ -6135,6 +12412,18 @@
       },
       {
         "rank": 4,
+        "gameId": "1002691",
+        "name": "Star Wars Zero Company",
+        "cover": "https://media.rawg.io/media/games/dae/dae6fd03dd5edbf15b193f20bec3cd58.jpg",
+        "platform": null,
+        "availablePlatforms": [
+          "PlayStation 5",
+          "PC",
+          "Xbox Series S/X"
+        ]
+      },
+      {
+        "rank": 5,
         "gameId": "1018441",
         "name": "EA SPORTS College Football 27",
         "cover": "https://media.rawg.io/media/screenshots/c3c/c3c42e640ae58a4c31bcdc6ee81500c8.jpg",

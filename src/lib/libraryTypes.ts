@@ -184,6 +184,12 @@ export interface LibraryGame {
   // Developers and publishers together, as RAWG names them. Absent on entries
   // saved before this was recorded; the backfill fills them in on next load.
   studios?: string[];
+  // Critic score out of 100, as Metacritic has it. Null where nobody scored
+  // it, undefined where it has not been looked up yet.
+  metacritic?: number | null;
+  // True when poster points at an image uploaded by hand rather than one
+  // found automatically, which is what stops the backfill overwriting it.
+  customArt?: boolean;
   // Personal score out of 10. Null means unrated.
   rating: number | null;
   // No longer edited anywhere, kept only so older records still parse.

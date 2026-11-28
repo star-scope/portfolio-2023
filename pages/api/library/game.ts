@@ -85,6 +85,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       studios: Array.from(
         new Set([...namesFrom(data, 'developers'), ...namesFrom(data, 'publishers')])
       ),
+      // Critic score out of 100. Null for plenty of games, which is why the
+      // sort that uses it keeps them in a group at the end rather than
+      // pretending an unscored game scored zero.
+      metacritic: typeof data?.metacritic === 'number' ? data.metacritic : null,
       poster: steamAppId
         ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${steamAppId}/library_600x900.jpg`
         : null,
