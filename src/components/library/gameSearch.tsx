@@ -31,10 +31,13 @@ interface GameSearchProps {
   inline?: boolean;
 }
 
-// RAWG answers in anywhere from half a second to over one, and that is the
-// whole of the wait: the proxy around it costs almost nothing. So the typing
-// experience is bought back on this side instead.
-const DEBOUNCE_MS = 180;
+// Measured against RAWG directly: typically 0.6-0.9s, but anywhere up to six
+// seconds for the same endpoint, and that variance is the whole of the wait.
+// The proxy around it costs almost nothing, and nothing on this side can make
+// their API quicker, so the typing experience is bought back instead: a
+// shorter pause before asking, and the previous answer narrowed on the spot
+// while the new one is in flight.
+const DEBOUNCE_MS = 100;
 const MIN_QUERY = 2;
 
 // Module scope on purpose: backtracking over a query, reopening the box, and
@@ -49,6 +52,27 @@ function cacheResults(key: string, results: PickedGame[]): void {
     if (oldest !== undefined) resultCache.delete(oldest);
   }
   resultCache.set(key, results);
+}
+
+// Something to show the instant a key is pressed, rather than an empty box for
+// however long RAWG takes.
+//
+// Typing is nearly always a refinement: by the time "hollow kni" is on screen,
+// the answer to "hollow kn" is already in hand and almost certainly contains
+// what is being looked for. So the longest prefix already fetched is narrowed
+// locally and shown straight away, and the real results replace it when they
+// land. It is a guess, which is why it never reaches the cache and never
+// outlives the request it is standing in for.
+function provisionalFor(query: string): PickedGame[] | null {
+  for (let end = query.length - 1; end >= MIN_QUERY; end -= 1) {
+    const cached = resultCache.get(query.slice(0, end));
+    if (!cached) continue;
+    const narrowed = cached.filter((g) => g.name.toLowerCase().includes(query));
+    // An empty narrowing is not evidence of no matches, only that this prefix
+    // never held them. Showing nothing would read as a definite answer.
+    if (narrowed.length > 0) return narrowed;
+  }
+  return null;
 }
 
 const GameSearch: React.FC<GameSearchProps> = ({
@@ -93,6 +117,14 @@ const GameSearch: React.FC<GameSearchProps> = ({
       setNotice(null);
       setLoading(false);
       return;
+    }
+
+    // Stand in with the previous answer narrowed, so the list reacts to the
+    // keystroke rather than sitting empty until RAWG replies.
+    const provisional = provisionalFor(key);
+    if (provisional) {
+      setResults(provisional);
+      setNotice(null);
     }
 
     // One flag per run of this effect, rather than a counter shared across all

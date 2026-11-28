@@ -147,8 +147,8 @@
 }
 
 /* A highlight catching the field's bottom edge rather than a bar drawn on it.
-   White, a single pixel, and never reaching full brightness: it should read as
-   the edge being lit from behind as the light passes. */
+   A single pixel, never reaching full brightness: it should read as the edge
+   being lit from behind as the light passes. */
 .searchProgress::after {
   content: '';
   position: absolute;
@@ -158,13 +158,11 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255, 0.8),
-    rgba(255, 255, 255, 0)
+    rgba(0, 169, 251, 0),
+    #3dc2ff,
+    rgba(0, 169, 251, 0)
   );
-  /* White at the core, blue in the light it throws: the same trick as a hot
-     filament, and it ties the sweep to the accent without tinting the line. */
-  box-shadow: 0 0 5px rgba(0, 169, 251, 0.55), 0 0 14px rgba(0, 169, 251, 0.3);
+  box-shadow: 0 0 5px rgba(0, 169, 251, 0.65), 0 0 14px rgba(0, 169, 251, 0.38);
   animation: searchSweep 1.15s ease-in-out infinite;
 }
 
@@ -201,7 +199,7 @@
   .searchProgress::after,
   .searchProgress::before {
     animation: none;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(0, 169, 251, 0.4);
   }
 }
 
@@ -495,6 +493,98 @@
   flex-shrink: 0;
 }
 
+/* ---------- tooltips ---------- */
+
+/* Replaces the browser's own title= bubble, which is drawn by the operating
+   system: a pale yellow-grey box in the system font, appearing a second late
+   and looking like a 1998 web page on top of this one. Nothing about it can
+   be styled, so the only fix is not to use it.
+
+   Put .tip on the element and the text in data-tip. The element needs a
+   position of its own, which every chip and button here already has, and an
+   ancestor that does not clip overflow. */
+.tip {
+  position: relative;
+}
+
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  /* The nudge is part of the reveal, so it drifts up into place. */
+  transform: translateX(-50%) translateY(3px);
+  background: #1d1d1d;
+  border: 1px solid #2e2e2e;
+  border-radius: 7px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  color: #c8c8c8;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 14px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+
+/* The notch, sharing the bubble's border so the two read as one shape. */
+.tip::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) translateY(3px) rotate(45deg);
+  background: #1d1d1d;
+  border-right: 1px solid #2e2e2e;
+  border-bottom: 1px solid #2e2e2e;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 61;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+
+.tip:hover::after,
+.tip:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 0s, 0s, 0s;
+}
+
+.tip:hover::before,
+.tip:focus-visible::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0) rotate(45deg);
+  transition-delay: 0s, 0s, 0s;
+}
+
+/* A tip on a chip at the start of a row would hang off the left edge, so the
+   first one in a row anchors to its own left instead of its centre. */
+.tipStart::after {
+  left: 0;
+  transform: translateX(0) translateY(3px);
+}
+
+.tipStart:hover::after,
+.tipStart:focus-visible::after {
+  transform: translateX(0) translateY(0);
+}
+
+.tipStart::before {
+  left: 18px;
+}
+
 /* Dropdowns are built from buttons rather than a native <select>: the browser
    lets you style a select's closed control but draws its open list with the
    operating system, which ignores CSS and put a grey system menu on top of a
@@ -768,6 +858,21 @@
 
 .slotRow > .slotDragging:hover {
   transform: none;
+}
+
+/* The single frame a drop lands on.
+
+   Releasing clears every transform in the row in the same commit that makes
+   the new order real, so the cards are already where they belong and nothing
+   should move. But .slot carries a transform transition for its hover lift,
+   and clearing a transform is an animatable change like any other: the
+   browser dutifully animates the row back from its shifted positions, which
+   reads as the whole thing shuffling a second time after the fact.
+
+   Switching transitions off for that one frame makes the clear instant. They
+   come back on the next frame, so hover is unaffected. */
+.slotRow > .slotInstant {
+  transition: none !important;
 }
 
 /* The usual hover lift would fight the reordering mid-drag on any card that

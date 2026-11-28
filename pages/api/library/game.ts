@@ -77,6 +77,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       platforms,
       stores: namesFrom(data, 'stores'),
       genres: namesFrom(data, 'genres'),
+      // Developers and publishers both, under one roof. Filtering by studio
+      // means "Nintendo games" or "Ubisoft games", and which of the two a
+      // name happens to sit under varies by title: Naughty Dog only ever
+      // develops, Ubisoft mostly publishes, Valve and Nintendo do both.
+      // Splitting them would scatter the obvious answers across two menus.
+      studios: Array.from(
+        new Set([...namesFrom(data, 'developers'), ...namesFrom(data, 'publishers')])
+      ),
       poster: steamAppId
         ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${steamAppId}/library_600x900.jpg`
         : null,

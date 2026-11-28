@@ -33,8 +33,21 @@ function needsBackfill(g: LibraryGame): boolean {
   return (
     g.poster === undefined ||
     (g.availablePlatforms?.length ?? 0) === 0 ||
-    (g.genres?.length ?? 0) === 0
+    (g.genres?.length ?? 0) === 0 ||
+    (g.studios?.length ?? 0) === 0
   );
+}
+
+// A game belongs to the chosen house if any of its credits is that name or
+// extends it. The menu shows "Ubisoft", and the game is credited to "Ubisoft
+// Montpellier", so an equality test would find nothing.
+function studioMatches(game: LibraryGame, studio: string): boolean {
+  const want = studio.toLowerCase();
+  const lead = `${want} `;
+  return (game.studios ?? []).some((s) => {
+    const name = s.toLowerCase();
+    return name === want || name.startsWith(lead);
+  });
 }
 
 function hasAnythingToBackfill(games: LibraryGame[], done: Set<string>): boolean {
@@ -54,6 +67,7 @@ const SORTS: { id: SortKey; label: string }[] = [
 const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) => {
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
+  const [studioFilter, setStudioFilter] = useState<string>('all');
   const [sort, setSort] = useState<SortKey>('year');
   // Narrows the list that is already here, as opposed to the search above that
   // reaches out to RAWG to add something new.
@@ -89,11 +103,79 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     return ALL_GENRES.filter((g) => set.has(g));
   }, [games]);
 
+  // Every studio in the library, commonest first.
+  //
+  // RAWG credits a company under as many names as it has arms. Star Wars
+  // Outlaws alone lists eleven: Ubisoft Toronto, Ubisoft Paris, Ubisoft
+  // Milan, Massive Entertainment and so on. Half-Life 2 is credited to both
+  // "Valve" and "Valve Software", because one is the developer and the other
+  // the publisher. Listed raw, the menu is unusable and picking "Ubisoft
+  // Chengdu" finds one game.
+  //
+  // So studios sharing a first word are treated as one house, labelled with
+  // the longest run of words they all share: the eleven Ubisofts collapse to
+  // Ubisoft, while "Square Enix" and "Warner Bros. Interactive" keep their
+  // full names rather than being cut to "Square" and "Warner".
+  const usedStudios = useMemo(() => {
+    const names = new Set<string>();
+    for (const g of games) for (const studio of g.studios ?? []) names.add(studio);
+
+    const families = new Map<string, string[]>();
+    for (const name of Array.from(names)) {
+      const head = name.split(/\s+/)[0]?.toLowerCase() ?? '';
+      if (!head) continue;
+      const group = families.get(head);
+      if (group) group.push(name);
+      else families.set(head, [name]);
+    }
+
+    // A shared first word is only evidence of a shared owner when the word
+    // belongs to somebody. Team Cherry, Team Salvato and Team Psykskallar are
+    // three unrelated studios, and merging them under "Team" would be worse
+    // than not merging at all.
+    const GENERIC = new Set([
+      'team', 'studio', 'studios', 'game', 'games', 'the', 'digital',
+      'interactive', 'entertainment', 'new', 'red', 'big', 'first', 'double',
+    ]);
+
+    const labelOf = new Map<string, string>();
+    families.forEach((group, head) => {
+      // Two characters is enough: 2K, EA and id are real houses, and the
+      // stoplist above is what actually guards against a meaningless merge.
+      if (group.length < 2 || head.length < 2 || GENERIC.has(head)) {
+        group.forEach((name) => labelOf.set(name, name));
+        return;
+      }
+      // The longest opening run of words every member shares.
+      const parts = group.map((n) => n.split(/\s+/));
+      let shared = parts[0];
+      for (const other of parts.slice(1)) {
+        let i = 0;
+        while (i < shared.length && i < other.length && shared[i].toLowerCase() === other[i].toLowerCase()) i += 1;
+        shared = shared.slice(0, i);
+      }
+      const label = shared.length > 0 ? shared.join(' ') : group[0];
+      group.forEach((name) => labelOf.set(name, label));
+    });
+
+    const counts = new Map<string, number>();
+    for (const g of games) {
+      // One game credited to nine Ubisoft offices is still one Ubisoft game.
+      const own = new Set((g.studios ?? []).map((name) => labelOf.get(name) ?? name));
+      own.forEach((label) => counts.set(label, (counts.get(label) ?? 0) + 1));
+    }
+
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, n]) => ({ name, count: n }));
+  }, [games]);
+
   const visible = useMemo(() => {
     const needle = nameFilter.trim().toLowerCase();
     const filtered = games.filter((g) => {
       if (statusFilter !== 'all' && g.status !== statusFilter) return false;
       if (platformFilter !== 'all' && !g.platforms.includes(platformFilter)) return false;
+      if (studioFilter !== 'all' && !studioMatches(g, studioFilter)) return false;
       if (needle && !g.name.toLowerCase().includes(needle)) return false;
       // Every chosen genre has to be present, so picking two narrows rather
       // than widens.
@@ -119,7 +201,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       return sort === 'oldest' ? aYear.localeCompare(bYear) : bYear.localeCompare(aYear);
     });
     return sorted;
-  }, [games, statusFilter, platformFilter, sort, nameFilter, genreFilter]);
+  }, [games, statusFilter, platformFilter, studioFilter, sort, nameFilter, genreFilter]);
 
   const addGame = (picked: PickedGame) => {
     if (games.some((g) => g.id === picked.id)) {
@@ -220,7 +302,11 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
           if (!id) return;
           backfilled.current.add(id);
           try {
-            const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}`);
+            // v is the shape of the response, not the game. The route caches
+            // hard and for good reason, but that means widening the payload
+            // would otherwise be masked by replies cached before the new
+            // field existed, which is how studios first came back empty.
+            const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}&v=2`);
             if (!response.ok) continue;
             const body = await response.json();
             if (stopped) return;
@@ -230,6 +316,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               patch.stores = Array.isArray(body.stores) ? body.stores : [];
             }
             if (Array.isArray(body.genres) && body.genres.length > 0) patch.genres = body.genres;
+            if (Array.isArray(body.studios)) patch.studios = body.studios;
             patch.poster = typeof body.poster === 'string' ? body.poster : null;
             updateGameById(id, patch);
           } catch {
@@ -400,8 +487,8 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
             <button
               key={s.id}
               type="button"
-              title={s.hint}
-              className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+              data-tip={s.hint}
+              className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
               style={active ? { backgroundColor: s.color } : undefined}
               onClick={() => setStatusFilter(active ? 'all' : s.id)}
             >
@@ -422,6 +509,21 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
             options={[
               { value: 'all', label: 'ALL PLATFORMS' },
               ...usedPlatforms.map((p) => ({ value: p, label: p.toUpperCase() })),
+            ]}
+          />
+        )}
+
+        {usedStudios.length > 0 && (
+          <Dropdown
+            ariaLabel="Filter by studio"
+            value={studioFilter}
+            onChange={setStudioFilter}
+            options={[
+              { value: 'all', label: 'ALL STUDIOS' },
+              ...usedStudios.map((s) => ({
+                value: s.name,
+                label: `${s.name.toUpperCase()}  ${s.count}`,
+              })),
             ]}
           />
         )}
@@ -573,8 +675,8 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                   <button
                     key={s.id}
                     type="button"
-                    title={s.hint}
-                    className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                    data-tip={s.hint}
+                    className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
                     style={active ? { backgroundColor: s.color } : undefined}
                     onClick={() => updateGame(editing.id, { status: s.id })}
                   >

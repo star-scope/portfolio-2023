@@ -78,6 +78,16 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
   // Pointer dragging rather than HTML5 drag and drop: the native kind cannot
   // move the element with the cursor or animate the others out of its way.
   const [drag, setDrag] = useState<DragState | null>(null);
+  // The year whose row has just taken a drop, held for exactly one frame.
+  // See .slotInstant: without it the row shuffles a second time after the
+  // drop, because clearing the drag transforms is an animatable change.
+  const [landed, setLanded] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (landed === null) return;
+    const id = requestAnimationFrame(() => setLanded(null));
+    return () => cancelAnimationFrame(id);
+  }, [landed]);
   // Where each slot in the dragged row started. Held in page coordinates, not
   // the viewport's, so scrolling part way through a drag does not throw the
   // arithmetic off and leave the card sitting away from the cursor.
@@ -417,12 +427,15 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
     dragRef.current = null;
     dragEl.current = null;
     setDrag(null);
+    // Batched into the same commit as the reorder below, which is the whole
+    // point: the transforms have to vanish in the frame the new order appears,
+    // not animate away over the next one.
+    setLanded(current.year);
 
     // Committed on release, with no travel of its own. The others have already
     // opened the gap during the drag, so the new order is what the row is
     // showing by the time the card is let go: it simply stays where it was
-    // dropped. Gliding it into the slot first only read as a second shuffle
-    // after the decision had already been made.
+    // dropped.
     if (current.over !== current.from) {
       moveWithinYear(current.year, current.from, current.over);
     }
@@ -472,9 +485,9 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                   <button
                     key={rank}
                     type="button"
-                    className={`${styles.slot} ${
-                      carried ? styles.slotDragging : ''
-                    } ${drag && drag.year === year ? styles.slotShifting : ''}`}
+                    className={`${styles.slot} ${carried ? styles.slotDragging : ''} ${
+                      drag && drag.year === year ? styles.slotShifting : ''
+                    } ${landed === year ? styles.slotInstant : ''}`}
                     style={{
                       boxShadow: `0 0 0 1px ${rankStyle.color}44, 0 8px 24px ${rankStyle.glow}`,
                       transform: slotOffset(year, rank),
@@ -579,8 +592,8 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                       <button
                         key={s.id}
                         type="button"
-                        title={s.hint}
-                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                        data-tip={s.hint}
+                        className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
                         style={active ? { backgroundColor: s.color } : undefined}
                         onClick={() => setDraft({ ...draft, status: s.id })}
                       >

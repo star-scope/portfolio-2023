@@ -181,6 +181,9 @@ export interface LibraryGame {
   stores?: string[];
   // Seeded from RAWG where the names line up, then whatever gets added by hand.
   genres?: string[];
+  // Developers and publishers together, as RAWG names them. Absent on entries
+  // saved before this was recorded; the backfill fills them in on next load.
+  studios?: string[];
   // Personal score out of 10. Null means unrated.
   rating: number | null;
   // No longer edited anywhere, kept only so older records still parse.

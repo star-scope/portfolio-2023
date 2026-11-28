@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "library:snapshot": "node scripts/snapshot-library.mjs",
+    "prebuild": "node scripts/snapshot-library.mjs"
   },
   "dependencies": {
     "@types/node": "20.4.0",
