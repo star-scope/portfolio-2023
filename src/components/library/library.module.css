@@ -308,16 +308,25 @@
 }
 
 .dropdownChevron {
-  width: 8px;
-  height: 8px;
+  width: 5px;
+  height: 5px;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
+  transform: translateY(-1px) rotate(45deg);
   opacity: 0.7;
+  /* Overshoots slightly before settling, which reads as snappy rather than as
+     a slow sweep between the two positions. */
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dropdownButtonOpen .dropdownChevron {
-  transform: translateY(1px) rotate(225deg);
+  transform: translateY(2px) rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdownChevron {
+    transition: none;
+  }
 }
 
 .dropdownPanel {
@@ -391,10 +400,17 @@
   border-color: #333333;
 }
 
+/* The background colour itself comes from the score's tier, set inline. */
 .ratingChipActive {
-  background: #fbbf24;
   border-color: transparent;
   color: #111111;
+}
+
+.fieldNote {
+  margin-left: 12px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
 }
 
 .ratingChipClear {

@@ -10,6 +10,7 @@ import styles from '../src/components/library/library.module.css';
 
 import GamesTab from '../src/components/library/gamesTab';
 import GotyTab from '../src/components/library/gotyTab';
+import { usePersistedView } from '../src/components/library/usePersistedView';
 import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../src/lib/libraryAuth';
 import { readLibrary } from '../src/lib/libraryStore';
 import { EMPTY_LIBRARY, type GotyByYear, type LibraryData, type LibraryGame } from '../src/lib/libraryTypes';
@@ -37,7 +38,6 @@ export const getServerSideProps: GetServerSideProps<LibraryPageProps> = async (c
 };
 
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
-type TabId = 'games' | 'goty';
 
 const SAVE_DEBOUNCE_MS = 800;
 
@@ -45,8 +45,9 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
   const [hasAccess, setHasAccess] = useState(initialHasAccess);
   const [submitting, setSubmitting] = useState(false);
   const [data, setData] = useState<LibraryData>(initialData ?? EMPTY_LIBRARY);
-  const [tab, setTab] = useState<TabId>('games');
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  // Which tab is open and where each one was scrolled to, kept across reloads.
+  const { tab, changeTab } = usePersistedView(hasAccess);
 
   // What storage is known to hold. Comparing against this is what decides
   // whether there is anything to save, rather than a "skip the first run" flag:
@@ -228,14 +229,14 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
           <button
             type="button"
             className={`${styles.tab} ${tab === 'games' ? styles.tabActive : ''}`}
-            onClick={() => setTab('games')}
+            onClick={() => changeTab('games')}
           >
             GAMES
           </button>
           <button
             type="button"
             className={`${styles.tab} ${tab === 'goty' ? styles.tabActive : ''}`}
-            onClick={() => setTab('goty')}
+            onClick={() => changeTab('goty')}
           >
             GOTY
           </button>

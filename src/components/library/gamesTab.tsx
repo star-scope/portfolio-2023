@@ -8,6 +8,8 @@ import {
   STATUSES,
   STATUS_BY_ID,
   ownablePlatformsFor,
+  ratingColor,
+  ratingLabel,
   type GameStatus,
   type LibraryGame,
 } from '../../lib/libraryTypes';
@@ -292,7 +294,11 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                     {game.platforms.length > 2 && (
                       <span className={styles.platformPill}>+{game.platforms.length - 2}</span>
                     )}
-                    {game.rating != null && <span className={styles.cardRating}>{game.rating}/10</span>}
+                    {game.rating != null && (
+                      <span className={styles.cardRating} style={{ color: ratingColor(game.rating) }}>
+                        {game.rating}/10
+                      </span>
+                    )}
                   </span>
                 </span>
               </button>
@@ -410,7 +416,14 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               </div>
             ))}
 
-            <span className={styles.fieldLabel}>MY RATING</span>
+            <span className={styles.fieldLabel}>
+              MY RATING
+              {editing.rating != null && (
+                <span className={styles.fieldNote} style={{ color: ratingColor(editing.rating) }}>
+                  {ratingLabel(editing.rating)}
+                </span>
+              )}
+            </span>
             <div className={styles.ratingRow}>
               <button
                 type="button"
@@ -426,6 +439,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                   key={n}
                   type="button"
                   className={`${styles.ratingChip} ${editing.rating === n ? styles.ratingChipActive : ''}`}
+                  style={editing.rating === n ? { backgroundColor: ratingColor(n) } : undefined}
                   // Clicking the current score again clears it, so a misclick
                   // does not mean hunting for the NONE button.
                   onClick={() => updateGame(editing.id, { rating: editing.rating === n ? null : n })}

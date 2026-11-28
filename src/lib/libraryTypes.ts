@@ -129,6 +129,28 @@ export interface LibraryGame {
   addedAt: number;
 }
 
+// A personal score reads better as a scale than as one colour applied to every
+// number: gold on a 3/10 says nothing, and gold everywhere means gold is worth
+// nothing when it lands on something genuinely loved. Reserved for 8 and up.
+export const RATING_TIERS: { min: number; max: number; color: string; label: string }[] = [
+  { min: 8, max: 10, color: '#fbbf24', label: 'GREAT' },
+  { min: 6, max: 7, color: '#4ade80', label: 'GOOD' },
+  { min: 4, max: 5, color: '#fb923c', label: 'MIXED' },
+  { min: 1, max: 3, color: '#f87171', label: 'POOR' },
+];
+
+const UNRATED_COLOR = '#5c5c5c';
+
+export function ratingColor(rating: number | null | undefined): string {
+  if (rating == null) return UNRATED_COLOR;
+  return RATING_TIERS.find((t) => rating >= t.min && rating <= t.max)?.color ?? UNRATED_COLOR;
+}
+
+export function ratingLabel(rating: number | null | undefined): string | null {
+  if (rating == null) return null;
+  return RATING_TIERS.find((t) => rating >= t.min && rating <= t.max)?.label ?? null;
+}
+
 export interface GotyPick {
   // 1 through 5, 1 being game of the year.
   rank: number;
