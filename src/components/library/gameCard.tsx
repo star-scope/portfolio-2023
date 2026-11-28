@@ -113,7 +113,6 @@ const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
           <span className={styles.gameCardNoArt}>NO ART</span>
         )}
 
-        <span className={styles.gameCardScrim} aria-hidden="true" />
         <span className={styles.gameCardSheen} aria-hidden="true" />
 
         <span className={styles.gameCardBody}>
