@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './library.module.css';
-import type { LibraryGame } from '../../lib/libraryTypes';
+import { coverUrl, type LibraryGame } from '../../lib/libraryTypes';
 
 export interface PickedGame {
   id: string;
@@ -171,7 +171,7 @@ const GameSearch: React.FC<GameSearchProps> = ({
         onClick={() => pick(game)}
       >
         {game.cover ? (
-          <img className={styles.resultThumb} src={game.cover} alt="" loading="lazy" />
+          <img className={styles.resultThumb} src={coverUrl(game.cover, 'thumb') ?? undefined} alt="" loading="lazy" />
         ) : (
           <span className={styles.resultThumb} aria-hidden="true" />
         )}

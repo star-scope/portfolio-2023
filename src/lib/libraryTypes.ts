@@ -129,6 +129,27 @@ export interface LibraryGame {
   addedAt: number;
 }
 
+// RAWG serves whatever was uploaded, which runs to 3840x2160 and eight
+// megabytes for a single cover. Its CDN will resize, but only to a fixed set of
+// presets: anything else redirects to the original, so these are the sizes that
+// actually exist rather than arbitrary numbers.
+const COVER_SIZES = {
+  thumb: 'resize/200/-',
+  card: 'resize/420/-',
+  large: 'resize/640/-',
+} as const;
+
+export type CoverSize = keyof typeof COVER_SIZES;
+
+export function coverUrl(url: string | null | undefined, size: CoverSize = 'card'): string | null {
+  if (!url) return null;
+  // Only RAWG's own media host understands these, and an already transformed
+  // URL must be left alone: chaining transforms redirects to the original.
+  if (!url.includes('media.rawg.io/media/')) return url;
+  if (/\/media\/(resize|crop)\//.test(url)) return url;
+  return url.replace('/media/', `/media/${COVER_SIZES[size]}/`);
+}
+
 // A personal score reads better as a scale than as one colour applied to every
 // number: gold on a 3/10 says nothing, and gold everywhere means gold is worth
 // nothing when it lands on something genuinely loved. Reserved for 8 and up.

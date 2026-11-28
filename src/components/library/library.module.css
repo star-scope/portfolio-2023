@@ -310,8 +310,8 @@
 .dropdownChevron {
   width: 5px;
   height: 5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
   transform: translateY(-1px) rotate(45deg);
   opacity: 0.7;
   /* Overshoots slightly before settling, which reads as snappy rather than as

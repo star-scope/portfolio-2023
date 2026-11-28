@@ -7,6 +7,7 @@ import {
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
+  coverUrl,
   ownablePlatformsFor,
   ratingColor,
   ratingLabel,
@@ -94,7 +95,10 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       // New entries land in the backlog, which is the common case for something
       // just bought, and the editor opens straight away to change it.
       status: 'backlog',
-      platforms: [],
+      // Most of what gets added is bought on Steam, so default to it whenever
+      // the game actually exists there and leave it empty when it does not,
+      // rather than filing a Switch release under a storefront it never had.
+      platforms: ownablePlatformsFor(picked.platforms).includes('Steam') ? ['Steam'] : [],
       // Kept from the search result so the editor can narrow the picker.
       availablePlatforms: picked.platforms,
       rating: null,
@@ -273,7 +277,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
             return (
               <button key={game.id} type="button" className={styles.card} onClick={() => openEditor(game.id)}>
                 {game.cover ? (
-                  <img className={styles.cardCover} src={game.cover} alt={game.name} loading="lazy" />
+                  <img className={styles.cardCover} src={coverUrl(game.cover, 'card') ?? undefined} alt={game.name} loading="lazy" />
                 ) : (
                   <span className={styles.cardCoverEmpty}>NO ART</span>
                 )}

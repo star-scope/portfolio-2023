@@ -5,6 +5,7 @@ import {
   GOTY_SLOTS,
   RANK_STYLES,
   gotyYears,
+  coverUrl,
   ownablePlatformsFor,
   type GotyByYear,
   type GotyPick,
@@ -186,7 +187,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
                       {rankStyle.label}
                     </span>
                     {pick.cover ? (
-                      <img className={styles.slotCover} src={pick.cover} alt={pick.name} loading="lazy" />
+                      <img className={styles.slotCover} src={coverUrl(pick.cover, 'card') ?? undefined} alt={pick.name} loading="lazy" />
                     ) : (
                       <span className={styles.cardCoverEmpty}>NO ART</span>
                     )}
@@ -232,7 +233,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
               <>
                 <div className={styles.draftHead}>
                   {draft.cover ? (
-                    <img className={styles.draftCover} src={draft.cover} alt="" />
+                    <img className={styles.draftCover} src={coverUrl(draft.cover, 'thumb') ?? undefined} alt="" />
                   ) : (
                     <span className={styles.draftCover} />
                   )}
