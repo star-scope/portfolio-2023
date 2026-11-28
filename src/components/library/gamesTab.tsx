@@ -27,6 +27,19 @@ interface GamesTabProps {
   onGameReplaced?: (oldId: string, next: { id: string; name: string; cover: string | null }) => void;
 }
 
+// Anything never looked up: undefined poster means it has not been tried.
+function needsBackfill(g: LibraryGame): boolean {
+  return (
+    g.poster === undefined ||
+    (g.availablePlatforms?.length ?? 0) === 0 ||
+    (g.genres?.length ?? 0) === 0
+  );
+}
+
+function hasAnythingToBackfill(games: LibraryGame[], done: Set<string>): boolean {
+  return games.some((g) => needsBackfill(g) && !done.has(g.id));
+}
+
 type SortKey = 'added' | 'name' | 'year' | 'oldest' | 'rating';
 
 const SORTS: { id: SortKey; label: string }[] = [
@@ -137,6 +150,15 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     setEditingId(entry.id);
   };
 
+  // The sweep above runs over time, so it must not patch a stale copy of the
+  // list it captured when it started.
+  const gamesRef = useRef(games);
+  gamesRef.current = games;
+
+  const updateGameById = (id: string, patch: Partial<LibraryGame>) => {
+    onChange(gamesRef.current.map((g) => (g.id === id ? { ...g, ...patch } : g)));
+  };
+
   const updateGame = (id: string, patch: Partial<LibraryGame>) => {
     onChange(games.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   };
@@ -176,6 +198,55 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       document.removeEventListener('keydown', onKey);
     };
   }, [genreOpen]);
+
+  // Artwork, genres and stores all arrived after the first entries were saved,
+  // so most of the library has gaps. Rather than making every one of them wait
+  // to be opened, they are filled in on load, a few at a time so the page is
+  // not firing twenty requests at once. Each id is attempted once per session,
+  // and a game with no Steam art records that fact so it is not asked again.
+  useEffect(() => {
+    if (!hasAnythingToBackfill(games, backfilled.current)) return;
+    let stopped = false;
+
+    (async () => {
+      const queue = games
+        .filter((g) => needsBackfill(g) && !backfilled.current.has(g.id))
+        .map((g) => g.id);
+
+      const worker = async () => {
+        while (!stopped) {
+          const id = queue.shift();
+          if (!id) return;
+          backfilled.current.add(id);
+          try {
+            const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}`);
+            if (!response.ok) continue;
+            const body = await response.json();
+            if (stopped) return;
+            const patch: Partial<LibraryGame> = {};
+            if (Array.isArray(body.platforms) && body.platforms.length > 0) {
+              patch.availablePlatforms = body.platforms;
+              patch.stores = Array.isArray(body.stores) ? body.stores : [];
+            }
+            if (Array.isArray(body.genres) && body.genres.length > 0) patch.genres = body.genres;
+            patch.poster = typeof body.poster === 'string' ? body.poster : null;
+            updateGameById(id, patch);
+          } catch {
+            // A gap left unfilled is not worth interrupting anything for.
+          }
+        }
+      };
+
+      await Promise.all([worker(), worker(), worker()]);
+    })();
+
+    return () => {
+      stopped = true;
+    };
+    // Runs off the set of ids rather than the games themselves, so filling one
+    // in does not immediately restart the sweep.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [games.map((g) => g.id).join(',')]);
 
   const openEditor = (id: string) => {
     setShowAllPlatforms(false);
@@ -226,7 +297,9 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     // other. Either gap is worth a lookup.
     const hasPlatforms = (editing.availablePlatforms?.length ?? 0) > 0;
     const hasGenres = (editing.genres?.length ?? 0) > 0;
-    if (hasPlatforms && hasGenres) return;
+    // undefined means never looked for; null means looked and there is none.
+    const posterResolved = editing.poster !== undefined;
+    if (hasPlatforms && hasGenres && posterResolved) return;
     if (backfilled.current.has(editing.id)) return;
 
     backfilled.current.add(editing.id);
@@ -245,6 +318,9 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
           patch.stores = Array.isArray(body.stores) ? body.stores : [];
         }
         if (Array.isArray(body.genres) && body.genres.length > 0) patch.genres = body.genres;
+        // Recorded either way, so a game with no Steam art is not looked up
+        // again every time its editor opens.
+        patch.poster = typeof body.poster === 'string' ? body.poster : null;
         if (Object.keys(patch).length > 0) updateGame(id, patch);
       } catch {
         // A failed lookup just leaves the full picker in place.

@@ -634,21 +634,55 @@
 
 /* ---------- GOTY drag to reorder ---------- */
 
-.slot[draggable='true'] {
+/* Only the slots holding something can be picked up. */
+.slotRow > .slot:not(.slotEmpty) {
   cursor: grab;
+  touch-action: none;
 }
 
-.slot[draggable='true']:active {
-  cursor: grabbing;
+/* The ones being pushed aside glide; the one under the cursor must not, or it
+   would lag behind the pointer by the length of the transition. */
+.slotShifting {
+  transition: transform 190ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .slotDragging {
-  opacity: 0.3;
+  cursor: grabbing;
+  z-index: 20;
+  transition: none !important;
+  /* Lifted off the row while it is being carried. */
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.65));
 }
 
-.slotDropTarget {
-  outline: 2px dashed #00a9fb;
-  outline-offset: 3px;
+.slotDragging:hover {
+  transform: none;
+}
+
+/* The usual hover lift would fight the reordering mid-drag on any card that
+   happens not to be shifting. */
+.slotShifting:hover {
+  transform: none;
+}
+
+/* A blurred copy of the same art, masked to the lower part of the card. This
+   is what the text sits on. It replaces a stack of backdrop-filter layers:
+   backdrop-filter stops sampling correctly inside a 3D transform, so the
+   whole thing collapsed into a solid block the moment the card tilted.
+   Blurring a copy has no such problem. Scaled up so the blur's own soft
+   edges stay outside the card. */
+.gameCardFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  transform: scale(1.12);
+  filter: blur(18px);
+  mask-image: linear-gradient(to bottom, transparent 52%, #000 74%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 52%, #000 74%);
 }
 
 .gameCardArt {
@@ -658,9 +692,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* The art is landscape being shown in a tall frame, so a good deal of its
-     width is cut. Sitting slightly above centre keeps logos and faces, which
-     tend to be in the upper middle, inside the crop. */
+  /* Landscape art in a tall frame loses width to the crop. Sitting slightly
+     above centre keeps logos and faces, which tend to be in the upper middle,
+     inside it. */
   object-position: center 42%;
   display: block;
 }
@@ -677,76 +711,15 @@
   letter-spacing: 0.3em;
 }
 
-/* Six layers, each blurring twice as hard as the last and masked to start
-   lower down, so every layer below a point adds to the one above it. That
-   compounds into a ramp: sharp where the art still matters, heaviest right
-   under the text. Each mask runs downward, since running them upward put the
-   heaviest blur at the top and left the bottom nearly sharp. */
-.blurStack {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 46%;
-  pointer-events: none;
-}
-
-.blurStack > span {
-  position: absolute;
-  inset: 0;
-}
-
-.blurLayer1 {
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
-}
-
-.blurLayer2 {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to bottom, transparent 16%, #000 34%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 16%, #000 34%);
-}
-
-.blurLayer3 {
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to bottom, transparent 32%, #000 50%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 32%, #000 50%);
-}
-
-.blurLayer4 {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, transparent 48%, #000 66%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 66%);
-}
-
-.blurLayer5 {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
-}
-
-.blurLayer6 {
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  mask-image: linear-gradient(to bottom, transparent 80%, #000 98%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 80%, #000 98%);
-}
-
 /* Blur alone does not guarantee contrast: a pale screenshot stays pale. */
 .gameCardScrim {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 50%;
+  height: 56%;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(8, 8, 8, 0.93) 0%, rgba(8, 8, 8, 0.6) 34%, rgba(8, 8, 8, 0) 100%);
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.64) 36%, rgba(8, 8, 8, 0) 100%);
 }
 
 .gameCardSheen {

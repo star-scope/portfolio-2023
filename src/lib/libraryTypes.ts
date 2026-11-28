@@ -166,6 +166,9 @@ export interface LibraryGame {
   // YYYY-MM-DD from the games database, or null when unknown.
   released: string | null;
   cover: string | null;
+  // Vertical box art where one exists, which currently means Steam's 600x900
+  // library capsule. Falls back to the wide cover when there is none.
+  poster?: string | null;
   status: GameStatus;
   // Storefronts and consoles this is owned on.
   platforms: string[];

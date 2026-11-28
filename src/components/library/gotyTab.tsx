@@ -46,14 +46,22 @@ const RANKS = Array.from({ length: GOTY_SLOTS }, (_, i) => i + 1);
 
 const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange }) => {
   const [target, setTarget] = useState<SlotTarget | null>(null);
-  // The authoritative drag source is a ref, because dragover and drop can fire
-  // before React has re-rendered from a state update and would then read it as
-  // still empty. The state copy below exists only to drive the styling.
-  const draggingRef = useRef<SlotTarget | null>(null);
-  const [dragging, setDragging] = useState<SlotTarget | null>(null);
-  const [dragOver, setDragOver] = useState<SlotTarget | null>(null);
-  // A drag starting counts as a click on mouseup, so the dialog has to be told
-  // to stay shut once a drop has happened.
+  // Pointer dragging rather than HTML5 drag and drop: the native kind cannot
+  // move the element with the cursor or animate the others out of its way.
+  interface DragState {
+    year: number;
+    from: number;
+    over: number;
+    dx: number;
+    dy: number;
+  }
+  const [drag, setDrag] = useState<DragState | null>(null);
+  // Where each slot in the dragged row started, measured once so the shifts
+  // can be worked out without re-reading layout on every pointer move.
+  const rects = useRef<DOMRect[]>([]);
+  const origin = useRef({ x: 0, y: 0 });
+  const dragRef = useRef<DragState | null>(null);
+  // A drag ends in a click, so the dialog has to be told to stay shut.
   const justDropped = useRef(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const years = gotyYears();
@@ -102,24 +110,45 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
     setTarget({ year, rank });
   };
 
-  // Ranks are positions, not identities: moving a game to another slot swaps
-  // it with whatever was there, which is what reordering a top five means.
+  // Ranks are positions rather than something a game carries, so dropping one
+  // on another rank inserts it there and pushes everything between along by
+  // one. Swapping the two would leave the rest of the order untouched, which
+  // is not what moving a game up a top five means.
   const moveWithinYear = (year: number, fromRank: number, toRank: number) => {
     if (fromRank === toRank) return;
-    const picks = picksFor(year);
-    const moved = picks.find((p) => p.rank === fromRank);
-    if (!moved) return;
-    const displaced = picks.find((p) => p.rank === toRank);
+    const ordered = [...picksFor(year)].sort((a, b) => a.rank - b.rank);
+    const fromIndex = ordered.findIndex((p) => p.rank === fromRank);
+    if (fromIndex === -1) return;
 
-    const next = picks
-      .map((p) => {
-        if (p.rank === fromRank) return { ...p, rank: toRank };
-        if (displaced && p.rank === toRank) return { ...p, rank: fromRank };
-        return p;
-      })
-      .sort((a, b) => a.rank - b.rank);
+    const [moved] = ordered.splice(fromIndex, 1);
+    // Only as far as the end of what is actually filled.
+    const toIndex = Math.min(Math.max(toRank - 1, 0), ordered.length);
+    ordered.splice(toIndex, 0, moved);
 
-    onChange({ ...goty, [String(year)]: next });
+    onChange({
+      ...goty,
+      [String(year)]: ordered.map((p, i) => ({ ...p, rank: i + 1 })),
+    });
+  };
+
+  // Where a slot sits while a drag is in progress: the dragged one follows the
+  // pointer, and the ones it has passed step into the gap it left.
+  const slotOffset = (year: number, rank: number): string | undefined => {
+    if (!drag || drag.year !== year) return undefined;
+    const i = rank - 1;
+    if (i === drag.from - 1) return `translate(${drag.dx}px, ${drag.dy}px)`;
+
+    const from = drag.from - 1;
+    const over = drag.over - 1;
+    let shiftTo = i;
+    if (from < over && i > from && i <= over) shiftTo = i - 1;
+    else if (from > over && i >= over && i < from) shiftTo = i + 1;
+    if (shiftTo === i) return undefined;
+
+    const a = rects.current[i];
+    const b = rects.current[shiftTo];
+    if (!a || !b) return undefined;
+    return `translate(${b.left - a.left}px, ${b.top - a.top}px)`;
   };
 
   const closeModal = () => {
@@ -225,6 +254,65 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
     closeModal();
   };
 
+  // Which filled slot the pointer is currently over, found by distance to each
+  // slot's starting centre rather than by hit testing, since the slots have
+  // all been moved out from under the cursor by then.
+  const nearestRank = (x: number, y: number, filledCount: number): number => {
+    let best = 1;
+    let bestDist = Infinity;
+    for (let i = 0; i < Math.min(rects.current.length, filledCount); i += 1) {
+      const r = rects.current[i];
+      if (!r) continue;
+      const dx = x - (r.left + r.width / 2);
+      const dy = y - (r.top + r.height / 2);
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i + 1;
+      }
+    }
+    return best;
+  };
+
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, year: number, rank: number) => {
+    // Left button only, and never from a keyboard-driven activation.
+    if (e.button !== 0) return;
+    const row = (e.currentTarget.parentElement as HTMLElement) || null;
+    if (!row) return;
+
+    rects.current = Array.from(row.children, (c) => (c as HTMLElement).getBoundingClientRect());
+    origin.current = { x: e.clientX, y: e.clientY };
+    const state: DragState = { year, from: rank, over: rank, dx: 0, dy: 0 };
+    dragRef.current = state;
+    setDrag(state);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Capture is an optimisation; the drag still tracks without it.
+    }
+  };
+
+  const moveDrag = (e: React.PointerEvent<HTMLButtonElement>, filledCount: number) => {
+    const current = dragRef.current;
+    if (!current) return;
+    const dx = e.clientX - origin.current.x;
+    const dy = e.clientY - origin.current.y;
+    // Ignore the few pixels of travel that come with an ordinary click.
+    if (!justDropped.current && Math.abs(dx) + Math.abs(dy) > 4) justDropped.current = true;
+    const over = nearestRank(e.clientX, e.clientY, filledCount);
+    const next = { ...current, dx, dy, over };
+    dragRef.current = next;
+    setDrag(next);
+  };
+
+  const endDrag = () => {
+    const current = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    if (!current) return;
+    if (current.over !== current.from) moveWithinYear(current.year, current.from, current.over);
+  };
+
   const existing = target ? pickAt(target.year, target.rank) : undefined;
 
   return (
@@ -258,33 +346,8 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                     <button
                       key={rank}
                       type="button"
-                      className={`${styles.slot} ${styles.slotEmpty} ${
-                        dragOver?.year === year && dragOver?.rank === rank ? styles.slotDropTarget : ''
-                      }`}
-                      onDragOver={(e) => {
-                        const src = draggingRef.current;
-                        if (!src || src.year !== year) return;
-                        e.preventDefault();
-                        e.dataTransfer.dropEffect = 'move';
-                        if (dragOver?.rank !== rank) setDragOver({ year, rank });
-                      }}
-                      onDrop={(e) => {
-                        const src = draggingRef.current;
-                        if (!src || src.year !== year) return;
-                        e.preventDefault();
-                        justDropped.current = true;
-                        moveWithinYear(year, src.rank, rank);
-                        draggingRef.current = null;
-                        setDragging(null);
-                        setDragOver(null);
-                      }}
-                      onClick={() => {
-                        if (justDropped.current) {
-                          justDropped.current = false;
-                          return;
-                        }
-                        openSlot(year, rank);
-                      }}
+                      className={`${styles.slot} ${styles.slotEmpty}`}
+                      onClick={() => openSlot(year, rank)}
                       aria-label={`Add a number ${rank} pick for ${year}`}
                     >
                       <span className={styles.slotEmptyRank}>{rankStyle.label}</span>
@@ -298,42 +361,16 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                     key={rank}
                     type="button"
                     className={`${styles.slot} ${
-                      dragging?.year === year && dragging?.rank === rank ? styles.slotDragging : ''
-                    } ${
-                      dragOver?.year === year && dragOver?.rank === rank ? styles.slotDropTarget : ''
-                    }`}
-                    style={{ boxShadow: `0 0 0 1px ${rankStyle.color}44, 0 8px 24px ${rankStyle.glow}` }}
-                    draggable
-                    onDragStart={(e) => {
-                      draggingRef.current = { year, rank };
-                      setDragging({ year, rank });
-                      e.dataTransfer.effectAllowed = 'move';
-                      // Firefox will not start a drag without data set on it.
-                      e.dataTransfer.setData('text/plain', String(rank));
+                      drag?.year === year && drag?.from === rank ? styles.slotDragging : ''
+                    } ${drag && drag.year === year ? styles.slotShifting : ''}`}
+                    style={{
+                      boxShadow: `0 0 0 1px ${rankStyle.color}44, 0 8px 24px ${rankStyle.glow}`,
+                      transform: slotOffset(year, rank),
                     }}
-                    onDragEnd={() => {
-                      draggingRef.current = null;
-                      setDragging(null);
-                      setDragOver(null);
-                    }}
-                    onDragOver={(e) => {
-                      const src = draggingRef.current;
-                      if (!src || src.year !== year) return;
-                      // Only a preventDefault here makes this a valid drop target.
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      if (dragOver?.rank !== rank) setDragOver({ year, rank });
-                    }}
-                    onDrop={(e) => {
-                      const src = draggingRef.current;
-                      if (!src || src.year !== year) return;
-                      e.preventDefault();
-                      justDropped.current = true;
-                      moveWithinYear(year, src.rank, rank);
-                      draggingRef.current = null;
-                      setDragging(null);
-                      setDragOver(null);
-                    }}
+                    onPointerDown={(e) => startDrag(e, year, rank)}
+                    onPointerMove={(e) => moveDrag(e, picks.length)}
+                    onPointerUp={endDrag}
+                    onPointerCancel={endDrag}
                     onClick={() => {
                       if (justDropped.current) {
                         justDropped.current = false;
@@ -348,7 +385,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                     {pick.cover ? (
                       <img
                         className={styles.slotCover}
-                        src={coverUrl(pick.cover, 'large') ?? undefined}
+                        src={coverUrl(pick.cover, 'hero') ?? undefined}
                         alt={pick.name}
                         loading="lazy"
                       />

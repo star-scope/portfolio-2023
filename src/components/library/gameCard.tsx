@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import styles from './library.module.css';
 import { STATUS_BY_ID, coverUrl, ratingColor, type LibraryGame } from '../../lib/libraryTypes';
 
@@ -24,6 +24,12 @@ function formatReleaseDate(released: string | null): string {
 
 const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
   const ref = useRef<HTMLButtonElement>(null);
+  // Steam's capsule is already 2:3, so it fills the card with nothing cropped.
+  // A few apps return a broken one, hence the fall back to the wide art.
+  const [posterFailed, setPosterFailed] = useState(false);
+  const poster = !posterFailed && game.poster ? game.poster : null;
+  const art = poster ?? coverUrl(game.cover, 'hero') ?? undefined;
+  const blurArt = poster ?? coverUrl(game.cover, 'card') ?? undefined;
   const frame = useRef<number | null>(null);
 
   const handleMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
@@ -74,28 +80,39 @@ const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
       onClick={() => onOpen(game.id)}
     >
       <span className={styles.gameCardInner}>
-        {game.cover ? (
-          <img
-            className={styles.gameCardArt}
-            src={coverUrl(game.cover, 'hero') ?? undefined}
-            alt={game.name}
-            loading="lazy"
-          />
+        {game.cover || poster ? (
+          <>
+            {/* The same art, blurred and enlarged, filling the whole card.
+                It gives the tall shape something to stand on so the real art
+                does not have to be cropped to fit it. */}
+
+            {/* Shown whole rather than cropped, and faded out along its lower
+                edge so it melts into the blur beneath instead of ending on a
+                line. Blurring a copy like this, rather than the backdrop,
+                is also what keeps it working while the card is tilted:
+                backdrop-filter stops sampling correctly inside a 3D
+                transform and collapses into a solid block on hover. */}
+            <img
+              className={styles.gameCardArt}
+              src={art}
+              alt={game.name}
+              loading="lazy"
+              onError={() => {
+                if (poster) setPosterFailed(true);
+              }}
+            />
+            <img
+              className={styles.gameCardFill}
+              src={blurArt}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+            />
+          </>
         ) : (
           <span className={styles.gameCardNoArt}>NO ART</span>
         )}
 
-        {/* Each layer blurs harder than the one before and is masked to a band
-            slightly higher up, so the blur ramps in gradually instead of
-            starting at a visible seam. */}
-        <span className={styles.blurStack} aria-hidden="true">
-          <span className={styles.blurLayer1} />
-          <span className={styles.blurLayer2} />
-          <span className={styles.blurLayer3} />
-          <span className={styles.blurLayer4} />
-          <span className={styles.blurLayer5} />
-          <span className={styles.blurLayer6} />
-        </span>
         <span className={styles.gameCardScrim} aria-hidden="true" />
         <span className={styles.gameCardSheen} aria-hidden="true" />
 

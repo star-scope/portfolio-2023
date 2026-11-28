@@ -46,6 +46,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(502).json({ error: `Lookup failed (${response.status})`, platforms: [] });
     }
 
+    // Steam publishes a 600x900 vertical capsule for every game it sells,
+    // which is the actual poster art rather than a wide screenshot, and 2:3
+    // is exactly the shape of the cards. RAWG does not hand back the Steam id
+    // directly, but its store links contain one.
+    let steamAppId: string | null = null;
+    try {
+      const storesRes = await fetch(`https://api.rawg.io/api/games/${id}/stores?key=${apiKey}`);
+      if (storesRes.ok) {
+        const storesBody = await storesRes.json();
+        for (const entry of storesBody?.results ?? []) {
+          const match = /store\.steampowered\.com\/app\/(\d+)/.exec(String(entry?.url ?? ''));
+          if (match) {
+            steamAppId = match[1];
+            break;
+          }
+        }
+      }
+    } catch {
+      // No poster is not a failure; the wide art still works.
+    }
+
     const data = await response.json();
     const specific = namesFrom(data, 'platforms');
     const platforms = specific.length > 0 ? specific : namesFrom(data, 'parent_platforms');
@@ -56,6 +77,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       platforms,
       stores: namesFrom(data, 'stores'),
       genres: namesFrom(data, 'genres'),
+      poster: steamAppId
+        ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${steamAppId}/library_600x900.jpg`
+        : null,
     });
   } catch (error) {
     console.error('Game lookup error:', error);
