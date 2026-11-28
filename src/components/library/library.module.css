@@ -117,14 +117,46 @@
   border-color: transparent;
 }
 
-.searchStatus {
+/* Wraps the field alone, so the sweep sits on its edge rather than at the
+   bottom of the results when those are shown inline. */
+.searchField {
+  position: relative;
+}
+
+.searchProgress {
   position: absolute;
-  right: 14px;
-  top: 15px;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: #555555;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 0 0 7px 7px;
   pointer-events: none;
+}
+
+.searchProgress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 169, 251, 0), #00a9fb, rgba(0, 169, 251, 0));
+  animation: searchSweep 1s ease-in-out infinite;
+}
+
+@keyframes searchSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchProgress::after {
+    animation: none;
+    background: #00a9fb;
+    opacity: 0.6;
+  }
 }
 
 .results {

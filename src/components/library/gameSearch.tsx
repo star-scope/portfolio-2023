@@ -200,19 +200,30 @@ const GameSearch: React.FC<GameSearchProps> = ({
 
   return (
     <div className={styles.search} ref={containerRef}>
-      <input
-        className={styles.searchInput}
-        type="text"
-        value={query}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-      />
-      {loading && <span className={styles.searchStatus}>SEARCHING</span>}
+      <div className={styles.searchField}>
+        <input
+          className={styles.searchInput}
+          type="text"
+          value={query}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+        />
+        {/* A sweep along the bottom edge of the field. RAWG can take over a
+            second, and a small word in the corner was easy to miss. */}
+        {loading && (
+          <span
+            className={styles.searchProgress}
+            role="progressbar"
+            aria-label="Searching"
+            aria-busy="true"
+          />
+        )}
+      </div>
 
       {showPanel && (
         <div className={`${styles.results} ${inline ? styles.resultsInline : ''}`}>
