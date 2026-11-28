@@ -23,20 +23,62 @@ function asString(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
-function extractPlatforms(raw: any): string[] {
-  const names = new Set<string>();
-  for (const key of ['platforms', 'parent_platforms']) {
-    const list = raw?.[key];
-    if (!Array.isArray(list)) continue;
-    for (const entry of list) {
-      const name = asString(entry?.platform?.name) ?? asString(entry?.name);
-      if (name) names.add(name);
-    }
+function namesFrom(raw: any, key: string): string[] {
+  const list = raw?.[key];
+  if (!Array.isArray(list)) return [];
+  const names: string[] = [];
+  for (const entry of list) {
+    const name = asString(entry?.platform?.name) ?? asString(entry?.name);
+    if (name && !names.includes(name)) names.push(name);
   }
-  return Array.from(names);
+  return names;
 }
 
-function normalize(raw: any): SearchResult | null {
+function extractPlatforms(raw: any): string[] {
+  // platforms holds the specific systems; parent_platforms holds families like
+  // "Nintendo". Merging both reads as noise ("Nintendo Switch, Wii U, Nintendo"),
+  // so the families are only a fallback when the specific list is missing.
+  const specific = namesFrom(raw, 'platforms');
+  return specific.length > 0 ? specific : namesFrom(raw, 'parent_platforms');
+}
+
+// How many people have this in a collection on RAWG. Used only to break ties
+// between titles that match the query equally well.
+function popularityOf(raw: any): number {
+  const added = raw?.added;
+  if (typeof added === 'number') return added;
+  const ratings = raw?.ratings_count;
+  return typeof ratings === 'number' ? ratings : 0;
+}
+
+// Favours how closely the title matches what was typed, so an exact phrase wins
+// over a merely popular game that happens to share a word.
+function titleScore(name: string, query: string): number {
+  const n = name.toLowerCase();
+  const q = query.toLowerCase();
+  if (n === q) return 5;
+  if (n.startsWith(`${q}:`) || n.startsWith(`${q} `)) return 4;
+  if (n.startsWith(q)) return 3;
+  if (n.includes(q)) return 2;
+  const words = q.split(/\s+/).filter(Boolean);
+  if (words.length > 1 && words.every((w) => n.includes(w))) return 1;
+  return 0;
+}
+
+// Title match alone let shovelware win: a web game named exactly "Zelda" beat
+// Breath of the Wild, and an unknown "God Of War" beat the 2018 one. Popularity
+// is folded into the score on a log scale so it can pull a strong title match
+// down a place or two without ever letting a merely popular game outrank a
+// genuine phrase match.
+function rankOf(score: number, popularity: number): number {
+  return score + Math.log10(1 + Math.max(0, popularity));
+}
+
+interface Ranked extends SearchResult {
+  _rank: number;
+}
+
+function normalize(raw: any, query: string): Ranked | null {
   const id = raw?.id;
   const name = asString(raw?.name);
   if ((typeof id !== 'number' && typeof id !== 'string') || !name) return null;
@@ -46,6 +88,7 @@ function normalize(raw: any): SearchResult | null {
     released: asString(raw?.released),
     cover: asString(raw?.background_image) ?? asString(raw?.image) ?? null,
     platforms: extractPlatforms(raw),
+    _rank: rankOf(titleScore(name, query), popularityOf(raw)),
   };
 }
 
@@ -71,7 +114,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const params = new URLSearchParams({
       key: apiKey,
       search: q,
-      page_size: '24',
+      // Over-fetch so the re-ranking below has something to work with: RAWG's
+      // own order buries well known games, and asking it to order by
+      // popularity instead drowns the phrase matches ("mario kart" came back
+      // led by The Last of Us). Relevance is sorted out here instead.
+      page_size: '40',
     });
 
     const response = await fetch(`https://api.rawg.io/api/games?${params}`);
@@ -82,7 +129,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const data = await response.json();
     const list = Array.isArray(data?.results) ? data.results : [];
-    const results = list.map(normalize).filter(Boolean) as SearchResult[];
+    const ranked = (list.map((raw: any) => normalize(raw, q)).filter(Boolean) as Ranked[]).sort(
+      (a, b) => b._rank - a._rank
+    );
+
+    // The ranking field is internal; the client only needs the game itself.
+    const results: SearchResult[] = ranked.slice(0, 24).map(({ _rank, ...game }) => game);
 
     // Results change rarely and the free tier is 20k requests a month, so let
     // repeat searches come from the edge cache instead.

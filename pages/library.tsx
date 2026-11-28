@@ -48,10 +48,12 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
   const [tab, setTab] = useState<TabId>('games');
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
-  // Edits should persist, but the first render and the unlock both set state
-  // without the user having changed anything, and saving then would write the
-  // data straight back over itself.
-  const skipNextSave = useRef(true);
+  // What storage is known to hold. Comparing against this is what decides
+  // whether there is anything to save, rather than a "skip the first run" flag:
+  // StrictMode double-invokes effects in development, so such a flag let the
+  // second run mark a freshly loaded page dirty and write it straight back.
+  // Comparing also means an edit that is undone stops being a pending write.
+  const lastSaved = useRef<string>(JSON.stringify(initialData ?? EMPTY_LIBRARY));
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handlePasswordSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -74,8 +76,9 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
 
       if (response.ok) {
         const body = await response.json();
-        skipNextSave.current = true;
-        setData(body.data ?? EMPTY_LIBRARY);
+        const unlocked: LibraryData = body.data ?? EMPTY_LIBRARY;
+        lastSaved.current = JSON.stringify(unlocked);
+        setData(unlocked);
         setHasAccess(true);
         if (body.warning) {
           toast.dismiss();
@@ -94,15 +97,20 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
     }
   };
 
-  const save = useCallback(async (payload: LibraryData) => {
+  const save = useCallback(async (serialized: string) => {
     setSaveState('saving');
     try {
       const response = await fetch('/api/library/data', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: serialized,
       });
-      setSaveState(response.ok ? 'saved' : 'error');
+      if (response.ok) {
+        lastSaved.current = serialized;
+        setSaveState('saved');
+      } else {
+        setSaveState('error');
+      }
     } catch {
       setSaveState('error');
     }
@@ -110,14 +118,13 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
 
   useEffect(() => {
     if (!hasAccess) return;
-    if (skipNextSave.current) {
-      skipNextSave.current = false;
-      return;
-    }
+
+    const serialized = JSON.stringify(data);
+    if (serialized === lastSaved.current) return;
 
     setSaveState('dirty');
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(data), SAVE_DEBOUNCE_MS);
+    saveTimer.current = setTimeout(() => save(serialized), SAVE_DEBOUNCE_MS);
 
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);

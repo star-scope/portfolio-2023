@@ -177,17 +177,34 @@
   flex-shrink: 0;
 }
 
+/* Takes the space between the thumbnail and the tag, and lets long titles
+   truncate instead of pushing the tag off the row. */
+.resultText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Both of these are spans inside a button, so they need to be made block level
+   or the title and the year run together on one line. */
 .resultName {
+  display: block;
   font-size: 12px;
   letter-spacing: 0.08em;
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .resultMeta {
+  display: block;
   font-size: 10px;
   letter-spacing: 0.12em;
   color: #666666;
   margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .resultTag {

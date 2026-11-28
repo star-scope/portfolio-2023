@@ -125,7 +125,10 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
               style={active ? { backgroundColor: s.color } : undefined}
               onClick={() => setStatusFilter(active ? 'all' : s.id)}
             >
-              {!active && <span className={styles.chipDot} style={{ backgroundColor: s.color }} />}
+              <span
+                className={styles.chipDot}
+                style={{ backgroundColor: active ? 'rgba(17, 17, 17, 0.5)' : s.color }}
+              />
               {s.label} <span className={styles.chipCount}>{counts[s.id] || 0}</span>
             </button>
           );
@@ -230,7 +233,13 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
                     style={active ? { backgroundColor: s.color } : undefined}
                     onClick={() => updateGame(editing.id, { status: s.id })}
                   >
-                    {!active && <span className={styles.chipDot} style={{ backgroundColor: s.color }} />}
+                    {/* Always rendered: dropping the dot when selected changed
+                        the chip's width and shifted every chip after it, which
+                        moved the row out from under the pointer mid-click. */}
+                    <span
+                      className={styles.chipDot}
+                      style={{ backgroundColor: active ? 'rgba(17, 17, 17, 0.5)' : s.color }}
+                    />
                     {s.label}
                   </button>
                 );

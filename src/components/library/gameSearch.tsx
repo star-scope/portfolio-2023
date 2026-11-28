@@ -135,7 +135,7 @@ const GameSearch: React.FC<GameSearchProps> = ({
         ) : (
           <span className={styles.resultThumb} aria-hidden="true" />
         )}
-        <span>
+        <span className={styles.resultText}>
           <span className={styles.resultName}>{game.name}</span>
           <span className={styles.resultMeta}>
             {game.released ? game.released.slice(0, 4) : 'YEAR UNKNOWN'}
