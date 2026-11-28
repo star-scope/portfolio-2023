@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
+import Dropdown from './dropdown';
 import {
   ALL_PLATFORMS,
   PLATFORM_GROUPS,
@@ -14,6 +15,9 @@ import {
 interface GamesTabProps {
   games: LibraryGame[];
   onChange: (games: LibraryGame[]) => void;
+  // Lets the page keep GOTY picks pointing at the right game when an entry's
+  // underlying database record is swapped for a different one.
+  onGameReplaced?: (oldId: string, next: { id: string; name: string; cover: string | null }) => void;
 }
 
 type SortKey = 'added' | 'name' | 'year' | 'oldest' | 'rating';
@@ -26,7 +30,7 @@ const SORTS: { id: SortKey; label: string }[] = [
   { id: 'added', label: 'RECENTLY ADDED' },
 ];
 
-const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
+const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) => {
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [sort, setSort] = useState<SortKey>('year');
@@ -34,6 +38,8 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
   // Per-open escape hatch from the narrowed platform list, for the cases RAWG
   // gets wrong or does not know about.
   const [showAllPlatforms, setShowAllPlatforms] = useState(false);
+  // True while the open entry is being pointed at a different database record.
+  const [replacing, setReplacing] = useState(false);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: games.length };
@@ -124,7 +130,37 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
 
   const openEditor = (id: string) => {
     setShowAllPlatforms(false);
+    setReplacing(false);
     setEditingId(id);
+  };
+
+  // RAWG carries a lot of fan projects and mislabelled entries, so the wrong
+  // record gets picked sometimes ("counter strike", 2021, with a screenshot for
+  // a cover). This repoints an entry at the right record while keeping the
+  // status, platforms, rating and notes already set against it.
+  const replaceGame = (target: LibraryGame, picked: PickedGame) => {
+    if (picked.id !== target.id && games.some((g) => g.id === picked.id)) {
+      // That record is already its own entry; merging them is not something to
+      // decide on the user's behalf.
+      setReplacing(false);
+      return;
+    }
+
+    const updated: LibraryGame = {
+      ...target,
+      id: picked.id,
+      name: picked.name,
+      released: picked.released,
+      cover: picked.cover,
+      availablePlatforms: picked.platforms,
+    };
+
+    onChange(games.map((g) => (g.id === target.id ? updated : g)));
+    if (picked.id !== target.id) {
+      onGameReplaced?.(target.id, { id: picked.id, name: picked.name, cover: picked.cover });
+    }
+    setReplacing(false);
+    setEditingId(updated.id);
   };
 
   // Entries added before platforms were recorded have nothing to narrow by.
@@ -203,33 +239,23 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
         })}
 
         {usedPlatforms.length > 0 && (
-          <select
-            className={styles.select}
+          <Dropdown
+            ariaLabel="Filter by platform"
             value={platformFilter}
-            onChange={(e) => setPlatformFilter(e.target.value)}
-            aria-label="Filter by platform"
-          >
-            <option value="all">ALL PLATFORMS</option>
-            {usedPlatforms.map((p) => (
-              <option key={p} value={p}>
-                {p.toUpperCase()}
-              </option>
-            ))}
-          </select>
+            onChange={setPlatformFilter}
+            options={[
+              { value: 'all', label: 'ALL PLATFORMS' },
+              ...usedPlatforms.map((p) => ({ value: p, label: p.toUpperCase() })),
+            ]}
+          />
         )}
 
-        <select
-          className={styles.select}
+        <Dropdown
+          ariaLabel="Sort games"
           value={sort}
-          onChange={(e) => setSort(e.target.value as SortKey)}
-          aria-label="Sort games"
-        >
-          {SORTS.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setSort(v as SortKey)}
+          options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
+        />
       </div>
 
       {visible.length === 0 ? (
@@ -283,10 +309,40 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
           }}
         >
           <div className={styles.modal}>
-            <h2 className={styles.modalTitle}>{editing.name}</h2>
+            {/* Editable, because a database title is not always the one worth
+                keeping, and retyping it should not mean rebuilding the entry. */}
+            <input
+              className={styles.titleInput}
+              value={editing.name}
+              aria-label="Game title"
+              onChange={(e) => updateGame(editing.id, { name: e.target.value })}
+            />
             <p className={styles.modalSub}>
               {editing.released ? editing.released.slice(0, 4) : 'RELEASE YEAR UNKNOWN'}
+              <button
+                type="button"
+                className={styles.fieldAction}
+                onClick={() => setReplacing(!replacing)}
+              >
+                {replacing ? 'KEEP THIS ONE' : 'WRONG GAME OR ART?'}
+              </button>
             </p>
+
+            {replacing && (
+              <div className={styles.replacePanel}>
+                <p className={styles.replaceHint}>
+                  Pick the right entry. Your status, platforms, rating and notes stay as they are.
+                </p>
+                <GameSearch
+                  placeholder="SEARCH FOR THE CORRECT GAME"
+                  autoFocus
+                  libraryGames={[]}
+                  usedIds={games.filter((g) => g.id !== editing.id).map((g) => g.id)}
+                  usedLabel="ALREADY ADDED"
+                  onPick={(picked) => replaceGame(editing, picked)}
+                />
+              </div>
+            )}
 
             <span className={styles.fieldLabel}>STATUS</span>
             <div className={styles.optionRow}>
@@ -355,21 +411,29 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
             ))}
 
             <span className={styles.fieldLabel}>MY RATING</span>
-            <select
-              className={styles.select}
-              value={editing.rating ?? ''}
-              onChange={(e) =>
-                updateGame(editing.id, { rating: e.target.value === '' ? null : Number(e.target.value) })
-              }
-              aria-label="My rating"
-            >
-              <option value="">NOT RATED</option>
+            <div className={styles.ratingRow}>
+              <button
+                type="button"
+                className={`${styles.ratingChip} ${styles.ratingChipClear} ${
+                  editing.rating == null ? styles.ratingChipActive : ''
+                }`}
+                onClick={() => updateGame(editing.id, { rating: null })}
+              >
+                NONE
+              </button>
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n} / 10
-                </option>
+                <button
+                  key={n}
+                  type="button"
+                  className={`${styles.ratingChip} ${editing.rating === n ? styles.ratingChipActive : ''}`}
+                  // Clicking the current score again clears it, so a misclick
+                  // does not mean hunting for the NONE button.
+                  onClick={() => updateGame(editing.id, { rating: editing.rating === n ? null : n })}
+                >
+                  {n}
+                </button>
               ))}
-            </select>
+            </div>
 
             <span className={styles.fieldLabel}>NOTES</span>
             <textarea

@@ -51,16 +51,34 @@ function popularityOf(raw: any): number {
   return typeof ratings === 'number' ? ratings : 0;
 }
 
+// Punctuation in game titles is not something anyone types accurately, and
+// comparing it literally cost real matches: "counter strike 2" scored barely
+// above nothing against "Counter-Strike 2", so Global Offensive's much larger
+// following carried it to the top instead. Both sides are flattened before
+// being compared.
+function normalizeTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[‘’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Same again with the spaces gone, so "spiderman" still finds "Spider-Man".
+function collapseTitle(value: string): string {
+  return normalizeTitle(value).replace(/\s+/g, '');
+}
+
 // Favours how closely the title matches what was typed, so an exact phrase wins
 // over a merely popular game that happens to share a word.
 function titleScore(name: string, query: string): number {
-  const n = name.toLowerCase();
-  const q = query.toLowerCase();
-  if (n === q) return 5;
-  if (n.startsWith(`${q}:`) || n.startsWith(`${q} `)) return 4;
+  const n = normalizeTitle(name);
+  const q = normalizeTitle(query);
+  if (n === q || collapseTitle(name) === collapseTitle(query)) return 5;
+  if (n.startsWith(`${q} `)) return 4;
   if (n.startsWith(q)) return 3;
   if (n.includes(q)) return 2;
-  const words = q.split(/\s+/).filter(Boolean);
+  const words = q.split(' ').filter(Boolean);
   if (words.length > 1 && words.every((w) => n.includes(w))) return 1;
   return 0;
 }

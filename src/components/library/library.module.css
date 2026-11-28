@@ -271,19 +271,20 @@
   flex-shrink: 0;
 }
 
-/* Native selects render as grey system widgets that sit badly against
-   everything else here, so the control is drawn from scratch: appearance is
-   stripped and the arrow is an inline SVG background. The popup list itself is
-   drawn by the OS and cannot be styled, but the option colours below are
-   honoured on Windows and Linux. */
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
+/* Dropdowns are built from buttons rather than a native <select>: the browser
+   lets you style a select's closed control but draws its open list with the
+   operating system, which ignores CSS and put a grey system menu on top of a
+   dark page. */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdownButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   background-color: #171717;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888888' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 13px center;
   border: 1px solid #242424;
   border-radius: 999px;
   color: #999999;
@@ -291,27 +292,115 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  padding: 7px 32px 7px 14px;
+  padding: 7px 14px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
 
-.select:hover {
+.dropdownButton:hover {
   color: #cccccc;
   border-color: #333333;
 }
 
-.select:focus {
-  outline: none;
+.dropdownButtonOpen {
+  color: #cccccc;
   border-color: #00a9fb;
+}
+
+.dropdownChevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  opacity: 0.7;
+}
+
+.dropdownButtonOpen .dropdownChevron {
+  transform: translateY(1px) rotate(225deg);
+}
+
+.dropdownPanel {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 5px;
+  background: #161616;
+  border: 1px solid #242424;
+  border-radius: 10px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dropdownOption {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: #999999;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 9px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dropdownOption:hover {
+  background: #1f1f1f;
   color: #cccccc;
 }
 
-.select option {
+.dropdownOptionActive {
+  color: #00a9fb;
+}
+
+/* The rating is a short, ordered scale, so it reads better as a row of chips
+   than as a list that has to be opened to see what it holds. */
+.ratingRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ratingChip {
   background: #171717;
-  color: #cccccc;
+  border: 1px solid #242424;
+  border-radius: 8px;
+  color: #888888;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
+  min-width: 34px;
+  padding: 8px 0;
+  text-align: center;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.ratingChip:hover {
+  color: #cccccc;
+  border-color: #333333;
+}
+
+.ratingChipActive {
+  background: #fbbf24;
+  border-color: transparent;
+  color: #111111;
+}
+
+.ratingChipClear {
+  min-width: 44px;
+  letter-spacing: 0.2em;
+  font-size: 9px;
 }
 
 /* A quiet text action that sits on the right of a field label. */
@@ -472,10 +561,55 @@
 }
 
 .modalSub {
+  display: flex;
+  align-items: center;
   font-size: 10px;
   letter-spacing: 0.2em;
   color: #5c5c5c;
   margin-bottom: 22px;
+}
+
+/* Looks like the heading it replaces until it is focused, so the title reads as
+   a title rather than as a form field sitting at the top of the dialog. */
+.titleInput {
+  width: 100%;
+  box-sizing: border-box;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #cccccc;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 0 0 4px;
+  padding: 4px 6px;
+}
+
+.titleInput:hover {
+  border-color: #242424;
+}
+
+.titleInput:focus {
+  outline: none;
+  border-color: #00a9fb;
+  background: #181818;
+}
+
+.replacePanel {
+  border: 1px solid #242424;
+  border-radius: 10px;
+  padding: 14px 14px 0;
+  margin-bottom: 8px;
+  background: #171717;
+}
+
+.replaceHint {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  line-height: 16px;
+  color: #777777;
+  margin: 0 0 12px;
 }
 
 .fieldLabel {

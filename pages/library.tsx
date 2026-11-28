@@ -147,6 +147,24 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
   const setGames = useCallback((games: LibraryGame[]) => setData((d) => ({ ...d, games })), []);
   const setGoty = useCallback((goty: GotyByYear) => setData((d) => ({ ...d, goty })), []);
 
+  // When an entry is repointed at a different database record its id changes,
+  // and any GOTY pick still holding the old id would quietly stop matching the
+  // library, losing its platform suggestions and its "in library" marker.
+  const handleGameReplaced = useCallback(
+    (oldId: string, next: { id: string; name: string; cover: string | null }) => {
+      setData((d) => {
+        const goty: GotyByYear = {};
+        for (const [year, picks] of Object.entries(d.goty)) {
+          goty[year] = picks.map((p) =>
+            p.gameId === oldId ? { ...p, gameId: next.id, name: next.name, cover: next.cover } : p
+          );
+        }
+        return { ...d, goty };
+      });
+    },
+    []
+  );
+
   const saveLabel: Record<SaveState, string> = {
     idle: '',
     dirty: 'UNSAVED',
@@ -224,7 +242,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
         </div>
 
         {tab === 'games' ? (
-          <GamesTab games={data.games} onChange={setGames} />
+          <GamesTab games={data.games} onChange={setGames} onGameReplaced={handleGameReplaced} />
         ) : (
           <GotyTab goty={data.goty} games={data.games} onChange={setGoty} />
         )}
