@@ -48,6 +48,67 @@ export const PLATFORM_GROUPS: { group: string; platforms: string[] }[] = [
 
 export const ALL_PLATFORMS: string[] = PLATFORM_GROUPS.flatMap((g) => g.platforms);
 
+// RAWG describes hardware and operating systems; the list above describes where
+// a copy is actually owned. One RAWG entry can therefore open up several
+// options, and names come straight from RAWG's /platforms endpoint.
+const RAWG_TO_OWNABLE: Record<string, string[]> = {
+  PC: ['Steam', 'Epic Games', 'GOG', 'EA App', 'Ubisoft Connect', 'Battle.net', 'Xbox Game Pass', 'Itch.io', 'Steam Deck'],
+  Linux: ['Steam', 'GOG', 'Itch.io', 'Steam Deck'],
+  macOS: ['Mac'],
+  'Classic Macintosh': ['Mac'],
+  'PlayStation 5': ['PlayStation 5'],
+  'PlayStation 4': ['PlayStation 4'],
+  'PlayStation 3': ['PlayStation 3'],
+  'PlayStation 2': ['PlayStation 2'],
+  PlayStation: ['PlayStation 1'],
+  'PS Vita': ['PS Vita'],
+  PSP: ['PSP'],
+  'Xbox Series S/X': ['Xbox Series X|S', 'Xbox Game Pass'],
+  'Xbox One': ['Xbox One', 'Xbox Game Pass'],
+  'Xbox 360': ['Xbox 360'],
+  Xbox: ['Xbox'],
+  // RAWG has no Switch 2 entry yet, and the Switch 2 plays Switch games, so a
+  // Switch release has to offer both or newer purchases could not be filed.
+  'Nintendo Switch': ['Switch', 'Switch 2'],
+  'Wii U': ['Wii U'],
+  Wii: ['Wii'],
+  'Nintendo 3DS': ['3DS'],
+  'Nintendo DS': ['DS'],
+  'Nintendo DSi': ['DS'],
+  GameCube: ['GameCube'],
+  'Nintendo 64': ['Nintendo 64'],
+  SNES: ['SNES'],
+  NES: ['NES'],
+  'Game Boy': ['Game Boy'],
+  'Game Boy Color': ['Game Boy'],
+  'Game Boy Advance': ['Game Boy'],
+  iOS: ['iOS'],
+  Android: ['Android'],
+};
+
+// True of any game regardless of where it shipped, so they survive filtering.
+const ALWAYS_OWNABLE = ['Emulated', 'Physical', 'Other'];
+
+// Narrows the platform picker to places a game could actually be owned. Falls
+// back to the full list when RAWG gave nothing, or when nothing it gave is
+// recognised (an Atari or Amiga release, say), since showing everything is a
+// far smaller problem than making a platform impossible to pick.
+export function ownablePlatformsFor(available: string[] | undefined): string[] {
+  if (!available || available.length === 0) return ALL_PLATFORMS;
+
+  const allowed = new Set<string>(ALWAYS_OWNABLE);
+  let matched = false;
+  for (const name of available) {
+    const mapped = RAWG_TO_OWNABLE[name];
+    if (!mapped) continue;
+    matched = true;
+    for (const platform of mapped) allowed.add(platform);
+  }
+
+  if (!matched) return ALL_PLATFORMS;
+  return ALL_PLATFORMS.filter((p) => allowed.has(p));
+}
+
 export interface LibraryGame {
   // RAWG id as a string, or a local id when added by hand.
   id: string;
@@ -58,6 +119,10 @@ export interface LibraryGame {
   status: GameStatus;
   // Storefronts and consoles this is owned on.
   platforms: string[];
+  // Platform names as RAWG reports them, kept so the picker can be narrowed to
+  // where the game actually exists. Empty for entries saved before this was
+  // recorded, which simply means no filtering.
+  availablePlatforms?: string[];
   // Personal score out of 10. Null means unrated.
   rating: number | null;
   notes: string;
@@ -70,6 +135,9 @@ export interface GotyPick {
   gameId: string;
   name: string;
   cover: string | null;
+  // Which platform it is being credited on, when more than one was possible.
+  platform?: string | null;
+  availablePlatforms?: string[];
 }
 
 // Year as a string key, because JSON object keys are strings anyway.

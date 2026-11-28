@@ -271,20 +271,66 @@
   flex-shrink: 0;
 }
 
+/* Native selects render as grey system widgets that sit badly against
+   everything else here, so the control is drawn from scratch: appearance is
+   stripped and the arrow is an inline SVG background. The popup list itself is
+   drawn by the OS and cannot be styled, but the option colours below are
+   honoured on Windows and Linux. */
 .select {
-  background: #171717;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #171717;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888888' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
   border: 1px solid #242424;
   border-radius: 999px;
   color: #999999;
+  font-family: inherit;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  padding: 7px 12px;
+  padding: 7px 32px 7px 14px;
   cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.select:hover {
+  color: #cccccc;
+  border-color: #333333;
 }
 
 .select:focus {
-  outline: 2px solid #00a9fb;
+  outline: none;
+  border-color: #00a9fb;
+  color: #cccccc;
+}
+
+.select option {
+  background: #171717;
+  color: #cccccc;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* A quiet text action that sits on the right of a field label. */
+.fieldAction {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #5c7f99;
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 0;
+  margin-left: 12px;
+  text-transform: uppercase;
+}
+
+.fieldAction:hover {
+  color: #00a9fb;
 }
 
 /* ---------- game grid ---------- */
@@ -433,12 +479,42 @@
 }
 
 .fieldLabel {
-  display: block;
+  display: flex;
+  align-items: center;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.28em;
   color: #666666;
   margin: 20px 0 10px;
+}
+
+/* The chosen game, shown in place of the search box once a slot has one. */
+.draftHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #242424;
+  border-radius: 10px;
+  background: #181818;
+}
+
+.draftCover {
+  width: 72px;
+  height: 41px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #222222;
+  flex-shrink: 0;
+}
+
+.draftName {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 17px;
+  flex: 1;
+  min-width: 0;
 }
 
 .optionRow {
@@ -500,6 +576,12 @@
 
 .button:hover {
   transform: translateY(-2px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  transform: none;
 }
 
 .buttonDanger {
@@ -579,7 +661,9 @@
   border-color: #262626;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 11;
+  /* Matches a filled slot: 16:9 of art plus the taller title block beneath it,
+     so a half-filled year does not look ragged. */
+  aspect-ratio: 16 / 12;
   color: #3a3a3a;
   font-size: 20px;
   font-weight: 700;
@@ -598,13 +682,33 @@
   display: block;
 }
 
+.slotText {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px 13px;
+}
+
+/* Deliberately larger than the library grid's titles: a GOTY board is meant to
+   be read at a glance from across the year, not scanned like an inventory. */
 .slotName {
-  font-size: 10px;
+  display: block;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 14px;
-  padding: 9px 10px 11px;
-  color: #cccccc;
+  letter-spacing: 0.04em;
+  line-height: 18px;
+  color: #d8d8d8;
+}
+
+.slotPlatform {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #202020;
+  color: #8a8a8a;
 }
 
 .rankBadge {

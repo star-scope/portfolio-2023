@@ -23,8 +23,25 @@ interface GameSearchProps {
   autoFocus?: boolean;
 }
 
-const DEBOUNCE_MS = 350;
+// RAWG answers in anywhere from half a second to over one, and that is the
+// whole of the wait: the proxy around it costs almost nothing. So the typing
+// experience is bought back on this side instead.
+const DEBOUNCE_MS = 180;
 const MIN_QUERY = 2;
+
+// Module scope on purpose: backtracking over a query, reopening the box, and
+// the GOTY picker all hit the same results, and none of them should pay for the
+// round trip twice. Entries are small and the page is one person's session.
+const resultCache = new Map<string, PickedGame[]>();
+const CACHE_LIMIT = 150;
+
+function cacheResults(key: string, results: PickedGame[]): void {
+  if (resultCache.size >= CACHE_LIMIT) {
+    const oldest = resultCache.keys().next().value;
+    if (oldest !== undefined) resultCache.delete(oldest);
+  }
+  resultCache.set(key, results);
+}
 
 const GameSearch: React.FC<GameSearchProps> = ({
   placeholder,
@@ -59,13 +76,28 @@ const GameSearch: React.FC<GameSearchProps> = ({
       return;
     }
 
+    const key = trimmed.toLowerCase();
+
+    // Answer from memory before anything else, so retyping or backing up over a
+    // query is instant rather than another second of waiting.
+    const cached = resultCache.get(key);
+    if (cached) {
+      setResults(cached);
+      setNotice(null);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     const id = requestId.current + 1;
     requestId.current = id;
+    const controller = new AbortController();
 
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/library/search?q=${encodeURIComponent(trimmed)}`);
+        const response = await fetch(`/api/library/search?q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        });
         const body = await response.json().catch(() => ({}));
         if (requestId.current !== id) return;
 
@@ -73,11 +105,14 @@ const GameSearch: React.FC<GameSearchProps> = ({
           setResults([]);
           setNotice(body?.error || 'Search is unavailable right now.');
         } else {
-          setResults(Array.isArray(body.results) ? body.results : []);
+          const list: PickedGame[] = Array.isArray(body.results) ? body.results : [];
+          cacheResults(key, list);
+          setResults(list);
           setNotice(null);
         }
-      } catch {
-        if (requestId.current !== id) return;
+      } catch (err) {
+        // An aborted request was replaced by a newer one, not a failure.
+        if ((err as Error)?.name === 'AbortError' || requestId.current !== id) return;
         setResults([]);
         setNotice('Could not reach the search service.');
       } finally {
@@ -85,7 +120,12 @@ const GameSearch: React.FC<GameSearchProps> = ({
       }
     }, DEBOUNCE_MS);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // Stops a superseded keystroke's request from occupying the connection
+      // the current one needs.
+      controller.abort();
+    };
   }, [trimmed]);
 
   useEffect(() => {

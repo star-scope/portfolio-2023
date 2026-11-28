@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
 import {
@@ -6,6 +6,7 @@ import {
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
+  ownablePlatformsFor,
   type GameStatus,
   type LibraryGame,
 } from '../../lib/libraryTypes';
@@ -15,20 +16,24 @@ interface GamesTabProps {
   onChange: (games: LibraryGame[]) => void;
 }
 
-type SortKey = 'added' | 'name' | 'year' | 'rating';
+type SortKey = 'added' | 'name' | 'year' | 'oldest' | 'rating';
 
 const SORTS: { id: SortKey; label: string }[] = [
-  { id: 'added', label: 'RECENTLY ADDED' },
-  { id: 'name', label: 'NAME A-Z' },
   { id: 'year', label: 'NEWEST RELEASE' },
+  { id: 'oldest', label: 'OLDEST RELEASE' },
+  { id: 'name', label: 'NAME A-Z' },
   { id: 'rating', label: 'MY RATING' },
+  { id: 'added', label: 'RECENTLY ADDED' },
 ];
 
 const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
-  const [sort, setSort] = useState<SortKey>('added');
+  const [sort, setSort] = useState<SortKey>('year');
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Per-open escape hatch from the narrowed platform list, for the cases RAWG
+  // gets wrong or does not know about.
+  const [showAllPlatforms, setShowAllPlatforms] = useState(false);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: games.length };
@@ -54,16 +59,23 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
     const sorted = [...filtered];
     sorted.sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name);
-      if (sort === 'year') return (b.released || '').localeCompare(a.released || '');
       if (sort === 'rating') return (b.rating ?? -1) - (a.rating ?? -1);
-      return b.addedAt - a.addedAt;
+      if (sort === 'added') return b.addedAt - a.addedAt;
+      // Games with no known release date sort last either way, rather than
+      // leading the list because an empty string compares low.
+      const aYear = a.released || '';
+      const bYear = b.released || '';
+      if (!aYear && !bYear) return a.name.localeCompare(b.name);
+      if (!aYear) return 1;
+      if (!bYear) return -1;
+      return sort === 'oldest' ? aYear.localeCompare(bYear) : bYear.localeCompare(aYear);
     });
     return sorted;
   }, [games, statusFilter, platformFilter, sort]);
 
   const addGame = (picked: PickedGame) => {
     if (games.some((g) => g.id === picked.id)) {
-      setEditingId(picked.id);
+      openEditor(picked.id);
       return;
     }
     const entry: LibraryGame = {
@@ -75,11 +87,14 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
       // just bought, and the editor opens straight away to change it.
       status: 'backlog',
       platforms: [],
+      // Kept from the search result so the editor can narrow the picker.
+      availablePlatforms: picked.platforms,
       rating: null,
       notes: '',
       addedAt: Date.now(),
     };
     onChange([entry, ...games]);
+    setShowAllPlatforms(false);
     setEditingId(entry.id);
   };
 
@@ -93,6 +108,59 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
   };
 
   const editing = games.find((g) => g.id === editingId) || null;
+
+  // The picker shows only platforms the game actually shipped on. Anything
+  // already ticked stays visible regardless, so a choice made before this
+  // existed, or one RAWG does not know about, can still be seen and removed.
+  const ownable = editing ? ownablePlatformsFor(editing.availablePlatforms) : ALL_PLATFORMS;
+  const narrowed = ownable.length < ALL_PLATFORMS.length;
+  const allowed = new Set(
+    showAllPlatforms ? ALL_PLATFORMS : [...ownable, ...(editing?.platforms ?? [])]
+  );
+  const visibleGroups = PLATFORM_GROUPS.map((group) => ({
+    ...group,
+    platforms: group.platforms.filter((p) => allowed.has(p)),
+  })).filter((group) => group.platforms.length > 0);
+
+  const openEditor = (id: string) => {
+    setShowAllPlatforms(false);
+    setEditingId(id);
+  };
+
+  // Entries added before platforms were recorded have nothing to narrow by.
+  // Look them up once, on open, so they stop being second class. Ids already
+  // tried are remembered so a game RAWG knows nothing about is not re-fetched
+  // every time its editor opens.
+  const backfilled = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!editing) return;
+    if (editing.availablePlatforms && editing.availablePlatforms.length > 0) return;
+    if (backfilled.current.has(editing.id)) return;
+
+    backfilled.current.add(editing.id);
+    const id = editing.id;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}`);
+        if (!response.ok) return;
+        const body = await response.json();
+        if (cancelled || !Array.isArray(body.platforms) || body.platforms.length === 0) return;
+        updateGame(id, { availablePlatforms: body.platforms });
+      } catch {
+        // A failed lookup just leaves the full picker in place.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // Only the identity of the open game should trigger this, not every edit
+    // made to it while the modal is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing?.id]);
 
   return (
     <>
@@ -175,7 +243,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
           {visible.map((game) => {
             const status = STATUS_BY_ID[game.status];
             return (
-              <button key={game.id} type="button" className={styles.card} onClick={() => setEditingId(game.id)}>
+              <button key={game.id} type="button" className={styles.card} onClick={() => openEditor(game.id)}>
                 {game.cover ? (
                   <img className={styles.cardCover} src={game.cover} alt={game.name} loading="lazy" />
                 ) : (
@@ -246,8 +314,19 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange }) => {
               })}
             </div>
 
-            <span className={styles.fieldLabel}>OWNED ON</span>
-            {PLATFORM_GROUPS.map((group) => (
+            <span className={styles.fieldLabel}>
+              OWNED ON
+              {narrowed && (
+                <button
+                  type="button"
+                  className={styles.fieldAction}
+                  onClick={() => setShowAllPlatforms(!showAllPlatforms)}
+                >
+                  {showAllPlatforms ? 'SHOW ONLY ITS PLATFORMS' : 'SHOW ALL PLATFORMS'}
+                </button>
+              )}
+            </span>
+            {visibleGroups.map((group) => (
               <div key={group.group} className={styles.platformGroup}>
                 <div className={styles.platformGroupName}>{group.group.toUpperCase()}</div>
                 <div className={styles.optionRow}>

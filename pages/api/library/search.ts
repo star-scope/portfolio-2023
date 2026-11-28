@@ -92,6 +92,32 @@ function normalize(raw: any, query: string): Ranked | null {
   };
 }
 
+// Kept in the running instance. These requests carry a session cookie, so a CDN
+// will not cache them however the headers are set, and RAWG is slow enough
+// (half a second to over one) to be worth avoiding whenever the same thing is
+// asked twice. A cold instance simply starts empty.
+const memo = new Map<string, { at: number; results: SearchResult[] }>();
+const MEMO_TTL_MS = 30 * 60 * 1000;
+const MEMO_LIMIT = 300;
+
+function readMemo(key: string): SearchResult[] | null {
+  const hit = memo.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > MEMO_TTL_MS) {
+    memo.delete(key);
+    return null;
+  }
+  return hit.results;
+}
+
+function writeMemo(key: string, results: SearchResult[]): void {
+  if (memo.size >= MEMO_LIMIT) {
+    const oldest = memo.keys().next().value;
+    if (oldest !== undefined) memo.delete(oldest);
+  }
+  memo.set(key, { at: Date.now(), results });
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!requestHasLibraryAccess(req)) {
     return res.status(401).json({ error: 'Unauthorized' });
@@ -108,6 +134,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   if (q.length < 2) {
     return res.status(200).json({ results: [] });
+  }
+
+  const memoKey = q.toLowerCase();
+  const remembered = readMemo(memoKey);
+  if (remembered) {
+    return res.status(200).json({ results: remembered });
   }
 
   try {
@@ -135,10 +167,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // The ranking field is internal; the client only needs the game itself.
     const results: SearchResult[] = ranked.slice(0, 24).map(({ _rank, ...game }) => game);
+    writeMemo(memoKey, results);
 
-    // Results change rarely and the free tier is 20k requests a month, so let
-    // repeat searches come from the edge cache instead.
-    res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
     return res.status(200).json({ results });
   } catch (error) {
     console.error('Game search error:', error);
