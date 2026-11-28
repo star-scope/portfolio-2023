@@ -1872,3 +1872,367 @@
   white-space: nowrap;
   border: 0;
 }
+
+
+/* ==========================================================================
+   BOOKS
+   ========================================================================== */
+
+/* The shelves.
+   One wrapping row of books with the planks painted on behind them, rather
+   than a list of shelf elements each holding a slice of the collection. A
+   real shelf per row would have to know how many books fit before it could
+   render, which means measuring, which means the shelves rebuild themselves
+   on every resize. A repeating background cannot get that wrong: the books
+   wrap wherever they wrap and a plank is already waiting under each line.
+
+   For that to hold, every line has to be exactly one plank pitch tall, which
+   is why each slot is a fixed height with its book standing on the bottom of
+   it rather than the slot growing to fit the book. */
+.shelfWall {
+  --shelf-tall: 222px;
+  --shelf-plank: 17px;
+  --shelf-pitch: 239px;
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  /* Room on the right for a book to swing out at the end of a line without
+     pushing the page sideways. The planks run under it, which reads as the
+     empty end of a shelf rather than as a margin. */
+  padding: 0 120px 0 4px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) var(--shelf-tall),
+    #4a4038 var(--shelf-tall),
+    #2a241f calc(var(--shelf-tall) + 3px),
+    #1a1613 calc(var(--shelf-tall) + 12px),
+    #0c0a09 calc(var(--shelf-tall) + var(--shelf-plank)),
+    rgba(0, 0, 0, 0) calc(var(--shelf-tall) + var(--shelf-plank)),
+    rgba(0, 0, 0, 0) var(--shelf-pitch)
+  );
+}
+
+.shelfEmpty {
+  margin: 48px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #6a6a6a;
+}
+
+.bookSlot {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--shelf-pitch);
+  padding-bottom: var(--shelf-plank);
+  margin-right: 3px;
+  display: flex;
+  align-items: flex-end;
+  /* Per book rather than on the whole wall. One perspective across a grid
+     this wide puts its vanishing point in the middle of the page, so books
+     at the ends would be seen almost edge on and lean away from the centre
+     like a fisheye photograph. A camera each keeps every book square. */
+  perspective: 1100px;
+}
+
+/* Over its neighbours while it is moving, or the book coming off the shelf
+   would slide behind the one beside it. */
+.bookSlot:hover {
+  z-index: 6;
+}
+
+/* Qualified so it outranks the hover rule above, which is a class and a
+   pseudo-class and would otherwise win on specificity. The pointer is always
+   still over a book that has just been clicked, so without this the one
+   coming off the shelf passed behind the books beside it. */
+.bookSlotPulling,
+.bookSlotPulling:hover {
+  z-index: 40;
+}
+
+/* The shadow the book casts on the plank it is standing on. A ::before so it
+   paints under the book; the book's own transform lifts it into a layer
+   above this one. */
+.bookSlot::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: calc(var(--shelf-plank) - 3px);
+  height: 12px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+
+.bookSlot:hover::before {
+  opacity: 0.45;
+}
+
+.book {
+  position: relative;
+  width: var(--spine-w);
+  height: var(--book-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  /* What makes the spine and the cover two faces of one object rather than
+     two pictures stacked on each other. */
+  transform-style: preserve-3d;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The little lift. */
+.book:hover {
+  transform: translateY(-9px);
+}
+
+.book:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 4px;
+}
+
+/* Off the shelf: up, forward out of the row, and turned far enough that the
+   cover that was folded into the screen all along comes round to face you. */
+.bookPulling,
+.bookPulling:hover {
+  transform: translateY(-40px) translateZ(120px) rotateY(-58deg);
+  transition: transform 460ms cubic-bezier(0.32, 0.86, 0.3, 1);
+}
+
+/* The face in the room. Cloth, with the light falling across it: bright down
+   the rounded edge nearest the viewer and dark where it turns away. */
+.bookSpine {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 1px 1px 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(255, 255, 255, 0.13) 12%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(0, 0, 0, 0.26) 86%,
+      rgba(0, 0, 0, 0.62) 100%
+    ),
+    var(--binding);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+}
+
+/* Where it is in the reading, as a band near the head of the spine. */
+.bookBand {
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 2px;
+  opacity: 0.92;
+}
+
+/* The gilt line at the tail, which is what most cloth bindings actually have
+   down there and what stops the spine reading as a plain block of colour. */
+.bookFoot {
+  position: absolute;
+  bottom: 12px;
+  left: 5px;
+  right: 5px;
+  height: 1px;
+  background: currentColor;
+  color: var(--binding-ink);
+  opacity: 0.3;
+}
+
+.bookSpineInk {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Clear of the band at the head and the gilt line at the tail, and no
+     more: every pixel given back here is a title that does not need an
+     ellipsis. */
+  max-height: calc(100% - 34px);
+  padding: 2px 0;
+  color: var(--binding-ink);
+  /* Tied to the thickness: an eleven point title on a twenty one pixel spine
+     has nowhere to sit. */
+  font-size: clamp(8px, calc(var(--spine-w) * 0.3), 12px);
+  letter-spacing: 0.05em;
+  overflow: hidden;
+}
+
+/* In a vertical writing mode the flex main axis runs down the spine, so these
+   are heights where they would usually be widths. The title takes whatever
+   the author leaves, rather than the two splitting the spine evenly and both
+   ending in an ellipsis. */
+.bookSpineTitle {
+  flex: 0 1 auto;
+  min-height: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookSpineAuthor {
+  flex: 0 0 auto;
+  font-size: 0.82em;
+  opacity: 0.62;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 48px;
+}
+
+/* The front cover, hinged to the spine's right edge and folded back into the
+   screen so the book has a body. Edge on at rest, which is exactly how much
+   of its cover a book on a shelf shows. */
+.bookFace {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--cover-d);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: var(--binding-edge);
+  border-radius: 0 3px 3px 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.bookFaceArt {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Plenty of older works have no cover on file, and a grey rectangle says
+   nothing. A set title page in the binding colour at least reads as a book. */
+.bookFaceBlank {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 16px 14px;
+  background: var(--binding);
+  color: var(--binding-ink);
+  text-align: center;
+}
+
+.bookFaceBlankTitle {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.bookFaceBlankAuthor {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+/* The page block at the fore edge. Painted on the cover rather than built as
+   its own face, which would mean modelling both covers to hold it between. */
+.bookFaceEdge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  bottom: 2px;
+  width: 6px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #efe6d4 0,
+    #efe6d4 1px,
+    #c7bca5 1px,
+    #c7bca5 2px
+  );
+  box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .bookPulling,
+  .bookPulling:hover {
+    transition: none;
+  }
+}
+
+/* ---- A book's own page ---- */
+
+/* A game has key art wide enough to carry the top of a page. A book has a
+   cover and nothing else, so its binding colour does that job and the cover
+   is blown up behind it, heavily blurred, for the colour it brings. */
+.bookHero {
+  position: relative;
+  margin: calc(-1 * var(--page-pad-top)) calc(-1 * var(--page-pad-x)) 0;
+  min-height: 56vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--binding) 0%, var(--binding-edge) 70%, #111111 100%);
+}
+
+.bookHeroWash {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(46px) saturate(1.25);
+  opacity: 0.6;
+}
+
+.bookHeroFade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(17, 17, 17, 0.72) 0%, rgba(17, 17, 17, 0) 30%),
+    linear-gradient(180deg, rgba(17, 17, 17, 0) 38%, rgba(17, 17, 17, 0.9) 84%, #111111 100%);
+}
+
+.bookHeroBody {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  width: 100%;
+  padding: 0 var(--page-pad-x) 34px;
+}
+
+.bookHeroCover {
+  width: 172px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  display: block;
+  background: #1b1b1b;
+  /* Standing on the page the way it stands on the shelf: lit from the left,
+     with a spine's worth of shadow down that edge. */
+  box-shadow:
+    inset 6px 0 10px -6px rgba(0, 0, 0, 0.8),
+    0 20px 44px rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 760px) {
+  .bookHeroBody {
+    gap: 18px;
+  }
+
+  .bookHeroCover {
+    width: 112px;
+  }
+}

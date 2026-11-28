@@ -10,11 +10,13 @@ import styles from '../src/components/library/library.module.css';
 
 import GamesTab from '../src/components/library/gamesTab';
 import GotyTab from '../src/components/library/gotyTab';
+import BooksTab from '../src/components/library/booksTab';
 import TooltipLayer from '../src/components/library/tooltipLayer';
 import { usePersistedView } from '../src/components/library/usePersistedView';
 import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../src/lib/libraryAuth';
 import { readLibrary } from '../src/lib/libraryStore';
 import { EMPTY_LIBRARY, type GotyByYear, type LibraryData, type LibraryGame } from '../src/lib/libraryTypes';
+import type { LibraryBook } from '../src/lib/bookTypes';
 
 interface LibraryPageProps {
   initialHasAccess: boolean;
@@ -148,6 +150,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
 
   const setGames = useCallback((games: LibraryGame[]) => setData((d) => ({ ...d, games })), []);
   const setGoty = useCallback((goty: GotyByYear) => setData((d) => ({ ...d, goty })), []);
+  const setBooks = useCallback((books: LibraryBook[]) => setData((d) => ({ ...d, books })), []);
 
   // When an entry is repointed at a different database record its id changes,
   // and any GOTY pick still holding the old id would quietly stop matching the
@@ -181,7 +184,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
           .map((p, i) => ({ ...p, rank: i + 1 }));
         if (kept.length > 0) goty[year] = kept;
       }
-      return { games: d.games.filter((g) => g.id !== id), goty };
+      return { ...d, games: d.games.filter((g) => g.id !== id), goty };
     });
   }, []);
 
@@ -259,16 +262,24 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
           >
             GOTY
           </button>
+          <button
+            type="button"
+            className={`${styles.tab} ${tab === 'books' ? styles.tabActive : ''}`}
+            onClick={() => changeTab('books')}
+          >
+            BOOKS
+          </button>
         </div>
 
-        {tab === 'games' ? (
+        {tab === 'games' && (
           <GamesTab
             games={data.games}
             onChange={setGames}
             onGameReplaced={handleGameReplaced}
             onGameRemoved={handleGameRemoved}
           />
-        ) : (
+        )}
+        {tab === 'goty' && (
           <GotyTab
             goty={data.goty}
             games={data.games}
@@ -276,18 +287,30 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
             onGamesChange={setGames}
           />
         )}
+        {tab === 'books' && <BooksTab books={data.books} onChange={setBooks} />}
 
         {/* Mounted once for the page. Anything carrying data-tip gets a
             tooltip, wherever it sits and whatever is clipping it. */}
         <TooltipLayer />
 
         {/* RAWG's terms require a visible, linked credit on any page using their
-            data or images. */}
+            data or images. Open Library asks for the same courtesy. */}
         <p className={styles.credit}>
-          GAME DATA AND ARTWORK FROM{' '}
-          <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
-            RAWG
-          </a>
+          {tab === 'books' ? (
+            <>
+              BOOK DATA AND COVERS FROM{' '}
+              <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">
+                OPEN LIBRARY
+              </a>
+            </>
+          ) : (
+            <>
+              GAME DATA AND ARTWORK FROM{' '}
+              <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
+                RAWG
+              </a>
+            </>
+          )}
         </p>
 
         <Toaster

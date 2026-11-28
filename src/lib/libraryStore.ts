@@ -50,6 +50,9 @@ function normalize(raw: unknown): LibraryData {
   return {
     games: Array.isArray(value.games) ? value.games : [],
     goty: value.goty && typeof value.goty === 'object' ? value.goty : {},
+    // Absent on every record written before the books section existed, which
+    // is most of them. An empty list is the right reading of "no books yet".
+    books: Array.isArray(value.books) ? value.books : [],
   };
 }
 
@@ -66,7 +69,13 @@ function normalize(raw: unknown): LibraryData {
 // overwrite it, and two requests arriving at once cannot both seed.
 async function seedIfAbsent(): Promise<LibraryData | null> {
   const payload = normalize(seed);
-  if (payload.games.length === 0 && Object.keys(payload.goty).length === 0) return null;
+  if (
+    payload.games.length === 0 &&
+    payload.books.length === 0 &&
+    Object.keys(payload.goty).length === 0
+  ) {
+    return null;
+  }
 
   const created = await getRedis().set(REDIS_KEY, payload, { nx: true });
   if (!created) return null;

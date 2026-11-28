@@ -1,0 +1,284 @@
+import React, { useCallback, useState } from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import type { GetServerSideProps } from 'next';
+import styles from '../../../src/components/library/library.module.css';
+import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../../../src/lib/libraryAuth';
+import { readLibrary } from '../../../src/lib/libraryStore';
+import { fetchBookDetail, type BookDetail } from '../../../src/lib/bookDetail';
+import { ratingColor } from '../../../src/lib/libraryTypes';
+import {
+  BOOK_STATUSES,
+  BOOK_STATUS_BY_ID,
+  authorLine,
+  bindingFor,
+  bookCoverUrl,
+  type LibraryBook,
+} from '../../../src/lib/bookTypes';
+import TooltipLayer from '../../../src/components/library/tooltipLayer';
+
+interface BookPageProps {
+  book: LibraryBook | null;
+  detail: BookDetail | null;
+}
+
+export const getServerSideProps: GetServerSideProps<BookPageProps> = async (context) => {
+  // The same gate as the library itself. Without it a known work id would be
+  // a way to read the shelves one book at a time, around the password.
+  if (!isValidLibraryAccessToken(context.req.cookies[LIBRARY_COOKIE_NAME])) {
+    return { redirect: { destination: '/library', permanent: false } };
+  }
+
+  const id = String(context.params?.id ?? '');
+  let book: LibraryBook | null = null;
+  try {
+    const data = await readLibrary();
+    book = data.books.find((b) => b.id === id) ?? null;
+  } catch {
+    book = null;
+  }
+
+  if (!book) return { notFound: true };
+
+  const detail = await fetchBookDetail(id);
+  return { props: { book, detail } };
+};
+
+const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
+  const router = useRouter();
+  // Held locally so an edit shows at once, then saved a field at a time
+  // against what the server has now rather than posting a stale shelf back.
+  const [book, setBook] = useState<LibraryBook | null>(initialBook);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const patch = useCallback(
+    (fields: Partial<LibraryBook>) => {
+      setBook((current) => (current ? { ...current, ...fields } : current));
+      setSaveError(null);
+      fetch('/api/library/books/entry', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: initialBook?.id, patch: fields }),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+        })
+        .catch(() => setSaveError('That change did not save. Check your connection.'));
+    },
+    [initialBook?.id]
+  );
+
+  const remove = useCallback(() => {
+    fetch('/api/library/books/entry', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: initialBook?.id }),
+    }).finally(() => router.push('/library'));
+  }, [initialBook?.id, router]);
+
+  if (!book) return null;
+
+  const status = BOOK_STATUS_BY_ID[book.status];
+  const binding = bindingFor(book.id);
+  // The work record often has better art than the search index did.
+  const coverId = book.coverId ?? detail?.covers?.[0] ?? null;
+  const cover = bookCoverUrl(coverId, 'L');
+  const subjects = detail?.subjects?.length ? detail.subjects : book.subjects ?? [];
+
+  return (
+    <>
+      <Head>
+        <title>{book.title}</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+
+      <div className={styles.page}>
+        <div className={styles.gameTop}>
+          <Link href="/library" className={styles.backLink}>
+            ← LIBRARY
+          </Link>
+        </div>
+
+        {/* No key art to run edge to edge the way a game has, so the book's own
+            binding colour carries the top of the page instead. */}
+        <div
+          className={styles.bookHero}
+          style={{ ['--binding' as string]: binding.base, ['--binding-edge' as string]: binding.edge }}
+        >
+          {cover && (
+            <img className={styles.bookHeroWash} src={cover} alt="" aria-hidden="true" />
+          )}
+          <div className={styles.bookHeroFade} aria-hidden="true" />
+
+          <div className={styles.bookHeroBody}>
+            {cover ? (
+              <img className={styles.bookHeroCover} src={cover} alt={`${book.title} cover`} />
+            ) : (
+              <span className={styles.bookHeroCover} />
+            )}
+            <div className={styles.gameHeadline}>
+              <h1 className={styles.gameTitle}>{book.title}</h1>
+              <p className={styles.gameSubtitle}>
+                {authorLine(book.authors)}
+                {book.published ? <span> · {book.published}</span> : null}
+              </p>
+              <div className={styles.gameTagRow}>
+                <span
+                  className={styles.gameCardStatus}
+                  style={{ backgroundColor: status?.color || '#555' }}
+                >
+                  {status?.label || book.status}
+                </span>
+                {book.pages ? <span className={styles.gameCardTag}>{book.pages} PAGES</span> : null}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.gameStats}>
+          <div className={styles.gameStat} data-tip="Your own score out of 10">
+            <span className={styles.gameStatLabel}>MINE</span>
+            <span
+              className={styles.gameStatValue}
+              style={{ color: book.rating != null ? ratingColor(book.rating) : '#555555' }}
+            >
+              {book.rating ?? '—'}
+            </span>
+          </div>
+
+          <div
+            className={styles.gameStat}
+            data-tip={`Average across ${detail?.readerRatingCount ?? 0} Open Library readers, out of 10`}
+          >
+            <span className={styles.gameStatLabel}>READERS</span>
+            <span className={styles.gameStatValue}>{detail?.readerRating ?? '—'}</span>
+          </div>
+
+          <div className={styles.gameStat} data-tip="Median page count across editions">
+            <span className={styles.gameStatLabel}>PAGES</span>
+            <span className={styles.gameStatValue}>{book.pages ?? '—'}</span>
+          </div>
+
+          <div className={styles.gameStat} data-tip="Year the work was first published">
+            <span className={styles.gameStatLabel}>FIRST OUT</span>
+            <span className={styles.gameStatValue}>{book.published ?? '—'}</span>
+          </div>
+        </div>
+
+        <div className={styles.gameSection}>
+          <h2 className={styles.gameSectionTitle}>WHERE IT IS</h2>
+          <div className={styles.optionRow}>
+            {BOOK_STATUSES.map((s) => {
+              const active = book.status === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  data-tip={s.hint}
+                  className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                  style={active ? { backgroundColor: s.color } : undefined}
+                  onClick={() => patch({ status: s.id })}
+                >
+                  <span
+                    className={styles.chipDot}
+                    style={{ backgroundColor: active ? 'rgba(17, 17, 17, 0.5)' : s.color }}
+                  />
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.gameSection}>
+          <h2 className={styles.gameSectionTitle}>WHAT YOU MADE OF IT</h2>
+          <div className={styles.optionRow}>
+            {RATINGS.map((n) => {
+              const active = book.rating === n;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                  style={active ? { backgroundColor: ratingColor(n) } : undefined}
+                  // Clicking the score already set clears it, so a rating
+                  // given by accident is not permanent.
+                  onClick={() => patch({ rating: active ? null : n })}
+                >
+                  {n}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.gameSection}>
+          <h2 className={styles.gameSectionTitle}>ABOUT</h2>
+          {detail?.description ? (
+            <div className={styles.gameDescription}>
+              {detail.description.split(/\n{2,}/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.gameEmpty}>
+              {detail
+                ? 'Open Library has no description for this one.'
+                : 'Could not reach Open Library for the extra detail.'}
+            </p>
+          )}
+        </div>
+
+        {subjects.length > 0 && (
+          <div className={styles.gameSection}>
+            <h2 className={styles.gameSectionTitle}>SUBJECTS</h2>
+            <div className={styles.optionRow}>
+              {subjects.map((s) => (
+                <span key={s} className={styles.chip}>
+                  {s}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className={styles.gameSection}>
+          <a
+            className={styles.gameLink}
+            href={`https://openlibrary.org/works/${book.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            OPEN LIBRARY RECORD ↗
+          </a>
+        </div>
+
+        {saveError && <p className={styles.artError}>{saveError}</p>}
+
+        <div className={styles.gameSection}>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.buttonDanger}`}
+            onClick={remove}
+          >
+            TAKE IT OFF THE SHELF
+          </button>
+        </div>
+
+        <p className={styles.credit}>
+          BOOK DATA AND COVERS FROM{' '}
+          <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">
+            OPEN LIBRARY
+          </a>
+        </p>
+
+        <TooltipLayer />
+      </div>
+    </>
+  );
+};
+
+export default BookPage;

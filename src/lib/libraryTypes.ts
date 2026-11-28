@@ -1,3 +1,5 @@
+import type { LibraryBook } from './bookTypes';
+
 // Shared shapes for the /library page. Safe to import from client code: no
 // secrets, no server-only dependencies.
 //
@@ -445,6 +447,9 @@ export function gotyYears(): number[] {
 export interface LibraryData {
   games: LibraryGame[];
   goty: GotyByYear;
+  // Added after the games were. Optional on the way in so a record written
+  // before books existed still parses; storage fills it with an empty list.
+  books: LibraryBook[];
 }
 
-export const EMPTY_LIBRARY: LibraryData = { games: [], goty: {} };
+export const EMPTY_LIBRARY: LibraryData = { games: [], goty: {}, books: [] };
