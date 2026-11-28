@@ -713,9 +713,13 @@
   padding: 0;
   cursor: pointer;
   color: inherit;
-  display: block;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  /* The art sets its own height from its aspect ratio and the caption takes
+     what it needs, rather than the whole card being one 2:3 box with the
+     words laid over the bottom third of the picture. */
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
   /* Per card rather than on the grid. Shared perspective means one vanishing
      point for the whole grid, so a card at the edge leans as though viewed
      from the middle of the page, which looked subtly wrong the further out it
@@ -726,11 +730,11 @@
   text-align: left;
 }
 
-.gameCardInner {
+.gameCardFrame {
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 14px;
   background: #141414;
@@ -744,13 +748,13 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
-.gameCard:hover .gameCardInner,
-.gameCard:focus-visible .gameCardInner {
+.gameCard:hover .gameCardFrame,
+.gameCard:focus-visible .gameCardFrame {
   transition: transform 80ms linear, box-shadow 220ms ease;
   box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
 }
 
-.gameCard:focus-visible .gameCardInner {
+.gameCard:focus-visible .gameCardFrame {
   outline: 2px solid #00a9fb;
   outline-offset: 2px;
 }
@@ -821,27 +825,6 @@
   transform: none;
 }
 
-/* A blurred copy of the same art, masked to the lower part of the card. This
-   is what the text sits on. It replaces a stack of backdrop-filter layers:
-   backdrop-filter stops sampling correctly inside a 3D transform, so the
-   whole thing collapsed into a solid block the moment the card tilted.
-   Blurring a copy has no such problem. Scaled up so the blur's own soft
-   edges stay outside the card. */
-.gameCardFill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  display: block;
-  transform: scale(1.12);
-  filter: blur(18px);
-  mask-image: linear-gradient(to bottom, transparent 52%, #000 74%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 52%, #000 74%);
-}
-
 .gameCardArt {
   position: absolute;
   inset: 0;
@@ -886,36 +869,47 @@
 }
 
 .gameCardBody {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0 14px 15px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+/* The title and the score share a line: the score was a badge in the corner
+   of the art, which is the one place it cannot go now that the art is left
+   alone. */
+.gameCardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .gameCardTitle {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 17px;
   color: #ffffff;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
-  /* Long names are allowed two lines before being cut. */
+  /* Long names are allowed two lines before being cut, and short ones hold
+     the space for a second line anyway. Without that the date and the tags
+     sat a line higher on every card with a short title, and a grid row read
+     as four captions at four different heights. */
+  min-height: 34px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
+/* No text-shadow on either of these any more. They were fighting the art
+   they used to sit on; against the page there is nothing to fight. */
 .gameCardDate {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  color: #d2d2d2;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  color: #7c7c7c;
 }
 
 .gameCardTags {
@@ -947,30 +941,16 @@
 }
 
 .gameCardScore {
-  position: absolute;
-  top: 11px;
-  right: 11px;
-  min-width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: rgba(10, 10, 10, 0.66);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 13px;
+  flex: 0 0 auto;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 17px;
   letter-spacing: 0.02em;
-}
-
-.gameCardScoreNum {
-  transform: translateY(-0.5px);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gameCardInner {
+  .gameCardFrame {
     transform: none !important;
     transition: box-shadow 220ms ease;
   }

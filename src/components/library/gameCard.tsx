@@ -23,18 +23,17 @@ function formatReleaseDate(released: string | null): string {
 }
 
 const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
-  const ref = useRef<HTMLButtonElement>(null);
-  // Steam's capsule is already 2:3, so it fills the card with nothing cropped.
+  const ref = useRef<HTMLSpanElement>(null);
+  // Steam's capsule is already 2:3, so it fills the frame with nothing cropped.
   // A few apps return a broken one, hence the fall back to the wide art.
   const [posterFailed, setPosterFailed] = useState(false);
   const poster = !posterFailed && game.poster ? game.poster : null;
-  // 'full' rather than 'hero': cropping wide art into a tall card throws away
+  // 'full' rather than 'hero': cropping wide art into a tall frame throws away
   // most of its width, so the largest preset still arrived soft on the grid.
   const art = poster ?? coverUrl(game.cover, 'full') ?? undefined;
-  const blurArt = poster ?? coverUrl(game.cover, 'card') ?? undefined;
   const frame = useRef<number | null>(null);
 
-  const handleMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+  const handleMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
     const el = ref.current;
     if (!el) return;
     const { clientX, clientY } = e;
@@ -73,7 +72,6 @@ const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
 
   return (
     <button
-      ref={ref}
       type="button"
       className={styles.gameCard}
       onPointerMove={handleMove}
@@ -81,66 +79,52 @@ const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
       onBlur={handleLeave}
       onClick={() => onOpen(game.id)}
     >
-      <span className={styles.gameCardInner}>
+      {/* The art and nothing else. The title block used to sit inside here
+          over a blurred copy of the same art, which meant every cover was
+          partly obscured by itself to make room for words. */}
+      <span className={styles.gameCardFrame} ref={ref}>
         {game.cover || poster ? (
-          <>
-            {/* The same art, blurred and enlarged, filling the whole card.
-                It gives the tall shape something to stand on so the real art
-                does not have to be cropped to fit it. */}
-
-            {/* Shown whole rather than cropped, and faded out along its lower
-                edge so it melts into the blur beneath instead of ending on a
-                line. Blurring a copy like this, rather than the backdrop,
-                is also what keeps it working while the card is tilted:
-                backdrop-filter stops sampling correctly inside a 3D
-                transform and collapses into a solid block on hover. */}
-            <img
-              className={styles.gameCardArt}
-              src={art}
-              alt={game.name}
-              loading="lazy"
-              onError={() => {
-                if (poster) setPosterFailed(true);
-              }}
-            />
-            <img
-              className={styles.gameCardFill}
-              src={blurArt}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-            />
-          </>
+          <img
+            className={styles.gameCardArt}
+            src={art}
+            alt={game.name}
+            loading="lazy"
+            onError={() => {
+              if (poster) setPosterFailed(true);
+            }}
+          />
         ) : (
           <span className={styles.gameCardNoArt}>NO ART</span>
         )}
 
         <span className={styles.gameCardSheen} aria-hidden="true" />
+      </span>
 
-        <span className={styles.gameCardBody}>
+      <span className={styles.gameCardBody}>
+        <span className={styles.gameCardHead}>
           <span className={styles.gameCardTitle}>{game.name}</span>
-          <span className={styles.gameCardDate}>{formatReleaseDate(game.released)}</span>
-
-          <span className={styles.gameCardTags}>
-            <span className={styles.gameCardStatus} style={{ backgroundColor: status?.color || '#555' }}>
-              {status?.label || game.status}
+          {game.rating != null && (
+            <span className={styles.gameCardScore} style={{ color: ratingColor(game.rating) }}>
+              {game.rating}
             </span>
-            {game.platforms.slice(0, 2).map((p) => (
-              <span key={p} className={styles.gameCardTag}>
-                {p}
-              </span>
-            ))}
-            {game.platforms.length > 2 && (
-              <span className={styles.gameCardTag}>+{game.platforms.length - 2}</span>
-            )}
-          </span>
+          )}
         </span>
 
-        {game.rating != null && (
-          <span className={styles.gameCardScore} style={{ color: ratingColor(game.rating) }}>
-            <span className={styles.gameCardScoreNum}>{game.rating}</span>
+        <span className={styles.gameCardDate}>{formatReleaseDate(game.released)}</span>
+
+        <span className={styles.gameCardTags}>
+          <span className={styles.gameCardStatus} style={{ backgroundColor: status?.color || '#555' }}>
+            {status?.label || game.status}
           </span>
-        )}
+          {game.platforms.slice(0, 2).map((p) => (
+            <span key={p} className={styles.gameCardTag}>
+              {p}
+            </span>
+          ))}
+          {game.platforms.length > 2 && (
+            <span className={styles.gameCardTag}>+{game.platforms.length - 2}</span>
+          )}
+        </span>
       </span>
     </button>
   );
