@@ -52,7 +52,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // A game's platform list barely changes, so this is worth caching hard.
     res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=2592000');
-    return res.status(200).json({ platforms, stores: namesFrom(data, 'stores') });
+    return res.status(200).json({
+      platforms,
+      stores: namesFrom(data, 'stores'),
+      genres: namesFrom(data, 'genres'),
+    });
   } catch (error) {
     console.error('Game lookup error:', error);
     return res.status(500).json({ error: 'Lookup failed', platforms: [] });

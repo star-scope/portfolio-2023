@@ -176,9 +176,12 @@ export interface LibraryGame {
   // Storefronts RAWG says it is sold on, which is what decides whether Steam
   // and the rest are offered at all.
   stores?: string[];
+  // Seeded from RAWG where the names line up, then whatever gets added by hand.
+  genres?: string[];
   // Personal score out of 10. Null means unrated.
   rating: number | null;
-  notes: string;
+  // No longer edited anywhere, kept only so older records still parse.
+  notes?: string;
   addedAt: number;
 }
 
@@ -227,6 +230,33 @@ export function ratingLabel(rating: number | null | undefined): string | null {
   if (rating == null) return null;
   return RATING_TIERS.find((t) => rating >= t.min && rating <= t.max)?.label ?? null;
 }
+
+// RAWG's own nineteen, so whatever it reports for a game maps straight across
+// and nothing is dropped on the way in, plus the ones worth filtering by that
+// RAWG only keeps as tags or does not track at all.
+export const GENRE_GROUPS: { group: string; genres: string[] }[] = [
+  {
+    group: 'Genre',
+    genres: [
+      'Action', 'Adventure', 'RPG', 'Shooter', 'Platformer', 'Puzzle', 'Strategy',
+      'Simulation', 'Racing', 'Sports', 'Fighting', 'Arcade', 'Casual', 'Indie',
+      'Massively Multiplayer', 'Family', 'Board Games', 'Card', 'Educational',
+    ],
+  },
+  {
+    group: 'Style',
+    genres: [
+      'Open World', 'Survival', 'Horror', 'Roguelike', 'Metroidvania', 'Soulslike',
+      'Stealth', 'Sandbox', 'Rhythm', 'Visual Novel', 'Battle Royale',
+    ],
+  },
+  {
+    group: 'How you play it',
+    genres: ['Co-op', 'Couch Co-op', 'Multiplayer', 'Comfy'],
+  },
+];
+
+export const ALL_GENRES: string[] = GENRE_GROUPS.flatMap((g) => g.genres);
 
 export interface GotyPick {
   // 1 through 5, 1 being game of the year.

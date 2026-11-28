@@ -5,7 +5,9 @@ import Dropdown from './dropdown';
 import GameCard from './gameCard';
 import PlatformPicker from './platformPicker';
 import {
+  ALL_GENRES,
   ALL_PLATFORMS,
+  GENRE_GROUPS,
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
@@ -39,6 +41,11 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [sort, setSort] = useState<SortKey>('year');
+  // Narrows the list that is already here, as opposed to the search above that
+  // reaches out to RAWG to add something new.
+  const [nameFilter, setNameFilter] = useState('');
+  const [genreFilter, setGenreFilter] = useState<string[]>([]);
+  const [genreOpen, setGenreOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   // Per-open escape hatch from the narrowed platform list, for the cases RAWG
   // gets wrong or does not know about.
@@ -60,10 +67,26 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     return ALL_PLATFORMS.filter((p) => set.has(p));
   }, [games]);
 
+  // Only offer genres something is actually tagged with, so the menu is not a
+  // wall of options that return nothing.
+  const usedGenres = useMemo(() => {
+    const set = new Set<string>();
+    for (const g of games) for (const genre of g.genres ?? []) set.add(genre);
+    return ALL_GENRES.filter((g) => set.has(g));
+  }, [games]);
+
   const visible = useMemo(() => {
+    const needle = nameFilter.trim().toLowerCase();
     const filtered = games.filter((g) => {
       if (statusFilter !== 'all' && g.status !== statusFilter) return false;
       if (platformFilter !== 'all' && !g.platforms.includes(platformFilter)) return false;
+      if (needle && !g.name.toLowerCase().includes(needle)) return false;
+      // Every chosen genre has to be present, so picking two narrows rather
+      // than widens.
+      if (genreFilter.length > 0) {
+        const own = g.genres ?? [];
+        if (!genreFilter.every((genre) => own.includes(genre))) return false;
+      }
       return true;
     });
 
@@ -82,7 +105,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       return sort === 'oldest' ? aYear.localeCompare(bYear) : bYear.localeCompare(aYear);
     });
     return sorted;
-  }, [games, statusFilter, platformFilter, sort]);
+  }, [games, statusFilter, platformFilter, sort, nameFilter, genreFilter]);
 
   const addGame = (picked: PickedGame) => {
     if (games.some((g) => g.id === picked.id)) {
@@ -104,6 +127,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       // Kept from the search result so the editor can narrow the picker.
       availablePlatforms: picked.platforms,
       stores: picked.stores,
+      genres: picked.genres ?? [],
       rating: null,
       notes: '',
       addedAt: Date.now(),
@@ -137,6 +161,22 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
     platforms: group.platforms.filter((p) => allowed.has(p)),
   })).filter((group) => group.platforms.length > 0);
 
+  useEffect(() => {
+    if (!genreOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement)?.closest?.(`.${styles.genreFilter}`)) setGenreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGenreOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [genreOpen]);
+
   const openEditor = (id: string) => {
     setShowAllPlatforms(false);
     setReplacing(false);
@@ -163,6 +203,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       cover: picked.cover,
       availablePlatforms: picked.platforms,
       stores: picked.stores,
+      genres: picked.genres ?? target.genres ?? [],
     };
 
     onChange(games.map((g) => (g.id === target.id ? updated : g)));
@@ -181,7 +222,11 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
 
   useEffect(() => {
     if (!editing) return;
-    if (editing.availablePlatforms && editing.availablePlatforms.length > 0) return;
+    // Genres arrived after platforms did, so an entry can have one and not the
+    // other. Either gap is worth a lookup.
+    const hasPlatforms = (editing.availablePlatforms?.length ?? 0) > 0;
+    const hasGenres = (editing.genres?.length ?? 0) > 0;
+    if (hasPlatforms && hasGenres) return;
     if (backfilled.current.has(editing.id)) return;
 
     backfilled.current.add(editing.id);
@@ -193,11 +238,14 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
         const response = await fetch(`/api/library/game?id=${encodeURIComponent(id)}`);
         if (!response.ok) return;
         const body = await response.json();
-        if (cancelled || !Array.isArray(body.platforms) || body.platforms.length === 0) return;
-        updateGame(id, {
-          availablePlatforms: body.platforms,
-          stores: Array.isArray(body.stores) ? body.stores : [],
-        });
+        if (cancelled) return;
+        const patch: Partial<LibraryGame> = {};
+        if (Array.isArray(body.platforms) && body.platforms.length > 0) {
+          patch.availablePlatforms = body.platforms;
+          patch.stores = Array.isArray(body.stores) ? body.stores : [];
+        }
+        if (Array.isArray(body.genres) && body.genres.length > 0) patch.genres = body.genres;
+        if (Object.keys(patch).length > 0) updateGame(id, patch);
       } catch {
         // A failed lookup just leaves the full picker in place.
       }
@@ -222,6 +270,27 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       />
 
       <div className={styles.filters}>
+        <div className={styles.listSearch}>
+          <input
+            className={styles.listSearchInput}
+            type="text"
+            value={nameFilter}
+            placeholder="FILTER THIS LIST"
+            aria-label="Filter the games already in your library"
+            onChange={(e) => setNameFilter(e.target.value)}
+          />
+          {nameFilter && (
+            <button
+              type="button"
+              className={styles.listSearchClear}
+              aria-label="Clear the list filter"
+              onClick={() => setNameFilter('')}
+            >
+              CLEAR
+            </button>
+          )}
+        </div>
+
         <button
           type="button"
           className={`${styles.chip} ${statusFilter === 'all' ? styles.chipActive : ''}`}
@@ -269,6 +338,78 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
           onChange={(v) => setSort(v as SortKey)}
           options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
         />
+
+        <div className={styles.genreFilter}>
+          <button
+            type="button"
+            className={`${styles.genreButton} ${genreFilter.length > 0 ? styles.genreButtonActive : ''}`}
+            aria-label="Filter by genre"
+            aria-haspopup="true"
+            aria-expanded={genreOpen}
+            onClick={() => setGenreOpen(!genreOpen)}
+          >
+            <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
+              <path
+                d="M1 2.5h12M3.2 7h7.6M5.4 11.5h3.2"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+            {genreFilter.length > 0 && <span className={styles.genreCount}>{genreFilter.length}</span>}
+          </button>
+
+          {genreOpen && (
+            <div className={styles.genrePanel}>
+              <div className={styles.genrePanelHead}>
+                <span>FILTER BY GENRE</span>
+                {genreFilter.length > 0 && (
+                  <button type="button" className={styles.fieldAction} onClick={() => setGenreFilter([])}>
+                    CLEAR
+                  </button>
+                )}
+              </div>
+
+              {usedGenres.length === 0 ? (
+                <p className={styles.genreEmpty}>
+                  Nothing is tagged yet. Open a game to give it genres.
+                </p>
+              ) : (
+                GENRE_GROUPS.map((group) => {
+                  const options = group.genres.filter((g) => usedGenres.includes(g));
+                  if (options.length === 0) return null;
+                  return (
+                    <div key={group.group} className={styles.platformGroup}>
+                      <div className={styles.platformGroupName}>{group.group.toUpperCase()}</div>
+                      <div className={styles.optionRow}>
+                        {options.map((genre) => {
+                          const active = genreFilter.includes(genre);
+                          return (
+                            <button
+                              key={genre}
+                              type="button"
+                              className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                              style={active ? { backgroundColor: '#00a9fb' } : undefined}
+                              onClick={() =>
+                                setGenreFilter(
+                                  active
+                                    ? genreFilter.filter((x) => x !== genre)
+                                    : [...genreFilter, genre]
+                                )
+                              }
+                            >
+                              {genre}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -369,24 +510,45 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               stores={editing.stores}
             />
 
-            <span className={styles.fieldLabel}>NOTES</span>
-            <textarea
-              className={styles.notes}
-              value={editing.notes}
-              placeholder="Anything worth remembering about this one"
-              onChange={(e) => updateGame(editing.id, { notes: e.target.value })}
-            />
+
+            <span className={styles.fieldLabel}>GENRES</span>
+            {GENRE_GROUPS.map((group) => (
+              <div key={group.group} className={styles.platformGroup}>
+                <div className={styles.platformGroupName}>{group.group.toUpperCase()}</div>
+                <div className={styles.optionRow}>
+                  {group.genres.map((genre) => {
+                    const own = editing.genres ?? [];
+                    const active = own.includes(genre);
+                    return (
+                      <button
+                        key={genre}
+                        type="button"
+                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                        style={active ? { backgroundColor: '#00a9fb' } : undefined}
+                        onClick={() =>
+                          updateGame(editing.id, {
+                            genres: active ? own.filter((x) => x !== genre) : [...own, genre],
+                          })
+                        }
+                      >
+                        {genre}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
 
             <div className={styles.modalActions}>
-              <button type="button" className={styles.button} onClick={() => setEditingId(null)}>
-                DONE
-              </button>
               <button
                 type="button"
                 className={`${styles.button} ${styles.buttonDanger}`}
                 onClick={() => removeGame(editing.id)}
               >
                 REMOVE
+              </button>
+              <button type="button" className={styles.button} onClick={() => setEditingId(null)}>
+                DONE
               </button>
             </div>
           </div>

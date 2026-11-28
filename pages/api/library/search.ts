@@ -19,6 +19,8 @@ export interface SearchResult {
   platforms: string[];
   // Storefronts it is sold on. "PC" alone does not imply Steam.
   stores: string[];
+  // RAWG's own genre names, which line up with the list the page offers.
+  genres: string[];
 }
 
 function asString(value: unknown): string | null {
@@ -109,7 +111,8 @@ function normalize(raw: any, query: string): Ranked | null {
     released: asString(raw?.released),
     cover: asString(raw?.background_image) ?? asString(raw?.image) ?? null,
     platforms: extractPlatforms(raw),
-    stores: namesFrom(raw, 'stores').map((n) => n),
+    stores: namesFrom(raw, 'stores'),
+    genres: namesFrom(raw, 'genres'),
     _rank: rankOf(titleScore(name, query), popularityOf(raw)),
   };
 }

@@ -11,6 +11,7 @@ export interface PickedGame {
   // Storefronts RAWG says it is sold on. Absent on a pick made from a library
   // entry saved before this was recorded.
   stores?: string[];
+  genres?: string[];
 }
 
 interface GameSearchProps {
@@ -65,8 +66,6 @@ const GameSearch: React.FC<GameSearchProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  // Guards against a slow earlier request overwriting a newer one.
-  const requestId = useRef(0);
 
   const trimmed = query.trim();
 
@@ -96,43 +95,43 @@ const GameSearch: React.FC<GameSearchProps> = ({
       return;
     }
 
+    // One flag per run of this effect, rather than a counter shared across all
+    // of them. The counter version had paths that returned without clearing
+    // the loading state, which left a query looking dead until it was retyped
+    // into something different and back again.
+    let cancelled = false;
     setLoading(true);
-    const id = requestId.current + 1;
-    requestId.current = id;
-    const controller = new AbortController();
 
-    const timer = setTimeout(async () => {
-      try {
-        const response = await fetch(`/api/library/search?q=${encodeURIComponent(trimmed)}`, {
-          signal: controller.signal,
-        });
-        const body = await response.json().catch(() => ({}));
-        if (requestId.current !== id) return;
-
-        if (!response.ok) {
-          setResults([]);
-          setNotice(body?.error || 'Search is unavailable right now.');
-        } else {
+    const timer = setTimeout(() => {
+      fetch(`/api/library/search?q=${encodeURIComponent(trimmed)}`)
+        .then(async (response) => {
+          const body = await response.json().catch(() => ({}));
+          if (cancelled) return;
+          if (!response.ok) {
+            setResults([]);
+            setNotice(body?.error || 'Search is unavailable right now.');
+            return;
+          }
           const list: PickedGame[] = Array.isArray(body.results) ? body.results : [];
-          cacheResults(key, list);
+          // Never remember an empty answer: one bad moment would otherwise
+          // keep returning nothing for that query for the rest of the session.
+          if (list.length > 0) cacheResults(key, list);
           setResults(list);
           setNotice(null);
-        }
-      } catch (err) {
-        // An aborted request was replaced by a newer one, not a failure.
-        if ((err as Error)?.name === 'AbortError' || requestId.current !== id) return;
-        setResults([]);
-        setNotice('Could not reach the search service.');
-      } finally {
-        if (requestId.current === id) setLoading(false);
-      }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setResults([]);
+          setNotice('Could not reach the search service.');
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
     }, DEBOUNCE_MS);
 
     return () => {
+      cancelled = true;
       clearTimeout(timer);
-      // Stops a superseded keystroke's request from occupying the connection
-      // the current one needs.
-      controller.abort();
     };
   }, [trimmed]);
 
@@ -219,7 +218,7 @@ const GameSearch: React.FC<GameSearchProps> = ({
         <div className={`${styles.results} ${inline ? styles.resultsInline : ''}`}>
           {localMatches.map((g) =>
             renderRow(
-              { id: g.id, name: g.name, released: g.released, cover: g.cover, platforms: g.availablePlatforms ?? [], stores: g.stores },
+              { id: g.id, name: g.name, released: g.released, cover: g.cover, platforms: g.availablePlatforms ?? [], stores: g.stores, genres: g.genres },
               'IN LIBRARY'
             )
           )}

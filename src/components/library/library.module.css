@@ -242,6 +242,128 @@
   margin-bottom: 24px;
 }
 
+/* Narrows what is already here. Deliberately quieter than the add-a-game field
+   above it, so the two are not mistaken for each other. */
+.listSearch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.listSearchInput {
+  width: 190px;
+  height: 31px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #242424;
+  background: #171717;
+  color: #cccccc;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.listSearchInput::placeholder {
+  color: #5a5a5a;
+  letter-spacing: 0.18em;
+}
+
+.listSearchInput:focus {
+  outline: none;
+  border-color: #00a9fb;
+}
+
+.listSearchClear {
+  position: absolute;
+  right: 11px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #666666;
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 0;
+}
+
+.listSearchClear:hover {
+  color: #cccccc;
+}
+
+/* Pushed to the far end of the bar, away from the chips it filters. */
+.genreFilter {
+  position: relative;
+  margin-left: auto;
+}
+
+.genreButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 31px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #242424;
+  background: #171717;
+  color: #999999;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.genreButton:hover {
+  color: #cccccc;
+  border-color: #333333;
+}
+
+.genreButtonActive {
+  color: #00a9fb;
+  border-color: #00a9fb;
+}
+
+.genreCount {
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.genrePanel {
+  position: absolute;
+  z-index: 90;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 330px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 14px 14px 4px;
+  background: #161616;
+  border: 1px solid #242424;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+.genrePanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: #666666;
+  margin-bottom: 14px;
+}
+
+.genreEmpty {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  line-height: 17px;
+  color: #666666;
+  margin: 0 0 12px;
+}
+
 .chip {
   background: #171717;
   border: 1px solid #242424;
@@ -453,9 +575,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 24px;
-  /* Shared by every card, so each one leans in the same cone rather than each
-     having its own vanishing point. */
-  perspective: 1400px;
 }
 
 /* ---------- trading card ---------- */
@@ -474,7 +593,11 @@
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-  transform-style: preserve-3d;
+  /* Per card rather than on the grid. Shared perspective means one vanishing
+     point for the whole grid, so a card at the edge leans as though viewed
+     from the middle of the page, which looked subtly wrong the further out it
+     sat. Each card now has its own, centred on itself. */
+  perspective: 900px;
   /* A button centres its text by default, which was centring the title and
      date along with it. */
   text-align: left;
@@ -488,19 +611,20 @@
   overflow: hidden;
   border-radius: 14px;
   background: #141414;
-  border: 1px solid #202020;
   transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transform-style: preserve-3d;
   /* Quick to follow the pointer, unhurried on the way back to rest. */
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  /* The edge is an inset shadow rather than a border. A real border sits
+     outside the art, and at the rounded corners the art fell a sliver short of
+     it, leaving a pale notch. Drawn inside, there is no gap to show. */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .gameCard:hover .gameCardInner,
 .gameCard:focus-visible .gameCardInner {
   transition: transform 80ms linear, box-shadow 220ms ease;
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6);
-  border-color: #2e2e2e;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.13);
 }
 
 .gameCard:focus-visible .gameCardInner {
@@ -508,9 +632,29 @@
   outline-offset: 2px;
 }
 
+/* ---------- GOTY drag to reorder ---------- */
+
+.slot[draggable='true'] {
+  cursor: grab;
+}
+
+.slot[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.slotDragging {
+  opacity: 0.3;
+}
+
+.slotDropTarget {
+  outline: 2px dashed #00a9fb;
+  outline-offset: 3px;
+}
+
 .gameCardArt {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   width: 100%;
   height: 100%;
   object-fit: cover;
