@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
 import Dropdown from './dropdown';
+import GameCard from './gameCard';
+import PlatformPicker from './platformPicker';
 import {
   ALL_PLATFORMS,
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
-  coverUrl,
+  defaultPlatformsFor,
   ownablePlatformsFor,
   ratingColor,
   ratingLabel,
@@ -98,9 +100,10 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       // Most of what gets added is bought on Steam, so default to it whenever
       // the game actually exists there and leave it empty when it does not,
       // rather than filing a Switch release under a storefront it never had.
-      platforms: ownablePlatformsFor(picked.platforms).includes('Steam') ? ['Steam'] : [],
+      platforms: defaultPlatformsFor(picked.platforms, picked.stores),
       // Kept from the search result so the editor can narrow the picker.
       availablePlatforms: picked.platforms,
+      stores: picked.stores,
       rating: null,
       notes: '',
       addedAt: Date.now(),
@@ -124,7 +127,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
   // The picker shows only platforms the game actually shipped on. Anything
   // already ticked stays visible regardless, so a choice made before this
   // existed, or one RAWG does not know about, can still be seen and removed.
-  const ownable = editing ? ownablePlatformsFor(editing.availablePlatforms) : ALL_PLATFORMS;
+  const ownable = editing ? ownablePlatformsFor(editing.availablePlatforms, editing.stores) : ALL_PLATFORMS;
   const narrowed = ownable.length < ALL_PLATFORMS.length;
   const allowed = new Set(
     showAllPlatforms ? ALL_PLATFORMS : [...ownable, ...(editing?.platforms ?? [])]
@@ -159,6 +162,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       released: picked.released,
       cover: picked.cover,
       availablePlatforms: picked.platforms,
+      stores: picked.stores,
     };
 
     onChange(games.map((g) => (g.id === target.id ? updated : g)));
@@ -190,7 +194,10 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
         if (!response.ok) return;
         const body = await response.json();
         if (cancelled || !Array.isArray(body.platforms) || body.platforms.length === 0) return;
-        updateGame(id, { availablePlatforms: body.platforms });
+        updateGame(id, {
+          availablePlatforms: body.platforms,
+          stores: Array.isArray(body.stores) ? body.stores : [],
+        });
       } catch {
         // A failed lookup just leaves the full picker in place.
       }
@@ -274,39 +281,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
         <div className={styles.grid}>
           {visible.map((game) => {
             const status = STATUS_BY_ID[game.status];
-            return (
-              <button key={game.id} type="button" className={styles.card} onClick={() => openEditor(game.id)}>
-                {game.cover ? (
-                  <img className={styles.cardCover} src={coverUrl(game.cover, 'card') ?? undefined} alt={game.name} loading="lazy" />
-                ) : (
-                  <span className={styles.cardCoverEmpty}>NO ART</span>
-                )}
-                <span className={styles.cardBody}>
-                  <span className={styles.cardTitle}>{game.name}</span>
-                  <span className={styles.cardYear}>
-                    {game.released ? game.released.slice(0, 4) : '—'}
-                  </span>
-                  <span className={styles.cardFooter}>
-                    <span className={styles.statusPill} style={{ backgroundColor: status?.color || '#555' }}>
-                      {status?.label || game.status}
-                    </span>
-                    {game.platforms.slice(0, 2).map((p) => (
-                      <span key={p} className={styles.platformPill}>
-                        {p}
-                      </span>
-                    ))}
-                    {game.platforms.length > 2 && (
-                      <span className={styles.platformPill}>+{game.platforms.length - 2}</span>
-                    )}
-                    {game.rating != null && (
-                      <span className={styles.cardRating} style={{ color: ratingColor(game.rating) }}>
-                        {game.rating}/10
-                      </span>
-                    )}
-                  </span>
-                </span>
-              </button>
-            );
+            return <GameCard key={game.id} game={game} onOpen={openEditor} />;
           })}
         </div>
       )}
@@ -346,6 +321,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                 <GameSearch
                   placeholder="SEARCH FOR THE CORRECT GAME"
                   autoFocus
+                  inline
                   libraryGames={[]}
                   usedIds={games.filter((g) => g.id !== editing.id).map((g) => g.id)}
                   usedLabel="ALREADY ADDED"
@@ -380,78 +356,18 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               })}
             </div>
 
-            <span className={styles.fieldLabel}>
-              OWNED ON
-              {narrowed && (
-                <button
-                  type="button"
-                  className={styles.fieldAction}
-                  onClick={() => setShowAllPlatforms(!showAllPlatforms)}
-                >
-                  {showAllPlatforms ? 'SHOW ONLY ITS PLATFORMS' : 'SHOW ALL PLATFORMS'}
-                </button>
-              )}
-            </span>
-            {visibleGroups.map((group) => (
-              <div key={group.group} className={styles.platformGroup}>
-                <div className={styles.platformGroupName}>{group.group.toUpperCase()}</div>
-                <div className={styles.optionRow}>
-                  {group.platforms.map((p) => {
-                    const active = editing.platforms.includes(p);
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                        style={active ? { backgroundColor: '#00a9fb' } : undefined}
-                        onClick={() =>
-                          updateGame(editing.id, {
-                            platforms: active
-                              ? editing.platforms.filter((x) => x !== p)
-                              : [...editing.platforms, p],
-                          })
-                        }
-                      >
-                        {p}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-            <span className={styles.fieldLabel}>
-              MY RATING
-              {editing.rating != null && (
-                <span className={styles.fieldNote} style={{ color: ratingColor(editing.rating) }}>
-                  {ratingLabel(editing.rating)}
-                </span>
-              )}
-            </span>
-            <div className={styles.ratingRow}>
-              <button
-                type="button"
-                className={`${styles.ratingChip} ${styles.ratingChipClear} ${
-                  editing.rating == null ? styles.ratingChipActive : ''
-                }`}
-                onClick={() => updateGame(editing.id, { rating: null })}
-              >
-                NONE
-              </button>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={`${styles.ratingChip} ${editing.rating === n ? styles.ratingChipActive : ''}`}
-                  style={editing.rating === n ? { backgroundColor: ratingColor(n) } : undefined}
-                  // Clicking the current score again clears it, so a misclick
-                  // does not mean hunting for the NONE button.
-                  onClick={() => updateGame(editing.id, { rating: editing.rating === n ? null : n })}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+            <PlatformPicker
+              selected={editing.platforms}
+              onToggle={(p) =>
+                updateGame(editing.id, {
+                  platforms: editing.platforms.includes(p)
+                    ? editing.platforms.filter((x) => x !== p)
+                    : [...editing.platforms, p],
+                })
+              }
+              availablePlatforms={editing.availablePlatforms}
+              stores={editing.stores}
+            />
 
             <span className={styles.fieldLabel}>NOTES</span>
             <textarea

@@ -17,6 +17,8 @@ export interface SearchResult {
   // Platforms the game exists on, shown as a hint when adding. Distinct from
   // the platforms the game is owned on.
   platforms: string[];
+  // Storefronts it is sold on. "PC" alone does not imply Steam.
+  stores: string[];
 }
 
 function asString(value: unknown): string | null {
@@ -28,7 +30,8 @@ function namesFrom(raw: any, key: string): string[] {
   if (!Array.isArray(list)) return [];
   const names: string[] = [];
   for (const entry of list) {
-    const name = asString(entry?.platform?.name) ?? asString(entry?.name);
+    const name =
+      asString(entry?.platform?.name) ?? asString(entry?.store?.name) ?? asString(entry?.name);
     if (name && !names.includes(name)) names.push(name);
   }
   return names;
@@ -106,6 +109,7 @@ function normalize(raw: any, query: string): Ranked | null {
     released: asString(raw?.released),
     cover: asString(raw?.background_image) ?? asString(raw?.image) ?? null,
     platforms: extractPlatforms(raw),
+    stores: namesFrom(raw, 'stores').map((n) => n),
     _rank: rankOf(titleScore(name, query), popularityOf(raw)),
   };
 }

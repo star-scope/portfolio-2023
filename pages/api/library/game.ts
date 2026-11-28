@@ -14,6 +14,8 @@ function namesFrom(raw: any, key: string): string[] {
     const name =
       typeof entry?.platform?.name === 'string'
         ? entry.platform.name
+        : typeof entry?.store?.name === 'string'
+        ? entry.store.name
         : typeof entry?.name === 'string'
         ? entry.name
         : null;
@@ -50,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // A game's platform list barely changes, so this is worth caching hard.
     res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=2592000');
-    return res.status(200).json({ platforms });
+    return res.status(200).json({ platforms, stores: namesFrom(data, 'stores') });
   } catch (error) {
     console.error('Game lookup error:', error);
     return res.status(500).json({ error: 'Lookup failed', platforms: [] });

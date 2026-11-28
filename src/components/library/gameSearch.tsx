@@ -8,6 +8,9 @@ export interface PickedGame {
   released: string | null;
   cover: string | null;
   platforms: string[];
+  // Storefronts RAWG says it is sold on. Absent on a pick made from a library
+  // entry saved before this was recorded.
+  stores?: string[];
 }
 
 interface GameSearchProps {
@@ -21,6 +24,10 @@ interface GameSearchProps {
   usedIds?: string[];
   usedLabel?: string;
   autoFocus?: boolean;
+  // Inside a modal the floating panel is clipped by the modal's own scrolling,
+  // which left barely one result visible. Inline mode lets the list sit in the
+  // flow and grow the dialog instead.
+  inline?: boolean;
 }
 
 // RAWG answers in anywhere from half a second to over one, and that is the
@@ -50,6 +57,7 @@ const GameSearch: React.FC<GameSearchProps> = ({
   usedIds = [],
   usedLabel = 'ADDED',
   autoFocus = false,
+  inline = false,
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PickedGame[]>([]);
@@ -208,10 +216,10 @@ const GameSearch: React.FC<GameSearchProps> = ({
       {loading && <span className={styles.searchStatus}>SEARCHING</span>}
 
       {showPanel && (
-        <div className={styles.results}>
+        <div className={`${styles.results} ${inline ? styles.resultsInline : ''}`}>
           {localMatches.map((g) =>
             renderRow(
-              { id: g.id, name: g.name, released: g.released, cover: g.cover, platforms: g.platforms },
+              { id: g.id, name: g.name, released: g.released, cover: g.cover, platforms: g.availablePlatforms ?? [], stores: g.stores },
               'IN LIBRARY'
             )
           )}

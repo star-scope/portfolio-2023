@@ -89,11 +89,35 @@ const RAWG_TO_OWNABLE: Record<string, string[]> = {
 // True of any game regardless of where it shipped, so they survive filtering.
 const ALWAYS_OWNABLE = ['Emulated', 'Physical', 'Other'];
 
+// RAWG's "PC" only says a game runs on PC, not where it is sold, which is why
+// Steam was being offered for things that are not on Steam. Its separate stores
+// list is the real answer, so these storefronts are gated on it.
+const STORE_TO_OWNABLE: Record<string, string[]> = {
+  Steam: ['Steam', 'Steam Deck'],
+  'Epic Games': ['Epic Games'],
+  GOG: ['GOG'],
+  'itch.io': ['Itch.io'],
+  'App Store': ['iOS'],
+  'Google Play': ['Android'],
+};
+
+// Everything the stores list can speak for. Anything here that a game's stores
+// do not mention gets removed once the stores are known.
+const STORE_GATED = Array.from(new Set(Object.values(STORE_TO_OWNABLE).flat()));
+
+// RAWG has no store entries for these, so there is no way to tell whether a
+// given PC game is on them. They stay available whenever the game is on PC and
+// are never auto-selected.
+const UNDETECTABLE_PC = ['EA App', 'Ubisoft Connect', 'Battle.net', 'Xbox Game Pass'];
+
 // Narrows the platform picker to places a game could actually be owned. Falls
 // back to the full list when RAWG gave nothing, or when nothing it gave is
 // recognised (an Atari or Amiga release, say), since showing everything is a
 // far smaller problem than making a platform impossible to pick.
-export function ownablePlatformsFor(available: string[] | undefined): string[] {
+export function ownablePlatformsFor(
+  available: string[] | undefined,
+  stores?: string[] | undefined
+): string[] {
   if (!available || available.length === 0) return ALL_PLATFORMS;
 
   const allowed = new Set<string>(ALWAYS_OWNABLE);
@@ -106,8 +130,34 @@ export function ownablePlatformsFor(available: string[] | undefined): string[] {
   }
 
   if (!matched) return ALL_PLATFORMS;
+
+  // With the stores known, drop every storefront they can speak for that this
+  // game is not actually sold on. Where they are unknown, which is common for
+  // older records, the broader platform guess stands rather than wrongly
+  // ruling storefronts out.
+  if (stores && stores.length > 0) {
+    const sold = new Set<string>();
+    for (const store of stores) {
+      for (const platform of STORE_TO_OWNABLE[store] ?? []) sold.add(platform);
+    }
+    for (const platform of STORE_GATED) {
+      if (!sold.has(platform)) allowed.delete(platform);
+    }
+  }
+
   return ALL_PLATFORMS.filter((p) => allowed.has(p));
 }
+
+// Where a newly added game should be filed without being asked. Steam covers
+// nearly everything bought on PC, but only when it is genuinely sold there.
+export function defaultPlatformsFor(available?: string[], stores?: string[]): string[] {
+  if (!stores || stores.length === 0) return [];
+  return stores.includes('Steam') && ownablePlatformsFor(available, stores).includes('Steam')
+    ? ['Steam']
+    : [];
+}
+
+export { UNDETECTABLE_PC };
 
 export interface LibraryGame {
   // RAWG id as a string, or a local id when added by hand.
@@ -123,6 +173,9 @@ export interface LibraryGame {
   // where the game actually exists. Empty for entries saved before this was
   // recorded, which simply means no filtering.
   availablePlatforms?: string[];
+  // Storefronts RAWG says it is sold on, which is what decides whether Steam
+  // and the rest are offered at all.
+  stores?: string[];
   // Personal score out of 10. Null means unrated.
   rating: number | null;
   notes: string;
@@ -137,6 +190,9 @@ const COVER_SIZES = {
   thumb: 'resize/200/-',
   card: 'resize/420/-',
   large: 'resize/640/-',
+  // A landscape source cropped into a portrait card is scaled to cover its
+  // height, so it needs far more pixels than its on-screen width suggests.
+  hero: 'resize/1280/-',
 } as const;
 
 export type CoverSize = keyof typeof COVER_SIZES;

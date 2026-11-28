@@ -245,7 +245,12 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
         {tab === 'games' ? (
           <GamesTab games={data.games} onChange={setGames} onGameReplaced={handleGameReplaced} />
         ) : (
-          <GotyTab goty={data.goty} games={data.games} onChange={setGoty} />
+          <GotyTab
+            goty={data.goty}
+            games={data.games}
+            onChange={setGoty}
+            onGamesChange={setGames}
+          />
         )}
 
         {/* RAWG's terms require a visible, linked credit on any page using their

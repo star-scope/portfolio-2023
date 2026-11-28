@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
+import PlatformPicker from './platformPicker';
 import {
   GOTY_SLOTS,
   RANK_STYLES,
-  gotyYears,
+  STATUSES,
   coverUrl,
-  ownablePlatformsFor,
+  defaultPlatformsFor,
+  gotyYears,
+  type GameStatus,
   type GotyByYear,
   type GotyPick,
   type LibraryGame,
@@ -16,6 +19,9 @@ interface GotyTabProps {
   goty: GotyByYear;
   games: LibraryGame[];
   onChange: (goty: GotyByYear) => void;
+  // Ranking a game also files it in the library, so this tab has to be able to
+  // add to it rather than only read from it.
+  onGamesChange: (games: LibraryGame[]) => void;
 }
 
 interface SlotTarget {
@@ -23,21 +29,24 @@ interface SlotTarget {
   rank: number;
 }
 
-// What the modal is holding before it gets committed to a slot.
+// What the dialog holds before it is committed to a slot and to the library.
 interface Draft {
   gameId: string;
   name: string;
+  released: string | null;
   cover: string | null;
   availablePlatforms: string[];
-  platform: string | null;
+  stores: string[];
+  status: GameStatus;
+  platforms: string[];
+  alreadyInLibrary: boolean;
 }
 
 const RANKS = Array.from({ length: GOTY_SLOTS }, (_, i) => i + 1);
 
-const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
+const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange }) => {
   const [target, setTarget] = useState<SlotTarget | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [showAllPlatforms, setShowAllPlatforms] = useState(false);
   const years = gotyYears();
 
   const picksFor = (year: number): GotyPick[] => goty[String(year)] || [];
@@ -45,53 +54,110 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
   const pickAt = (year: number, rank: number): GotyPick | undefined =>
     picksFor(year).find((p) => p.rank === rank);
 
+  const draftFromLibrary = (entry: LibraryGame): Draft => ({
+    gameId: entry.id,
+    name: entry.name,
+    released: entry.released,
+    cover: entry.cover,
+    availablePlatforms: entry.availablePlatforms ?? [],
+    stores: entry.stores ?? [],
+    status: entry.status,
+    platforms: entry.platforms,
+    alreadyInLibrary: true,
+  });
+
   const openSlot = (year: number, rank: number) => {
     const existing = pickAt(year, rank);
-    setDraft(
-      existing
-        ? {
-            gameId: existing.gameId,
-            name: existing.name,
-            cover: existing.cover,
-            availablePlatforms: existing.availablePlatforms ?? [],
-            platform: existing.platform ?? null,
-          }
-        : null
-    );
-    setShowAllPlatforms(false);
+    if (!existing) {
+      setDraft(null);
+    } else {
+      const entry = games.find((g) => g.id === existing.gameId);
+      setDraft(
+        entry
+          ? draftFromLibrary(entry)
+          : {
+              gameId: existing.gameId,
+              name: existing.name,
+              released: null,
+              cover: existing.cover,
+              availablePlatforms: existing.availablePlatforms ?? [],
+              stores: [],
+              // Picks made before ranking also filed the game default to
+              // finished, which is the usual reason something gets ranked.
+              status: 'completed',
+              platforms: existing.platform ? [existing.platform] : [],
+              alreadyInLibrary: false,
+            }
+      );
+    }
     setTarget({ year, rank });
   };
 
   const closeModal = () => {
     setTarget(null);
     setDraft(null);
-    setShowAllPlatforms(false);
-  };
-
-  // Where a game could have been played, narrowed to what it shipped on. If it
-  // is already in the library, the platforms it is owned on are a better answer
-  // still, since that is where it was actually played.
-  const platformOptions = (d: Draft): { options: string[]; fromLibrary: boolean } => {
-    const owned = games.find((g) => g.id === d.gameId)?.platforms ?? [];
-    if (owned.length > 0 && !showAllPlatforms) return { options: owned, fromLibrary: true };
-    return { options: ownablePlatformsFor(d.availablePlatforms), fromLibrary: false };
   };
 
   const choose = (game: PickedGame) => {
-    const owned = games.find((g) => g.id === game.id)?.platforms ?? [];
-    const candidates = owned.length > 0 ? owned : ownablePlatformsFor(game.platforms);
+    const entry = games.find((g) => g.id === game.id);
+    if (entry) {
+      setDraft(draftFromLibrary(entry));
+      return;
+    }
     setDraft({
       gameId: game.id,
       name: game.name,
+      released: game.released,
       cover: game.cover,
       availablePlatforms: game.platforms,
-      // Nothing worth asking about when there is only one possible answer.
-      platform: candidates.length === 1 ? candidates[0] : null,
+      stores: game.stores ?? [],
+      status: 'completed',
+      platforms: defaultPlatformsFor(game.platforms, game.stores),
+      alreadyInLibrary: false,
+    });
+  };
+
+  const togglePlatform = (platform: string) => {
+    if (!draft) return;
+    setDraft({
+      ...draft,
+      platforms: draft.platforms.includes(platform)
+        ? draft.platforms.filter((p) => p !== platform)
+        : [...draft.platforms, platform],
     });
   };
 
   const commit = () => {
     if (!target || !draft) return;
+
+    // File it in the library first: a game good enough to rank is one he has
+    // played, so it belongs there whether or not it was ever added by hand.
+    const entry = games.find((g) => g.id === draft.gameId);
+    if (entry) {
+      onGamesChange(
+        games.map((g) =>
+          g.id === draft.gameId ? { ...g, status: draft.status, platforms: draft.platforms } : g
+        )
+      );
+    } else {
+      onGamesChange([
+        {
+          id: draft.gameId,
+          name: draft.name,
+          released: draft.released,
+          cover: draft.cover,
+          status: draft.status,
+          platforms: draft.platforms,
+          availablePlatforms: draft.availablePlatforms,
+          stores: draft.stores,
+          rating: null,
+          notes: '',
+          addedAt: Date.now(),
+        },
+        ...games,
+      ]);
+    }
+
     const key = String(target.year);
     // A game can only hold one rank per year, so taking a new slot releases the
     // one it previously held rather than appearing twice in the same list.
@@ -105,7 +171,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
         gameId: draft.gameId,
         name: draft.name,
         cover: draft.cover,
-        platform: draft.platform,
+        platform: draft.platforms[0] ?? null,
         availablePlatforms: draft.availablePlatforms,
       },
     ].sort((a, b) => a.rank - b.rank);
@@ -114,6 +180,8 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
     closeModal();
   };
 
+  // Clearing a slot only unranks the game. Taking it out of the library is a
+  // separate decision, made on the games tab.
   const clearSlot = () => {
     if (!target) return;
     const key = String(target.year);
@@ -122,8 +190,6 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
     if (next.length > 0) {
       updated[key] = next;
     } else {
-      // Drop empty years entirely so the stored object does not fill up with
-      // keys that hold nothing.
       delete updated[key];
     }
     onChange(updated);
@@ -131,14 +197,12 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
   };
 
   const existing = target ? pickAt(target.year, target.rank) : undefined;
-  const draftPlatforms = draft ? platformOptions(draft) : null;
-  const mustChoose = Boolean(draftPlatforms && draftPlatforms.options.length > 1 && !draft?.platform);
 
   return (
     <>
       <p className={styles.gotyIntro}>
-        Five slots a year, back to 2000. Pick from your library or search anything that exists, since a
-        game does not have to be in your library to win a year.
+        Five slots a year, back to 2000. Anything ranked here is filed in your library too, so pick
+        from it or search for something new.
       </p>
 
       {years.map((year) => {
@@ -187,7 +251,12 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
                       {rankStyle.label}
                     </span>
                     {pick.cover ? (
-                      <img className={styles.slotCover} src={coverUrl(pick.cover, 'card') ?? undefined} alt={pick.name} loading="lazy" />
+                      <img
+                        className={styles.slotCover}
+                        src={coverUrl(pick.cover, 'large') ?? undefined}
+                        alt={pick.name}
+                        loading="lazy"
+                      />
                     ) : (
                       <span className={styles.cardCoverEmpty}>NO ART</span>
                     )}
@@ -222,6 +291,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
               <GameSearch
                 placeholder="SEARCH FOR A GAME"
                 autoFocus
+                inline
                 libraryGames={games}
                 usedIds={picksFor(target.year)
                   .filter((p) => p.rank !== target.rank)
@@ -233,61 +303,69 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange }) => {
               <>
                 <div className={styles.draftHead}>
                   {draft.cover ? (
-                    <img className={styles.draftCover} src={coverUrl(draft.cover, 'thumb') ?? undefined} alt="" />
+                    <img
+                      className={styles.draftCover}
+                      src={coverUrl(draft.cover, 'thumb') ?? undefined}
+                      alt=""
+                    />
                   ) : (
                     <span className={styles.draftCover} />
                   )}
-                  <span className={styles.draftName}>{draft.name}</span>
+                  <span className={styles.draftName}>
+                    {draft.name}
+                    <span className={styles.draftNote}>
+                      {draft.alreadyInLibrary
+                        ? 'ALREADY IN YOUR LIBRARY'
+                        : 'WILL BE ADDED TO YOUR LIBRARY'}
+                    </span>
+                  </span>
                   <button type="button" className={styles.fieldAction} onClick={() => setDraft(null)}>
                     CHANGE
                   </button>
                 </div>
 
-                {draftPlatforms && draftPlatforms.options.length > 1 && (
-                  <>
-                    <span className={styles.fieldLabel}>
-                      {draftPlatforms.fromLibrary ? 'PLAYED IT ON' : 'PLATFORM'}
+                <span className={styles.fieldLabel}>STATUS</span>
+                <div className={styles.optionRow}>
+                  {STATUSES.map((s) => {
+                    const active = draft.status === s.id;
+                    return (
                       <button
+                        key={s.id}
                         type="button"
-                        className={styles.fieldAction}
-                        onClick={() => setShowAllPlatforms(!showAllPlatforms)}
+                        title={s.hint}
+                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                        style={active ? { backgroundColor: s.color } : undefined}
+                        onClick={() => setDraft({ ...draft, status: s.id })}
                       >
-                        {showAllPlatforms ? 'SHOW WHAT YOU OWN' : 'SHOW ALL ITS PLATFORMS'}
+                        <span
+                          className={styles.chipDot}
+                          style={{ backgroundColor: active ? 'rgba(17, 17, 17, 0.5)' : s.color }}
+                        />
+                        {s.label}
                       </button>
-                    </span>
-                    <div className={styles.optionRow}>
-                      {draftPlatforms.options.map((p) => {
-                        const active = draft.platform === p;
-                        return (
-                          <button
-                            key={p}
-                            type="button"
-                            className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                            style={active ? { backgroundColor: '#00a9fb' } : undefined}
-                            onClick={() => setDraft({ ...draft, platform: active ? null : p })}
-                          >
-                            {p}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
+                    );
+                  })}
+                </div>
+
+                <PlatformPicker
+                  selected={draft.platforms}
+                  onToggle={togglePlatform}
+                  availablePlatforms={draft.availablePlatforms}
+                  stores={draft.stores}
+                />
               </>
             )}
 
             <div className={styles.modalActions}>
-              <button type="button" className={styles.button} onClick={closeModal}>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.buttonCancel}`}
+                onClick={closeModal}
+              >
                 CANCEL
               </button>
               {draft && (
-                <button
-                  type="button"
-                  className={styles.button}
-                  disabled={mustChoose}
-                  title={mustChoose ? 'Pick which platform it counts for' : undefined}
-                  onClick={commit}
-                >
+                <button type="button" className={styles.button} onClick={commit}>
                   SAVE
                 </button>
               )}

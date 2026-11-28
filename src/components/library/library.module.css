@@ -141,6 +141,15 @@
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
 }
 
+/* In a dialog the floating panel gets cut off by the dialog's own scrolling,
+   so there it sits in the flow and lets the dialog grow around it. */
+.resultsInline {
+  position: static;
+  margin-top: 10px;
+  max-height: 340px;
+  box-shadow: none;
+}
+
 .resultRow {
   display: flex;
   gap: 14px;
@@ -442,8 +451,268 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 24px;
+  /* Shared by every card, so each one leans in the same cone rather than each
+     having its own vanishing point. */
+  perspective: 1400px;
+}
+
+/* ---------- trading card ---------- */
+
+.gameCard {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  /* A button centres its text by default, which was centring the title and
+     date along with it. */
+  text-align: left;
+}
+
+.gameCardInner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #141414;
+  border: 1px solid #202020;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  /* Quick to follow the pointer, unhurried on the way back to rest. */
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.gameCard:hover .gameCardInner,
+.gameCard:focus-visible .gameCardInner {
+  transition: transform 80ms linear, box-shadow 220ms ease;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.6);
+  border-color: #2e2e2e;
+}
+
+.gameCard:focus-visible .gameCardInner {
+  outline: 2px solid #00a9fb;
+  outline-offset: 2px;
+}
+
+.gameCardArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The art is landscape being shown in a tall frame, so a good deal of its
+     width is cut. Sitting slightly above centre keeps logos and faces, which
+     tend to be in the upper middle, inside the crop. */
+  object-position: center 42%;
+  display: block;
+}
+
+.gameCardNoArt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #1f1f1f, #131313);
+  color: #3a3a3a;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+
+/* Six layers, each blurring twice as hard as the last and masked to start
+   lower down, so every layer below a point adds to the one above it. That
+   compounds into a ramp: sharp where the art still matters, heaviest right
+   under the text. Each mask runs downward, since running them upward put the
+   heaviest blur at the top and left the bottom nearly sharp. */
+.blurStack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  pointer-events: none;
+}
+
+.blurStack > span {
+  position: absolute;
+  inset: 0;
+}
+
+.blurLayer1 {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+}
+
+.blurLayer2 {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, transparent 16%, #000 34%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 16%, #000 34%);
+}
+
+.blurLayer3 {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, transparent 32%, #000 50%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 32%, #000 50%);
+}
+
+.blurLayer4 {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, transparent 48%, #000 66%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 66%);
+}
+
+.blurLayer5 {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+}
+
+.blurLayer6 {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  mask-image: linear-gradient(to bottom, transparent 80%, #000 98%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 80%, #000 98%);
+}
+
+/* Blur alone does not guarantee contrast: a pale screenshot stays pale. */
+.gameCardScrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.93) 0%, rgba(8, 8, 8, 0.6) 34%, rgba(8, 8, 8, 0) 100%);
+}
+
+.gameCardSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    380px circle at var(--pointer-x) var(--pointer-y),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0) 55%
+  );
+}
+
+.gameCard:hover .gameCardSheen {
+  opacity: 1;
+}
+
+.gameCardBody {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gameCardTitle {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 17px;
+  color: #f0f0f0;
+  /* Long names are allowed two lines before being cut. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gameCardDate {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #9a9a9a;
+}
+
+.gameCardTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.gameCardStatus {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.gameCardTag {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #d4d4d4;
+  white-space: nowrap;
+}
+
+.gameCardScore {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  min-width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(10, 10, 10, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gameCardScoreNum {
+  transform: translateY(-0.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gameCardInner {
+    transform: none !important;
+    transition: box-shadow 220ms ease;
+  }
+
+  .gameCardSheen {
+    display: none;
+  }
 }
 
 .card {
@@ -734,9 +1003,28 @@
   transform: none;
 }
 
+/* Backing out. Red, but quieter than the destructive buttons so the two are
+   still tellable apart at a glance. */
+.buttonCancel {
+  background: linear-gradient(180deg, #2a1818 0%, #1e1212 100%);
+  color: #e06a6a;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.22);
+}
+
+/* Actually removes something. */
 .buttonDanger {
-  background: linear-gradient(180deg, #3a1c1c 0%, #2a1414 100%);
-  color: #f87171;
+  background: linear-gradient(180deg, #4a1f1f 0%, #351515 100%);
+  color: #ff8d8d;
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4);
+}
+
+.draftNote {
+  display: block;
+  margin-top: 5px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #5c7f99;
 }
 
 /* ---------- GOTY ---------- */
