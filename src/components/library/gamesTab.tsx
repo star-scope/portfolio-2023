@@ -8,6 +8,7 @@ import {
   ALL_GENRES,
   ALL_PLATFORMS,
   GENRE_GROUPS,
+  genreLabel,
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
@@ -338,7 +339,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
   return (
     <>
       <GameSearch
-        placeholder="SEARCH ANY GAME TO ADD IT TO YOUR LIBRARY"
+        placeholder="Search any game to add it to your library"
         onPick={addGame}
         libraryGames={games}
         usedIds={games.map((g) => g.id)}
@@ -347,12 +348,29 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
 
       <div className={styles.filters}>
         <div className={styles.listSearch}>
+          <svg
+            className={styles.listSearchIcon}
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <line
+              x1="10.4"
+              y1="10.4"
+              x2="14"
+              y2="14"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
           <input
             className={styles.listSearchInput}
             type="text"
             value={nameFilter}
-            placeholder="FILTER THIS LIST"
-            aria-label="Filter the games already in your library"
+            placeholder="FIND"
+            aria-label="Find a game already in your library"
             onChange={(e) => setNameFilter(e.target.value)}
           />
           {nameFilter && (
@@ -474,7 +492,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                                 )
                               }
                             >
-                              {genre}
+                              {genreLabel(genre)}
                             </button>
                           );
                         })}
@@ -607,7 +625,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                           })
                         }
                       >
-                        {genre}
+                        {genreLabel(genre)}
                       </button>
                     );
                   })}
@@ -623,7 +641,11 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               >
                 REMOVE
               </button>
-              <button type="button" className={styles.button} onClick={() => setEditingId(null)}>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.buttonConfirm}`}
+                onClick={() => setEditingId(null)}
+              >
                 DONE
               </button>
             </div>

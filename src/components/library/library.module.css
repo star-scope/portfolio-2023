@@ -107,14 +107,20 @@
   letter-spacing: 0.1em;
 }
 
+/* Set in sentence case, so the wide tracking the rest of the page uses for its
+   small caps would only hold the words apart. */
 .searchInput::placeholder {
   color: #555555;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.02em;
 }
 
+/* No ring on focus. The field runs the width of the page and is the first thing
+   anyone touches, so outlining it said nothing and only boxed the page in. A
+   text field advertises its own focus through the caret, and the sweep below
+   covers the one state worth announcing. */
 .searchInput:focus {
-  outline: 2px solid #00a9fb;
-  border-color: transparent;
+  outline: none;
+  border-color: #2e2e2e;
 }
 
 /* Wraps the field alone, so the sweep sits on its edge rather than at the
@@ -123,23 +129,63 @@
   position: relative;
 }
 
+/* Taller than the line it carries. The sweep has to be clipped at the sides so
+   it cannot run out past the field, and overflow clips every edge at once, so
+   the box is given headroom for the glow to bloom into instead. */
+/* Taller than the line it carries. The sweep has to be clipped at the sides so
+   it cannot run out past the field, and overflow clips every edge at once, so
+   the box is given headroom for the glow to bloom into instead. */
 .searchProgress {
   position: absolute;
   left: 1px;
   right: 1px;
   bottom: 1px;
-  height: 2px;
+  height: 12px;
   overflow: hidden;
   border-radius: 0 0 7px 7px;
   pointer-events: none;
 }
 
+/* A highlight catching the field's bottom edge rather than a bar drawn on it.
+   White, a single pixel, and never reaching full brightness: it should read as
+   the edge being lit from behind as the light passes. */
 .searchProgress::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(0, 169, 251, 0), #00a9fb, rgba(0, 169, 251, 0));
-  animation: searchSweep 1s ease-in-out infinite;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.8),
+    rgba(255, 255, 255, 0)
+  );
+  /* White at the core, blue in the light it throws: the same trick as a hot
+     filament, and it ties the sweep to the accent without tinting the line. */
+  box-shadow: 0 0 5px rgba(0, 169, 251, 0.55), 0 0 14px rgba(0, 169, 251, 0.3);
+  animation: searchSweep 1.15s ease-in-out infinite;
+}
+
+/* A blurred pass of the same sweep just above it. This is the part that spills
+   onto the field, so it is kept faint: the line does the work, this only keeps
+   it from looking like a hairline with a halo stuck on. */
+.searchProgress::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 169, 251, 0),
+    rgba(0, 169, 251, 0.3),
+    rgba(0, 169, 251, 0)
+  );
+  filter: blur(4px);
+  animation: searchSweep 1.15s ease-in-out infinite;
 }
 
 @keyframes searchSweep {
@@ -152,10 +198,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .searchProgress::after {
+  .searchProgress::after,
+  .searchProgress::before {
     animation: none;
-    background: #00a9fb;
-    opacity: 0.6;
+    background: rgba(255, 255, 255, 0.35);
   }
 }
 
@@ -282,11 +328,26 @@
   align-items: center;
 }
 
+/* Sits inside the field rather than beside it, so the whole thing still reads
+   as one control at the head of the filter bar. */
+.listSearchIcon {
+  position: absolute;
+  left: 12px;
+  width: 12px;
+  height: 12px;
+  color: #5a5a5a;
+  pointer-events: none;
+}
+
+.listSearch:focus-within .listSearchIcon {
+  color: #8a8a8a;
+}
+
 .listSearchInput {
-  width: 190px;
+  width: 150px;
   height: 31px;
   box-sizing: border-box;
-  padding: 0 14px;
+  padding: 0 14px 0 30px;
   border-radius: 999px;
   border: 1px solid #242424;
   background: #171717;
@@ -670,23 +731,42 @@
 .slotRow > .slot:not(.slotEmpty) {
   cursor: grab;
   touch-action: none;
+  user-select: none;
+}
+
+/* The browser treats an image as its own draggable thing. Left alone it starts
+   a native image drag on mousedown, which cancels the pointer stream and takes
+   the card's drag down with it, so the card never moves at all. The attribute
+   is set on the element too; this is the half that stops the ghost preview. */
+.slotRow .slot img,
+.slotRow .slot span {
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 /* The ones being pushed aside glide; the one under the cursor must not, or it
-   would lag behind the pointer by the length of the transition. */
-.slotShifting {
+   would lag behind the pointer by the length of the transition.
+
+   Qualified by the row so it outranks the plain .slot rule further down this
+   file, which sets a 120ms transition of its own for hover. On a single class
+   that later rule won on source order alone, and the whole reorder ran on the
+   hover timing instead of this curve. */
+.slotRow > .slotShifting {
   transition: transform 190ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.slotDragging {
+.slotRow > .slotDragging {
   cursor: grabbing;
   z-index: 20;
   transition: none !important;
-  /* Lifted off the row while it is being carried. */
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.65));
+  /* Lifted off the row while it is being carried: a shadow that falls further
+     than any resting card's, and a rim so its edge stays legible as it passes
+     over the others. */
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.7));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.slotDragging:hover {
+.slotRow > .slotDragging:hover {
   transform: none;
 }
 
@@ -1151,6 +1231,15 @@
   box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.22);
 }
 
+/* The confirming action. Green so the way out and the way on can be told
+   apart without reading either, which is the whole point of the red on the
+   other two. */
+.buttonConfirm {
+  background: linear-gradient(180deg, #1b3324 0%, #13251a 100%);
+  color: #6ee7a0;
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 160, 0.3);
+}
+
 /* Actually removes something. */
 .buttonDanger {
   background: linear-gradient(180deg, #4a1f1f 0%, #351515 100%);
@@ -1168,15 +1257,6 @@
 }
 
 /* ---------- GOTY ---------- */
-
-.gotyIntro {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: #666666;
-  line-height: 19px;
-  margin: 0 0 28px;
-  max-width: 640px;
-}
 
 .yearBlock {
   margin-bottom: 34px;

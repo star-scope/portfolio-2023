@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
 import PlatformPicker from './platformPicker';
@@ -44,25 +44,65 @@ interface Draft {
 
 const RANKS = Array.from({ length: GOTY_SLOTS }, (_, i) => i + 1);
 
+interface DragState {
+  year: number;
+  from: number;
+  over: number;
+}
+
+interface SlotRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+// Picked up a little off the board. Scale rather than a shadow alone, so the
+// card that is being carried is obvious even against a crowded row.
+const DRAG_SCALE = 1.04;
+
+function measureRow(row: HTMLElement): SlotRect[] {
+  return Array.from(row.children, (child) => {
+    const r = (child as HTMLElement).getBoundingClientRect();
+    return {
+      left: r.left + window.scrollX,
+      top: r.top + window.scrollY,
+      width: r.width,
+      height: r.height,
+    };
+  });
+}
+
 const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange }) => {
   const [target, setTarget] = useState<SlotTarget | null>(null);
   // Pointer dragging rather than HTML5 drag and drop: the native kind cannot
   // move the element with the cursor or animate the others out of its way.
-  interface DragState {
-    year: number;
-    from: number;
-    over: number;
-    dx: number;
-    dy: number;
-  }
   const [drag, setDrag] = useState<DragState | null>(null);
-  // Where each slot in the dragged row started, measured once so the shifts
-  // can be worked out without re-reading layout on every pointer move.
-  const rects = useRef<DOMRect[]>([]);
+  // Where each slot in the dragged row started. Held in page coordinates, not
+  // the viewport's, so scrolling part way through a drag does not throw the
+  // arithmetic off and leave the card sitting away from the cursor.
+  const rects = useRef<SlotRect[]>([]);
   const origin = useRef({ x: 0, y: 0 });
   const dragRef = useRef<DragState | null>(null);
+  const dragEl = useRef<HTMLElement | null>(null);
+  // What was last written to the dragged card. A ref rather than state so the
+  // pointer can be tracked without a render, and so the value can be read back
+  // when a render does happen and React does not undo it.
+  const offset = useRef({ dx: 0, dy: 0 });
+  const frame = useRef<number | null>(null);
+  const pending = useRef({ x: 0, y: 0 });
+  // How many slots in the dragged row hold something, so a drop can work out
+  // where it landed without waiting on the frame that would have told it.
+  const filled = useRef(0);
   // A drag ends in a click, so the dialog has to be told to stay shut.
   const justDropped = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (frame.current != null) cancelAnimationFrame(frame.current);
+    },
+    []
+  );
   const [draft, setDraft] = useState<Draft | null>(null);
   const years = gotyYears();
 
@@ -136,7 +176,10 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
   const slotOffset = (year: number, rank: number): string | undefined => {
     if (!drag || drag.year !== year) return undefined;
     const i = rank - 1;
-    if (i === drag.from - 1) return `translate(${drag.dx}px, ${drag.dy}px)`;
+    if (i === drag.from - 1) {
+      const { dx, dy } = offset.current;
+      return `translate(${dx}px, ${dy}px) scale(${DRAG_SCALE})`;
+    }
 
     const from = drag.from - 1;
     const over = drag.over - 1;
@@ -274,19 +317,34 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
     return best;
   };
 
-  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, year: number, rank: number) => {
+  const startDrag = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    year: number,
+    rank: number,
+    filledCount: number
+  ) => {
     // Left button only, and never from a keyboard-driven activation.
     if (e.button !== 0) return;
-    const row = (e.currentTarget.parentElement as HTMLElement) || null;
+    if (dragRef.current) return;
+    filled.current = filledCount;
+    const el = e.currentTarget as HTMLElement;
+    const row = (el.parentElement as HTMLElement) || null;
     if (!row) return;
 
-    rects.current = Array.from(row.children, (c) => (c as HTMLElement).getBoundingClientRect());
-    origin.current = { x: e.clientX, y: e.clientY };
-    const state: DragState = { year, from: rank, over: rank, dx: 0, dy: 0 };
+    rects.current = measureRow(row);
+    origin.current = { x: e.clientX + window.scrollX, y: e.clientY + window.scrollY };
+    offset.current = { dx: 0, dy: 0 };
+    dragEl.current = el;
+    // Cleared on every press. The guard used to be cleared by the click that
+    // follows a drag, but when a drag ended with the pointer off the card that
+    // click landed on an ancestor instead, left the guard set, and swallowed
+    // the next real click on any slot.
+    justDropped.current = false;
+    const state: DragState = { year, from: rank, over: rank };
     dragRef.current = state;
     setDrag(state);
     try {
-      e.currentTarget.setPointerCapture(e.pointerId);
+      el.setPointerCapture(e.pointerId);
     } catch {
       // Capture is an optimisation; the drag still tracks without it.
     }
@@ -295,33 +353,85 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
   const moveDrag = (e: React.PointerEvent<HTMLButtonElement>, filledCount: number) => {
     const current = dragRef.current;
     if (!current) return;
-    const dx = e.clientX - origin.current.x;
-    const dy = e.clientY - origin.current.y;
-    // Ignore the few pixels of travel that come with an ordinary click.
-    if (!justDropped.current && Math.abs(dx) + Math.abs(dy) > 4) justDropped.current = true;
-    const over = nearestRank(e.clientX, e.clientY, filledCount);
-    const next = { ...current, dx, dy, over };
-    dragRef.current = next;
-    setDrag(next);
+    pending.current = { x: e.clientX + window.scrollX, y: e.clientY + window.scrollY };
+
+    // Pointer moves outrun the display, so the work is folded into the next
+    // frame. The card's own transform is then written straight to the element:
+    // the board holds 135 slots, and putting each pixel of travel through React
+    // re-rendered every one of them.
+    if (frame.current != null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const state = dragRef.current;
+      const el = dragEl.current;
+      if (!state || !el) return;
+
+      const dx = pending.current.x - origin.current.x;
+      const dy = pending.current.y - origin.current.y;
+      offset.current = { dx, dy };
+      el.style.transform = `translate(${dx}px, ${dy}px) scale(${DRAG_SCALE})`;
+
+      // Ignore the few pixels of travel that come with an ordinary click.
+      if (!justDropped.current && Math.abs(dx) + Math.abs(dy) > 4) justDropped.current = true;
+
+      // React is only needed when the card passes a slot, which is the one
+      // moment the others have to move.
+      const over = nearestRank(pending.current.x, pending.current.y, filledCount);
+      if (over !== state.over) {
+        const next = { ...state, over };
+        dragRef.current = next;
+        setDrag(next);
+      }
+    });
+  };
+
+  // A cancelled pointer is not a drop. The browser takes the stream away when
+  // it starts a drag of its own, and a touch does when it turns into a scroll;
+  // neither is a decision to reorder, so the card just goes back.
+  const cancelDrag = () => {
+    if (frame.current != null) {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+    }
+    dragRef.current = null;
+    dragEl.current = null;
+    setDrag(null);
   };
 
   const endDrag = () => {
-    const current = dragRef.current;
-    dragRef.current = null;
-    setDrag(null);
+    let current = dragRef.current;
     if (!current) return;
-    if (current.over !== current.from) moveWithinYear(current.year, current.from, current.over);
+
+    // A move still waiting on its frame has not been accounted for yet. Left
+    // alone, a flick that ends inside a single frame would read as a drop back
+    // where it started and be thrown away, so the last position is settled
+    // here rather than in a frame that will now never run.
+    if (frame.current != null) {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+      const over = nearestRank(pending.current.x, pending.current.y, filled.current);
+      current = { ...current, over };
+      dragRef.current = current;
+    }
+
+    dragRef.current = null;
+    dragEl.current = null;
+    setDrag(null);
+
+    // Committed on release, with no travel of its own. The others have already
+    // opened the gap during the drag, so the new order is what the row is
+    // showing by the time the card is let go: it simply stays where it was
+    // dropped. Gliding it into the slot first only read as a second shuffle
+    // after the decision had already been made.
+    if (current.over !== current.from) {
+      moveWithinYear(current.year, current.from, current.over);
+    }
   };
 
   const existing = target ? pickAt(target.year, target.rank) : undefined;
 
   return (
     <>
-      <p className={styles.gotyIntro}>
-        Five slots a year, back to 2000. Drag a card onto another slot to reorder it. Anything
-        ranked here is filed in your library too, so pick from it or search for something new.
-      </p>
-
       {years.map((year) => {
         const picks = picksFor(year);
         return (
@@ -356,21 +466,23 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                   );
                 }
 
+                const carried = drag?.year === year && drag?.from === rank;
+
                 return (
                   <button
                     key={rank}
                     type="button"
                     className={`${styles.slot} ${
-                      drag?.year === year && drag?.from === rank ? styles.slotDragging : ''
+                      carried ? styles.slotDragging : ''
                     } ${drag && drag.year === year ? styles.slotShifting : ''}`}
                     style={{
                       boxShadow: `0 0 0 1px ${rankStyle.color}44, 0 8px 24px ${rankStyle.glow}`,
                       transform: slotOffset(year, rank),
                     }}
-                    onPointerDown={(e) => startDrag(e, year, rank)}
+                    onPointerDown={(e) => startDrag(e, year, rank, picks.length)}
                     onPointerMove={(e) => moveDrag(e, picks.length)}
                     onPointerUp={endDrag}
-                    onPointerCancel={endDrag}
+                    onPointerCancel={cancelDrag}
                     onClick={() => {
                       if (justDropped.current) {
                         justDropped.current = false;
@@ -388,6 +500,9 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                         src={coverUrl(pick.cover, 'hero') ?? undefined}
                         alt={pick.name}
                         loading="lazy"
+                        // Without this the browser starts its own image drag,
+                        // which cancels the pointer stream the card is riding.
+                        draggable={false}
                       />
                     ) : (
                       <span className={styles.cardCoverEmpty}>NO ART</span>
@@ -421,7 +536,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
 
             {!draft ? (
               <GameSearch
-                placeholder="SEARCH FOR A GAME"
+                placeholder="Search for a game"
                 autoFocus
                 inline
                 libraryGames={games}
@@ -506,7 +621,11 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                 </button>
               )}
               {draft && (
-                <button type="button" className={styles.button} onClick={commit}>
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.buttonConfirm}`}
+                  onClick={commit}
+                >
                   SAVE
                 </button>
               )}

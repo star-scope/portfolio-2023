@@ -255,9 +255,20 @@ export const GENRE_GROUPS: { group: string; genres: string[] }[] = [
   },
   {
     group: 'How you play it',
-    genres: ['Co-op', 'Couch Co-op', 'Multiplayer', 'Comfy'],
+    genres: ['Co-op', 'Couch Co-op', 'Multiplayer', 'Competitive', 'VR', 'Comfy'],
   },
 ];
+
+// A few of RAWG's genre names are a mouthful on a chip. The stored value has to
+// stay exactly as RAWG writes it, since that is what games arrive tagged with
+// and what is already saved against them, so only the label is swapped.
+const GENRE_LABELS: Record<string, string> = {
+  'Massively Multiplayer': 'MMO',
+};
+
+export function genreLabel(genre: string): string {
+  return GENRE_LABELS[genre] ?? genre;
+}
 
 export const ALL_GENRES: string[] = GENRE_GROUPS.flatMap((g) => g.genres);
 
