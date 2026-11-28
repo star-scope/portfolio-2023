@@ -593,7 +593,7 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                         key={s.id}
                         type="button"
                         data-tip={s.hint}
-                        className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
+                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
                         style={active ? { backgroundColor: s.color } : undefined}
                         onClick={() => setDraft({ ...draft, status: s.id })}
                       >

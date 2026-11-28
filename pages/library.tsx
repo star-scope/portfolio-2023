@@ -10,6 +10,7 @@ import styles from '../src/components/library/library.module.css';
 
 import GamesTab from '../src/components/library/gamesTab';
 import GotyTab from '../src/components/library/gotyTab';
+import TooltipLayer from '../src/components/library/tooltipLayer';
 import { usePersistedView } from '../src/components/library/usePersistedView';
 import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../src/lib/libraryAuth';
 import { readLibrary } from '../src/lib/libraryStore';
@@ -252,6 +253,10 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
             onGamesChange={setGames}
           />
         )}
+
+        {/* Mounted once for the page. Anything carrying data-tip gets a
+            tooltip, wherever it sits and whatever is clipping it. */}
+        <TooltipLayer />
 
         {/* RAWG's terms require a visible, linked credit on any page using their
             data or images. */}

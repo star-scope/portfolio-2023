@@ -495,25 +495,15 @@
 
 /* ---------- tooltips ---------- */
 
-/* Replaces the browser's own title= bubble, which is drawn by the operating
-   system: a pale yellow-grey box in the system font, appearing a second late
-   and looking like a 1998 web page on top of this one. Nothing about it can
-   be styled, so the only fix is not to use it.
-
-   Put .tip on the element and the text in data-tip. The element needs a
-   position of its own, which every chip and button here already has, and an
-   ancestor that does not clip overflow. */
-.tip {
-  position: relative;
-}
-
-.tip::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 9px);
-  left: 50%;
-  /* The nudge is part of the reveal, so it drifts up into place. */
-  transform: translateX(-50%) translateY(3px);
+/* Drawn by TooltipLayer at the end of the document, not by the element it
+   describes. A ::after on the trigger is clipped the moment the trigger sits
+   inside anything that scrolls, which every modal here does, so the bubble
+   lives outside them all and is positioned against the trigger's rect. */
+.tipBubble {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  max-width: 260px;
   background: #1d1d1d;
   border: 1px solid #2e2e2e;
   border-radius: 7px;
@@ -526,63 +516,7 @@
   text-transform: uppercase;
   line-height: 14px;
   padding: 7px 10px;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 60;
-  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
-}
-
-/* The notch, sharing the bubble's border so the two read as one shape. */
-.tip::before {
-  content: '';
-  position: absolute;
-  bottom: calc(100% + 5px);
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  transform: translateX(-50%) translateY(3px) rotate(45deg);
-  background: #1d1d1d;
-  border-right: 1px solid #2e2e2e;
-  border-bottom: 1px solid #2e2e2e;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  z-index: 61;
-  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
-}
-
-.tip:hover::after,
-.tip:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-  transition-delay: 0s, 0s, 0s;
-}
-
-.tip:hover::before,
-.tip:focus-visible::before {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0) rotate(45deg);
-  transition-delay: 0s, 0s, 0s;
-}
-
-/* A tip on a chip at the start of a row would hang off the left edge, so the
-   first one in a row anchors to its own left instead of its centre. */
-.tipStart::after {
-  left: 0;
-  transform: translateX(0) translateY(3px);
-}
-
-.tipStart:hover::after,
-.tipStart:focus-visible::after {
-  transform: translateX(0) translateY(0);
-}
-
-.tipStart::before {
-  left: 18px;
+  transition: opacity 110ms ease;
 }
 
 /* Dropdowns are built from buttons rather than a native <select>: the browser

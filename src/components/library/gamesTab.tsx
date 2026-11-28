@@ -9,6 +9,7 @@ import {
   ALL_PLATFORMS,
   GENRE_GROUPS,
   genreLabel,
+  matchesSearch,
   PLATFORM_GROUPS,
   STATUSES,
   STATUS_BY_ID,
@@ -171,12 +172,12 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
   }, [games]);
 
   const visible = useMemo(() => {
-    const needle = nameFilter.trim().toLowerCase();
+    const needle = nameFilter.trim();
     const filtered = games.filter((g) => {
       if (statusFilter !== 'all' && g.status !== statusFilter) return false;
       if (platformFilter !== 'all' && !g.platforms.includes(platformFilter)) return false;
       if (studioFilter !== 'all' && !studioMatches(g, studioFilter)) return false;
-      if (needle && !g.name.toLowerCase().includes(needle)) return false;
+      if (needle && !matchesSearch(g.name, needle)) return false;
       // Every chosen genre has to be present, so picking two narrows rather
       // than widens.
       if (genreFilter.length > 0) {
@@ -488,7 +489,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
               key={s.id}
               type="button"
               data-tip={s.hint}
-              className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
+              className={`${styles.chip} ${active ? styles.chipActive : ''}`}
               style={active ? { backgroundColor: s.color } : undefined}
               onClick={() => setStatusFilter(active ? 'all' : s.id)}
             >
@@ -676,7 +677,7 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
                     key={s.id}
                     type="button"
                     data-tip={s.hint}
-                    className={`${styles.chip} ${styles.tip} ${active ? styles.chipActive : ''}`}
+                    className={`${styles.chip} ${active ? styles.chipActive : ''}`}
                     style={active ? { backgroundColor: s.color } : undefined}
                     onClick={() => updateGame(editing.id, { status: s.id })}
                   >

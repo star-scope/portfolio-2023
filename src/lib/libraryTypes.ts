@@ -273,6 +273,125 @@ export function genreLabel(genre: string): string {
   return GENRE_LABELS[genre] ?? genre;
 }
 
+// How a series is typed versus how it is catalogued. Nobody searching their
+// own shelf types "Grand Theft Auto", and "cs" should find Counter-Strike
+// rather than the two games that happen to contain those letters.
+//
+// Only for narrowing the list already here: the search that reaches out to
+// RAWG sends what was typed, because their index handles this itself.
+//
+// Several expansions per entry where the letters are genuinely ambiguous. "mk"
+// is Mario Kart to one person and Mortal Kombat to another, and "ds" is both
+// Dark Souls and a Nintendo handheld, so both are offered rather than guessed.
+const SERIES_ALIASES: Record<string, string[]> = {
+  gta: ['grand theft auto'],
+  cs: ['counter-strike'],
+  csgo: ['counter-strike global offensive'],
+  cs2: ['counter-strike 2'],
+  cod: ['call of duty'],
+  bf: ['battlefield'],
+  ac: ['assassins creed'],
+  botw: ['breath of the wild'],
+  totk: ['tears of the kingdom'],
+  oot: ['ocarina of time'],
+  mm: ['majoras mask'],
+  tp: ['twilight princess'],
+  ww: ['wind waker'],
+  loz: ['the legend of zelda'],
+  tlou: ['the last of us'],
+  gow: ['god of war', 'gears of war'],
+  rdr: ['red dead redemption'],
+  mgs: ['metal gear solid'],
+  re: ['resident evil'],
+  ff: ['final fantasy'],
+  tes: ['the elder scrolls'],
+  es: ['the elder scrolls'],
+  hl: ['half-life'],
+  l4d: ['left 4 dead'],
+  tf2: ['team fortress 2'],
+  nfs: ['need for speed'],
+  gt: ['gran turismo'],
+  mk: ['mario kart', 'mortal kombat'],
+  ds: ['dark souls', 'nintendo ds'],
+  er: ['elden ring'],
+  bg3: ['baldurs gate 3'],
+  bg: ['baldurs gate'],
+  dmc: ['devil may cry'],
+  kotor: ['knights of the old republic'],
+  sw: ['star wars'],
+  lotr: ['the lord of the rings'],
+  hp: ['harry potter'],
+  wow: ['world of warcraft'],
+  poe: ['path of exile'],
+  dbd: ['dead by daylight'],
+  pubg: ['playerunknowns battlegrounds'],
+  civ: ['civilization'],
+  hoi: ['hearts of iron'],
+  eu4: ['europa universalis iv'],
+  xcom: ['xcom'],
+  ssb: ['super smash bros'],
+  smb: ['super mario bros'],
+  sm64: ['super mario 64'],
+  tw3: ['the witcher 3'],
+  witcher3: ['the witcher 3'],
+  botw2: ['tears of the kingdom'],
+  osrs: ['old school runescape'],
+  ark: ['ark survival'],
+  atlas: ['atlas'],
+  sot: ['sea of thieves'],
+  r6: ['rainbow six'],
+  rs6: ['rainbow six'],
+  tarkov: ['escape from tarkov'],
+  kcd: ['kingdom come deliverance'],
+  sh: ['silent hill'],
+  ac6: ['armored core vi'],
+  ffvii: ['final fantasy vii'],
+  ff7: ['final fantasy vii'],
+};
+
+// Punctuation is the first casualty of typing quickly, and the catalogue is
+// full of it: Half-Life, Marvel's Spider-Man, Tom Clancy's. Both sides are
+// flattened to letters and digits so none of it has to be reproduced.
+export function collapseForSearch(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+// What a typed query should be tested against: the query itself, plus the
+// series any acronym stands for.
+export function searchTermsFor(query: string): string[] {
+  const typed = collapseForSearch(query);
+  if (!typed) return [];
+  const expansions = SERIES_ALIASES[typed] ?? [];
+  return [typed, ...expansions.map(collapseForSearch)].filter(Boolean);
+}
+
+export function matchesSearch(name: string, query: string): boolean {
+  const typed = collapseForSearch(query);
+  if (!typed) return true;
+
+  const haystack = collapseForSearch(name);
+
+  // What the acronym stands for, matched anywhere: these are whole series
+  // names, long enough that a loose match is still the right game.
+  const expansions = SERIES_ALIASES[typed] ?? [];
+  if (expansions.some((series) => haystack.includes(collapseForSearch(series)))) return true;
+
+  // The letters as typed. Two or three of them land inside ordinary words all
+  // over a library — "cs" is in Classics, "cod" in CrossCode, "ds" in
+  // Borderlands, Wildlands and Legends — which buries the games actually
+  // being looked for. Short queries therefore have to begin a word, so "ds"
+  // finds Mario Kart DS and leaves Borderlands alone. Longer ones are
+  // deliberate enough to match anywhere.
+  if (typed.length <= 3) {
+    return name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .some((word) => word.startsWith(typed));
+  }
+
+  return haystack.includes(typed);
+}
+
 export const ALL_GENRES: string[] = GENRE_GROUPS.flatMap((g) => g.genres);
 
 export interface GotyPick {
