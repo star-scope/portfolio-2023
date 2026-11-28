@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -6,7 +6,7 @@ import type { GetServerSideProps } from 'next';
 import styles from '../../../src/components/library/library.module.css';
 import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../../../src/lib/libraryAuth';
 import { readLibrary } from '../../../src/lib/libraryStore';
-import { fetchBookDetail, type BookDetail } from '../../../src/lib/bookDetail';
+import type { BookDetail } from '../../../src/lib/bookDetail';
 import { ratingColor } from '../../../src/lib/libraryTypes';
 import {
   BOOK_STATUSES,
@@ -17,10 +17,10 @@ import {
   type LibraryBook,
 } from '../../../src/lib/bookTypes';
 import TooltipLayer from '../../../src/components/library/tooltipLayer';
+import BookEditor from '../../../src/components/library/bookEditor';
 
 interface BookPageProps {
   book: LibraryBook | null;
-  detail: BookDetail | null;
 }
 
 export const getServerSideProps: GetServerSideProps<BookPageProps> = async (context) => {
@@ -41,18 +41,51 @@ export const getServerSideProps: GetServerSideProps<BookPageProps> = async (cont
 
   if (!book) return { notFound: true };
 
-  const detail = await fetchBookDetail(id);
-  return { props: { book, detail } };
+  // Open Library is deliberately not called here. It answers in anything
+  // from 300ms to several seconds, and asking it before returning meant a
+  // click on the shelf paid for that wait before a single pixel of this
+  // page was drawn. Everything it supplies fills in from the browser.
+  return { props: { book } };
 };
 
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
+const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
   const router = useRouter();
   // Held locally so an edit shows at once, then saved a field at a time
   // against what the server has now rather than posting a stale shelf back.
   const [book, setBook] = useState<LibraryBook | null>(initialBook);
+  const [detail, setDetail] = useState<BookDetail | null>(null);
+  // Three states, not two. "No description on file" and "still asking" look
+  // identical from here, and the page would otherwise claim the first while
+  // the second was true.
+  const [detailState, setDetailState] = useState<'loading' | 'done' | 'failed'>('loading');
+  const [editing, setEditing] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  const workId = initialBook?.id;
+
+  useEffect(() => {
+    if (!workId) return;
+    let cancelled = false;
+    setDetailState('loading');
+
+    fetch(`/api/library/books/detail?id=${encodeURIComponent(workId)}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const body = await response.json();
+        if (cancelled) return;
+        setDetail(body.detail ?? null);
+        setDetailState('done');
+      })
+      .catch(() => {
+        if (!cancelled) setDetailState('failed');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [workId]);
 
   const patch = useCallback(
     (fields: Partial<LibraryBook>) => {
@@ -82,7 +115,7 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
   if (!book) return null;
 
   const status = BOOK_STATUS_BY_ID[book.status];
-  const binding = bindingFor(book.id);
+  const binding = bindingFor(book);
   // The work record often has better art than the search index did.
   const coverId = book.coverId ?? detail?.covers?.[0] ?? null;
   const cover = bookCoverUrl(coverId, 'L');
@@ -100,6 +133,24 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
           <Link href="/library" className={styles.backLink}>
             ← LIBRARY
           </Link>
+          <button
+            type="button"
+            className={styles.editAction}
+            data-tip="Edit the shelf, spine and cover"
+            aria-label="Edit this book"
+            onClick={() => setEditing(true)}
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M11.1 1.9a1.6 1.6 0 0 1 2.3 2.3L5.2 12.4l-3 .7.7-3z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            </svg>
+            EDIT
+          </button>
         </div>
 
         {/* No key art to run edge to edge the way a game has, so the book's own
@@ -225,9 +276,11 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
             </div>
           ) : (
             <p className={styles.gameEmpty}>
-              {detail
-                ? 'Open Library has no description for this one.'
-                : 'Could not reach Open Library for the extra detail.'}
+              {detailState === 'loading'
+                ? 'Reading the back cover…'
+                : detailState === 'failed'
+                ? 'Could not reach Open Library for the extra detail.'
+                : 'Open Library has no description for this one.'}
             </p>
           )}
         </div>
@@ -258,22 +311,22 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook, detail }) => {
 
         {saveError && <p className={styles.artError}>{saveError}</p>}
 
-        <div className={styles.gameSection}>
-          <button
-            type="button"
-            className={`${styles.button} ${styles.buttonDanger}`}
-            onClick={remove}
-          >
-            TAKE IT OFF THE SHELF
-          </button>
-        </div>
-
         <p className={styles.credit}>
           BOOK DATA AND COVERS FROM{' '}
           <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">
             OPEN LIBRARY
           </a>
         </p>
+
+        {editing && (
+          <BookEditor
+            book={book}
+            otherCovers={detail?.covers ?? []}
+            onPatch={patch}
+            onRemove={remove}
+            onClose={() => setEditing(false)}
+          />
+        )}
 
         <TooltipLayer />
       </div>

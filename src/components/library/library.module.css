@@ -2236,3 +2236,145 @@
     width: 112px;
   }
 }
+
+
+/* ---- One shelf per genre ---- */
+
+.shelfBlock {
+  margin-top: 36px;
+}
+
+.shelfBlock:first-of-type {
+  margin-top: 26px;
+}
+
+.shelfHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.shelfLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8a8a8a;
+  white-space: nowrap;
+}
+
+.shelfRule {
+  flex: 1;
+  height: 1px;
+  background: #1f1f1f;
+}
+
+.shelfCount {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #4a4a4a;
+}
+
+/* The shelf's own margin is gone now that the block above provides it. */
+.shelfBlock .shelfWall {
+  margin-top: 12px;
+}
+
+/* ---- Picking a binding and a cover ---- */
+
+.spineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* A swatch shaped like the thing it makes: a spine, upright, with the same
+   light across it and the same gilt line at the foot. A row of flat circles
+   would not tell you what you were choosing. */
+.spineSwatch {
+  position: relative;
+  width: 26px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 1px 1px 3px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(255, 255, 255, 0.13) 12%,
+    rgba(255, 255, 255, 0.03) 42%,
+    rgba(0, 0, 0, 0.26) 86%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.spineSwatch:hover {
+  transform: translateY(-3px);
+}
+
+.spineSwatchActive {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 0 0 2px #00a9fb;
+}
+
+.spineSwatch:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 3px;
+}
+
+.spineSwatchLine {
+  position: absolute;
+  bottom: 7px;
+  left: 4px;
+  right: 4px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.coverRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.coverPick {
+  width: 62px;
+  height: 93px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #1b1b1b;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.coverPick img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.coverPick:hover {
+  transform: translateY(-3px);
+}
+
+.coverPickActive {
+  box-shadow: 0 0 0 2px #00a9fb;
+}
+
+.coverPick:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 3px;
+}

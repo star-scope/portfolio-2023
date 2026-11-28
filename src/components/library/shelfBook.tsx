@@ -26,13 +26,19 @@ interface ShelfBookProps {
   book: LibraryBook;
   // Called once the book has finished coming off the shelf.
   onOpen: (id: string) => void;
+  // Called when the pointer arrives, so the page it is about to open can be
+  // fetched while the hand is still moving.
+  onWarm?: (id: string) => void;
 }
 
-// Long enough to read as a movement rather than a jump, short enough that it
-// never feels like waiting for permission to open a page.
-const PULL_MS = 460;
+// Long enough to read as a movement rather than a jump, short enough that
+// nothing is waiting on it. It used to be 460ms, which on its own was fine,
+// but the page it opened fetched its description before rendering, so the
+// two waits ran back to back and the whole thing felt stuck. That fetch now
+// happens after the page is up, and this came down with it.
+const PULL_MS = 300;
 
-const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen }) => {
+const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
   const [pulling, setPulling] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -62,9 +68,10 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen }) => {
     timer.current = setTimeout(() => onOpen(book.id), PULL_MS);
   };
 
-  const binding = bindingFor(book.id);
+  const binding = bindingFor(book);
   const status = BOOK_STATUS_BY_ID[book.status];
-  const cover = bookCoverUrl(book.coverId, 'M');
+  // An uploaded cover wins over whatever Open Library has on file.
+  const cover = book.poster ?? bookCoverUrl(book.coverId, 'M');
   const author = authorLine(book.authors);
 
   return (
@@ -85,6 +92,8 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen }) => {
         type="button"
         className={`${styles.book} ${pulling ? styles.bookPulling : ''}`}
         onClick={open}
+        onPointerEnter={() => onWarm?.(book.id)}
+        onFocus={() => onWarm?.(book.id)}
         data-tip={`${book.title} — ${author}`}
         aria-label={`Open ${book.title} by ${author}`}
       >

@@ -9,7 +9,17 @@ import type { LibraryBook } from '../../../../src/lib/bookTypes';
 // ago overwrite everything edited since. The merge happens here against what
 // is stored now.
 
-const EDITABLE: (keyof LibraryBook)[] = ['title', 'status', 'rating', 'coverId', 'subjects'];
+const EDITABLE: (keyof LibraryBook)[] = [
+  'title',
+  'status',
+  'rating',
+  'coverId',
+  'subjects',
+  'genre',
+  'binding',
+  'poster',
+  'customArt',
+];
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!requestHasLibraryAccess(req)) {
