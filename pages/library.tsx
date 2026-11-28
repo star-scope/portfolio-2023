@@ -167,6 +167,24 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
     []
   );
 
+  // Removing a game has to take its GOTY picks with it. Left behind, the slot
+  // still showed the game and clicking it asked for a page that no longer
+  // existed, which answered 404. Both halves move in one commit so no render
+  // ever sees a pick without its game.
+  const handleGameRemoved = useCallback((id: string) => {
+    setData((d) => {
+      const goty: GotyByYear = {};
+      for (const [year, picks] of Object.entries(d.goty)) {
+        const kept = picks
+          .filter((p) => p.gameId !== id)
+          .sort((a, b) => a.rank - b.rank)
+          .map((p, i) => ({ ...p, rank: i + 1 }));
+        if (kept.length > 0) goty[year] = kept;
+      }
+      return { games: d.games.filter((g) => g.id !== id), goty };
+    });
+  }, []);
+
   const saveLabel: Record<SaveState, string> = {
     idle: '',
     dirty: 'UNSAVED',
@@ -244,7 +262,12 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialHasAccess, initialData
         </div>
 
         {tab === 'games' ? (
-          <GamesTab games={data.games} onChange={setGames} onGameReplaced={handleGameReplaced} />
+          <GamesTab
+            games={data.games}
+            onChange={setGames}
+            onGameReplaced={handleGameReplaced}
+            onGameRemoved={handleGameRemoved}
+          />
         ) : (
           <GotyTab
             goty={data.goty}

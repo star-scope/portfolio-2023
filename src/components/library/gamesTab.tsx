@@ -31,6 +31,10 @@ interface GamesTabProps {
   // Lets the page keep GOTY picks pointing at the right game when an entry's
   // underlying database record is swapped for a different one.
   onGameReplaced?: (oldId: string, next: { id: string; name: string; cover: string | null }) => void;
+  // Removal has to reach the GOTY picks too, and only the page holds both, so
+  // it does the whole thing in one commit rather than this tab dropping the
+  // game and leaving a pick pointing at it.
+  onGameRemoved?: (id: string) => void;
 }
 
 // Anything never looked up: undefined poster means it has not been tried.
@@ -71,7 +75,12 @@ const SORTS: { id: SortKey; label: string }[] = [
   { id: 'added', label: 'RECENTLY ADDED' },
 ];
 
-const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) => {
+const GamesTab: React.FC<GamesTabProps> = ({
+  games,
+  onChange,
+  onGameReplaced,
+  onGameRemoved,
+}) => {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<GameStatus | 'all'>('all');
   const [platformFilter, setPlatformFilter] = useState<string>('all');
@@ -268,7 +277,8 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
   };
 
   const removeGame = (id: string) => {
-    onChange(games.filter((g) => g.id !== id));
+    if (onGameRemoved) onGameRemoved(id);
+    else onChange(games.filter((g) => g.id !== id));
     setEditingId(null);
   };
 

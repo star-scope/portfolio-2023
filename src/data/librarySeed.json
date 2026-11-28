@@ -1,6 +1,34 @@
 {
   "games": [
     {
+      "id": "1019942",
+      "name": "The Legend of Zelda: Ocarina of Time",
+      "released": "2026-11-05",
+      "cover": "https://media.rawg.io/media/games/c3b/c3bc70310175785b0c9d7bfc93624d5f.jpg",
+      "status": "playing",
+      "platforms": [
+        "Switch 2"
+      ],
+      "availablePlatforms": [
+        "Nintendo Switch"
+      ],
+      "stores": [
+        "Nintendo Store"
+      ],
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "rating": null,
+      "notes": "",
+      "addedAt": 1795895331289,
+      "studios": [
+        "Nintendo"
+      ],
+      "metacritic": null,
+      "poster": null
+    },
+    {
       "id": "25057",
       "name": "Wii Sports",
       "released": "2006-11-19",
@@ -11166,34 +11194,6 @@
         "Ubisoft Entertainment"
       ],
       "metacritic": 72
-    },
-    {
-      "id": "1019942",
-      "name": "The Legend of Zelda: Ocarina of Time",
-      "released": "2026-11-05",
-      "cover": "https://media.rawg.io/media/games/c3b/c3bc70310175785b0c9d7bfc93624d5f.jpg",
-      "status": "playing",
-      "platforms": [
-        "Switch 2"
-      ],
-      "availablePlatforms": [
-        "Nintendo Switch"
-      ],
-      "rating": 10,
-      "notes": "",
-      "addedAt": 1795826524125,
-      "stores": [
-        "Nintendo Store"
-      ],
-      "genres": [
-        "Action",
-        "Adventure"
-      ],
-      "poster": null,
-      "studios": [
-        "Nintendo"
-      ],
-      "metacritic": null
     },
     {
       "id": "22511",

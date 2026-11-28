@@ -45,7 +45,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (req.method === 'DELETE') {
       const games = data.games.filter((g) => g.id !== id);
-      await writeLibrary({ ...data, games });
+      // GOTY picks hold a game id, so a deleted game left behind a slot
+      // pointing at a page that no longer exists, which answered 404. The
+      // picks go with the game, and the ones below it close up.
+      const goty: typeof data.goty = {};
+      for (const [year, picks] of Object.entries(data.goty)) {
+        const kept = picks
+          .filter((p) => p.gameId !== id)
+          .sort((a, b) => a.rank - b.rank)
+          .map((p, i) => ({ ...p, rank: i + 1 }));
+        if (kept.length > 0) goty[year] = kept;
+      }
+      await writeLibrary({ games, goty });
       return res.status(200).json({ ok: true });
     }
 

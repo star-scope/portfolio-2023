@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
@@ -117,6 +117,10 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
   );
   const [draft, setDraft] = useState<Draft | null>(null);
   const years = gotyYears();
+
+  // Built once rather than searched per slot: the board holds 135 of them and
+  // the library is a few hundred entries.
+  const libraryIds = useMemo(() => new Set(games.map((g) => g.id)), [games]);
 
   const picksFor = (year: number): GotyPick[] => goty[String(year)] || [];
 
@@ -293,12 +297,21 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
     closeModal();
   };
 
-  // Clearing a slot only unranks the game. Taking it out of the library is a
-  // separate decision, made on the games tab.
-  const clearSlot = () => {
-    if (!target) return;
-    const key = String(target.year);
-    const next = picksFor(target.year).filter((p) => p.rank !== target.rank);
+  // Unranking only takes the game out of this year's list. It stays in the
+  // library, with its status, platforms, rating and art untouched: being done
+  // with a top five is not being done with the game.
+  //
+  // The ones below close up rather than leaving a hole where the pick was. A
+  // top five with a gap at three is not a thing, and the drag arithmetic reads
+  // the filled slots as the first n of the row, so a hole would put a card
+  // beyond the last position a drop can resolve to.
+  const unrankAt = (year: number, rank: number) => {
+    const key = String(year);
+    const next = picksFor(year)
+      .filter((p) => p.rank !== rank)
+      .sort((a, b) => a.rank - b.rank)
+      .map((p, i) => ({ ...p, rank: i + 1 }));
+
     const updated = { ...goty };
     if (next.length > 0) {
       updated[key] = next;
@@ -306,6 +319,11 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
       delete updated[key];
     }
     onChange(updated);
+  };
+
+  const clearSlot = () => {
+    if (!target) return;
+    unrankAt(target.year, target.rank);
     closeModal();
   };
 
@@ -503,14 +521,56 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                         justDropped.current = false;
                         return;
                       }
-                      // Opens the game, the same as a card on the grid. The
-                      // slot itself is still editable from the empty-slot
-                      // plus, and from the game's own page.
+                      // A pick whose game has since left the library has no
+                      // page to open, and routing there used to answer with a
+                      // 404. The slot's own dialog is offered instead, which
+                      // is where it can be repointed or cleared.
+                      if (!libraryIds.has(pick.gameId)) {
+                        openSlot(year, rank);
+                        return;
+                      }
+                      // Otherwise the game, the same as a card on the grid.
                       router.push(`/library/${encodeURIComponent(pick.gameId)}`);
                     }}
                   >
                     <span className={styles.rankBadge} style={{ backgroundColor: rankStyle.color }}>
                       {rankStyle.label}
+                    </span>
+                    {/* Unranking used to live behind a click on the slot, which
+                        now opens the game instead, leaving no way to drop a
+                        pick short of deleting the game itself. A span rather
+                        than a button: the slot is already one, and nesting
+                        them makes the browser take the DOM apart. */}
+                    <span
+                      className={styles.slotUnrank}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Unrank ${pick.name} from ${year}`}
+                      data-tip="Unrank this. It stays in your library."
+                      // Both stopped: without the first the press starts a
+                      // drag, and without the second the click reaches the
+                      // slot and navigates away from the row just changed.
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        unrankAt(year, rank);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') return;
+                        e.stopPropagation();
+                        e.preventDefault();
+                        unrankAt(year, rank);
+                      }}
+                    >
+                      <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true">
+                        <path
+                          d="M1 1l8 8M9 1l-8 8"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
                     </span>
                     {pick.cover ? (
                       <img
