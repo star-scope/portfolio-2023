@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -15,6 +15,7 @@ import {
   type LibraryGame,
 } from '../../src/lib/libraryTypes';
 import TooltipLayer from '../../src/components/library/tooltipLayer';
+import GameEditor from '../../src/components/library/gameEditor';
 
 interface GamePageProps {
   game: LibraryGame | null;
@@ -63,8 +64,39 @@ function criticColor(score: number): string {
   return '#e06a6a';
 }
 
-const GamePage: React.FC<GamePageProps> = ({ game, detail }) => {
+const GamePage: React.FC<GamePageProps> = ({ game: initialGame, detail }) => {
   const router = useRouter();
+  // Held locally so an edit shows at once. Saved a field at a time against
+  // what the server has now, rather than posting a whole stale collection.
+  const [game, setGame] = useState<LibraryGame | null>(initialGame);
+  const [editing, setEditing] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const patch = useCallback(
+    (fields: Partial<LibraryGame>) => {
+      setGame((current) => (current ? { ...current, ...fields } : current));
+      setSaveError(null);
+      fetch('/api/library/entry', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: initialGame?.id, patch: fields }),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+        })
+        .catch(() => setSaveError('That change did not save. Check your connection.'));
+    },
+    [initialGame?.id]
+  );
+
+  const remove = useCallback(() => {
+    fetch('/api/library/entry', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: initialGame?.id }),
+    }).finally(() => router.push('/library'));
+  }, [initialGame?.id, router]);
+
   if (!game) return null;
 
   const status = STATUS_BY_ID[game.status];
@@ -91,7 +123,7 @@ const GamePage: React.FC<GamePageProps> = ({ game, detail }) => {
             className={styles.editAction}
             data-tip="Edit this game"
             aria-label="Edit this game"
-            onClick={() => router.push(`/library?edit=${encodeURIComponent(game.id)}`)}
+            onClick={() => setEditing(true)}
           >
             <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
               <path
@@ -240,12 +272,23 @@ const GamePage: React.FC<GamePageProps> = ({ game, detail }) => {
           </div>
         )}
 
+        {saveError && <p className={styles.artError}>{saveError}</p>}
+
         <p className={styles.credit}>
           GAME DATA AND ARTWORK FROM{' '}
           <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
             RAWG
           </a>
         </p>
+
+        {editing && (
+          <GameEditor
+            game={game}
+            onPatch={patch}
+            onRemove={remove}
+            onClose={() => setEditing(false)}
+          />
+        )}
 
         <TooltipLayer />
       </div>

@@ -23,8 +23,10 @@ export interface GameDetail {
   genres: string[];
   platforms: string[];
   studios: string[];
-  // Wide key art for the top of the page.
+  // Wide key art for the top of the page, and how wide it actually is where
+  // that is known, so the page can tell a 4K still from a 1280 one.
   heroImage: string | null;
+  heroWidth: number;
 }
 
 function asString(value: unknown): string | null {
@@ -60,9 +62,32 @@ export async function fetchGameDetail(id: string): Promise<GameDetail | null> {
   if (!/^\d+$/.test(id)) return null;
 
   try {
-    const response = await fetch(`https://api.rawg.io/api/games/${id}?key=${apiKey}`);
+    // The screenshots endpoint is the only one that reports dimensions, and
+    // they vary enormously: the best RAWG holds for Ocarina of Time is
+    // 3840x2160, for The Witcher 3 it is 1280x720. Across a whole screen that
+    // difference is the gap between crisp and obviously soft, so the largest
+    // is picked rather than whatever background_image_additional happens to
+    // be. Fetched alongside the game so it costs no extra wait.
+    const [response, shotsRes] = await Promise.all([
+      fetch(`https://api.rawg.io/api/games/${id}?key=${apiKey}`),
+      fetch(`https://api.rawg.io/api/games/${id}/screenshots?key=${apiKey}`).catch(() => null),
+    ]);
     if (!response.ok) return null;
     const data = await response.json();
+
+    let bestShot: { url: string; width: number } | null = null;
+    if (shotsRes && shotsRes.ok) {
+      try {
+        const shots = await shotsRes.json();
+        for (const shot of shots?.results ?? []) {
+          const url = asString(shot?.image);
+          const width = typeof shot?.width === 'number' ? shot.width : 0;
+          if (url && (!bestShot || width > bestShot.width)) bestShot = { url, width };
+        }
+      } catch {
+        // The game's own fields are still there to fall back on.
+      }
+    }
 
     const name = asString(data?.name);
     if (!name) return null;
@@ -85,7 +110,11 @@ export async function fetchGameDetail(id: string): Promise<GameDetail | null> {
         new Set([...namesFrom(data, 'developers'), ...namesFrom(data, 'publishers')])
       ),
       heroImage:
-        asString(data?.background_image_additional) ?? asString(data?.background_image) ?? null,
+        bestShot?.url ??
+        asString(data?.background_image_additional) ??
+        asString(data?.background_image) ??
+        null,
+      heroWidth: bestShot?.width ?? 0,
     };
   } catch {
     // The page still has everything the library itself knows.

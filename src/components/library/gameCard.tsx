@@ -28,7 +28,9 @@ const GameCard: React.FC<GameCardProps> = ({ game, onOpen }) => {
   // A few apps return a broken one, hence the fall back to the wide art.
   const [posterFailed, setPosterFailed] = useState(false);
   const poster = !posterFailed && game.poster ? game.poster : null;
-  const art = poster ?? coverUrl(game.cover, 'hero') ?? undefined;
+  // 'full' rather than 'hero': cropping wide art into a tall card throws away
+  // most of its width, so the largest preset still arrived soft on the grid.
+  const art = poster ?? coverUrl(game.cover, 'full') ?? undefined;
   const blurArt = poster ?? coverUrl(game.cover, 'card') ?? undefined;
   const frame = useRef<number | null>(null);
 

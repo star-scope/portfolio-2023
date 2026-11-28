@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
 import styles from './library.module.css';
 import GameSearch, { type PickedGame } from './gameSearch';
 import PlatformPicker from './platformPicker';
@@ -74,6 +75,7 @@ function measureRow(row: HTMLElement): SlotRect[] {
 }
 
 const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange }) => {
+  const router = useRouter();
   const [target, setTarget] = useState<SlotTarget | null>(null);
   // Pointer dragging rather than HTML5 drag and drop: the native kind cannot
   // move the element with the cursor or animate the others out of its way.
@@ -501,7 +503,10 @@ const GotyTab: React.FC<GotyTabProps> = ({ goty, games, onChange, onGamesChange 
                         justDropped.current = false;
                         return;
                       }
-                      openSlot(year, rank);
+                      // Opens the game, the same as a card on the grid. The
+                      // slot itself is still editable from the empty-slot
+                      // plus, and from the game's own page.
+                      router.push(`/library/${encodeURIComponent(pick.gameId)}`);
                     }}
                   >
                     <span className={styles.rankBadge} style={{ backgroundColor: rankStyle.color }}>

@@ -6,6 +6,7 @@ import Dropdown from './dropdown';
 import GameCard from './gameCard';
 import PlatformPicker from './platformPicker';
 import ArtUpload from './artUpload';
+import GameEditor from './gameEditor';
 import {
   ALL_GENRES,
   ALL_PLATFORMS,
@@ -671,149 +672,18 @@ const GamesTab: React.FC<GamesTabProps> = ({ games, onChange, onGameReplaced }) 
       )}
 
       {editing && (
-        <div
-          className={styles.overlay}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setEditingId(null);
+        <GameEditor
+          game={editing}
+          onPatch={(patch) => updateGame(editing.id, patch)}
+          onRemove={() => removeGame(editing.id)}
+          onClose={() => setEditingId(null)}
+          replace={{
+            active: replacing,
+            onToggle: () => setReplacing(!replacing),
+            otherIds: games.filter((g) => g.id !== editing.id).map((g) => g.id),
+            onPick: (picked) => replaceGame(editing, picked),
           }}
-        >
-          <div className={styles.modal}>
-            {/* Editable, because a database title is not always the one worth
-                keeping, and retyping it should not mean rebuilding the entry. */}
-            <input
-              className={styles.titleInput}
-              value={editing.name}
-              aria-label="Game title"
-              onChange={(e) => updateGame(editing.id, { name: e.target.value })}
-            />
-            <p className={styles.modalSub}>
-              {editing.released ? editing.released.slice(0, 4) : 'RELEASE YEAR UNKNOWN'}
-              <button
-                type="button"
-                className={styles.fieldAction}
-                onClick={() => setReplacing(!replacing)}
-              >
-                {replacing ? 'KEEP THIS ONE' : 'WRONG GAME OR ART?'}
-              </button>
-            </p>
-
-            {replacing && (
-              <div className={styles.replacePanel}>
-                <p className={styles.replaceHint}>
-                  Pick the right entry. Your status, platforms, rating and notes stay as they are.
-                </p>
-                <GameSearch
-                  placeholder="SEARCH FOR THE CORRECT GAME"
-                  autoFocus
-                  inline
-                  libraryGames={[]}
-                  usedIds={games.filter((g) => g.id !== editing.id).map((g) => g.id)}
-                  usedLabel="ALREADY ADDED"
-                  onPick={(picked) => replaceGame(editing, picked)}
-                />
-              </div>
-            )}
-
-            <span className={styles.fieldLabel}>STATUS</span>
-            <div className={styles.optionRow}>
-              {STATUSES.map((s) => {
-                const active = editing.status === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    data-tip={s.hint}
-                    className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                    style={active ? { backgroundColor: s.color } : undefined}
-                    onClick={() => updateGame(editing.id, { status: s.id })}
-                  >
-                    {/* Always rendered: dropping the dot when selected changed
-                        the chip's width and shifted every chip after it, which
-                        moved the row out from under the pointer mid-click. */}
-                    <span
-                      className={styles.chipDot}
-                      style={{ backgroundColor: active ? 'rgba(17, 17, 17, 0.5)' : s.color }}
-                    />
-                    {s.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <PlatformPicker
-              selected={editing.platforms}
-              onToggle={(p) =>
-                updateGame(editing.id, {
-                  platforms: editing.platforms.includes(p)
-                    ? editing.platforms.filter((x) => x !== p)
-                    : [...editing.platforms, p],
-                })
-              }
-              availablePlatforms={editing.availablePlatforms}
-              stores={editing.stores}
-            />
-
-            <ArtUpload
-              gameId={editing.id}
-              currentArt={editing.poster ?? coverUrl(editing.cover, 'card')}
-              hasCustomArt={Boolean(editing.customArt)}
-              onUploaded={(url) =>
-                updateGame(editing.id, { poster: url, customArt: true })
-              }
-              onCleared={() =>
-                // Back to undefined rather than null: null is the recorded
-                // answer "there is no Steam capsule for this", which would
-                // stop the backfill ever looking again.
-                updateGame(editing.id, { poster: undefined, customArt: false })
-              }
-            />
-
-            <span className={styles.fieldLabel}>GENRES</span>
-            {GENRE_GROUPS.map((group) => (
-              <div key={group.group} className={styles.platformGroup}>
-                <div className={styles.platformGroupName}>{group.group.toUpperCase()}</div>
-                <div className={styles.optionRow}>
-                  {group.genres.map((genre) => {
-                    const own = editing.genres ?? [];
-                    const active = own.includes(genre);
-                    return (
-                      <button
-                        key={genre}
-                        type="button"
-                        className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                        style={active ? { backgroundColor: '#00a9fb' } : undefined}
-                        onClick={() =>
-                          updateGame(editing.id, {
-                            genres: active ? own.filter((x) => x !== genre) : [...own, genre],
-                          })
-                        }
-                      >
-                        {genreLabel(genre)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.buttonDanger}`}
-                onClick={() => removeGame(editing.id)}
-              >
-                REMOVE
-              </button>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.buttonConfirm}`}
-                onClick={() => setEditingId(null)}
-              >
-                DONE
-              </button>
-            </div>
-          </div>
-        </div>
+        />
       )}
     </>
   );

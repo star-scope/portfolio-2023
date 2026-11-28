@@ -5,8 +5,14 @@
 /* ---------- shell ---------- */
 
 .page {
+  /* Held as variables because the full-bleed hero on a game's page has to
+     cancel them exactly. Hard-coding the numbers in both places meant the
+     hero matched the phone padding and sat 20px short of the edge on a
+     desktop, which is precisely the bug this avoids repeating. */
+  --page-pad-x: 48px;
+  --page-pad-top: 40px;
   min-height: 100vh;
-  padding: 40px 48px 120px;
+  padding: var(--page-pad-top) var(--page-pad-x) 120px;
   color: #cccccc;
 }
 
@@ -1451,7 +1457,9 @@
 
 @media (max-width: 1024px) {
   .page {
-    padding: 32px 28px 100px;
+    --page-pad-x: 28px;
+    --page-pad-top: 32px;
+    padding: var(--page-pad-top) var(--page-pad-x) 100px;
   }
 
   .slotRow {
@@ -1461,7 +1469,9 @@
 
 @media (max-width: 640px) {
   .page {
-    padding: 24px 16px 80px;
+    --page-pad-x: 16px;
+    --page-pad-top: 24px;
+    padding: var(--page-pad-top) var(--page-pad-x) 80px;
   }
 
   .topBar {
@@ -1489,56 +1499,16 @@
 
 /* ---------- a single game's page ---------- */
 
-.gameTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 22px;
-}
-
-.backLink {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: #6a6a6a;
-  text-decoration: none;
-}
-
-.backLink:hover {
-  color: #cccccc;
-}
-
-.editAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #171717;
-  border: 1px solid #242424;
-  border-radius: 999px;
-  color: #888888;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  padding: 8px 15px;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.editAction:hover {
-  color: #cccccc;
-  border-color: #3a3a3a;
-}
-
-/* Key art the full width of the page, with the title sitting on it. */
+/* Full bleed. The page itself is padded, so the hero breaks out of it with a
+   negative margin and runs to the window edges and up under the top of the
+   page. Key art is the one thing here that earns the whole width; boxing it
+   in a rounded card made it look like a thumbnail of itself. */
 .gameHero {
   position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #141414;
-  border: 1px solid #1f1f1f;
-  margin-bottom: 26px;
-  min-height: 300px;
+  /* Out past the page padding on every side, whatever the breakpoint set it
+     to, so the art reaches the window edges and the very top of the screen. */
+  margin: calc(-1 * var(--page-pad-top)) calc(-1 * var(--page-pad-x)) 0;
+  min-height: 62vh;
   display: flex;
   align-items: flex-end;
 }
@@ -1549,61 +1519,106 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Key art is busy, and the title has to stay readable over whatever part of
-     it happens to be behind the text. */
-  filter: saturate(1.05);
+  object-position: center 28%;
 }
 
-/* The art is faded into the page rather than cropped against it, so the
-   bottom edge is a gradient instead of a line. */
+/* Into the page rather than against it: no edge, no line, just the art
+   giving way to the background it sits on. */
 .gameHeroFade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(17, 17, 17, 0.1) 0%,
-    rgba(17, 17, 17, 0.55) 45%,
-    rgba(17, 17, 17, 0.93) 100%
-  );
+  background:
+    linear-gradient(180deg, rgba(17, 17, 17, 0.75) 0%, rgba(17, 17, 17, 0) 28%),
+    linear-gradient(180deg, rgba(17, 17, 17, 0) 40%, rgba(17, 17, 17, 0.9) 82%, #111111 100%);
+}
+
+/* Floats over the art, and over the page once scrolled past it. */
+.gameTop {
+  position: absolute;
+  top: var(--page-pad-top);
+  left: var(--page-pad-x);
+  right: var(--page-pad-x);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.backLink {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #c8c8c8;
+  text-decoration: none;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+
+.backLink:hover {
+  color: #ffffff;
+}
+
+.editAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(20, 20, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #d8d8d8;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 8px 15px;
+  backdrop-filter: blur(8px);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.editAction:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .gameHeroBody {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 22px;
-  padding: 26px;
+  gap: 24px;
+  padding: 28px;
   width: 100%;
 }
 
 .gamePoster {
-  width: 132px;
+  width: 150px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: 9px;
+  border-radius: 10px;
   flex-shrink: 0;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
 }
 
 .gameHeadline {
   min-width: 0;
+  padding-bottom: 4px;
 }
 
 .gameTitle {
-  margin: 0 0 8px;
-  font-size: 30px;
+  margin: 0 0 9px;
+  font-size: 38px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 34px;
-  color: #f0f0f0;
+  letter-spacing: 0.01em;
+  line-height: 40px;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.7);
 }
 
 .gameSubtitle {
-  margin: 0 0 14px;
+  margin: 0 0 15px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  color: #9a9a9a;
+  color: #b0b0b0;
 }
 
 .gameTagRow {
@@ -1612,52 +1627,53 @@
   gap: 7px;
 }
 
-/* A row of numbers that can be read at a glance and compared between games. */
+/* Figures set on the page, not in cards. A border around each one said
+   nothing except "these are separate", which the spacing already says. */
 .gameStats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-  gap: 10px;
-  margin-bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 46px;
+  padding: 30px 0 34px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #1c1c1c;
 }
 
 .gameStat {
   position: relative;
-  background: #151515;
-  border: 1px solid #1f1f1f;
-  border-radius: 10px;
-  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .gameStatLabel {
   font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   color: #5a5a5a;
 }
 
 .gameStatValue {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  line-height: 28px;
   color: #d8d8d8;
 }
 
 .gameStatValueSmall {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 28px;
   color: #d8d8d8;
 }
 
 .gameSection {
-  margin-bottom: 28px;
+  margin-bottom: 34px;
 }
 
 .gameSectionTitle {
-  margin: 0 0 12px;
+  margin: 0 0 13px;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.25em;
@@ -1667,7 +1683,7 @@
 .gameDescription {
   max-width: 680px;
   font-size: 13px;
-  line-height: 22px;
+  line-height: 23px;
   color: #a8a8a8;
 }
 
@@ -1702,6 +1718,10 @@
 }
 
 @media (max-width: 640px) {
+  .gameHero {
+    min-height: 54vh;
+  }
+
   .gameHeroBody {
     flex-direction: column;
     align-items: flex-start;
@@ -1710,12 +1730,21 @@
   }
 
   .gamePoster {
-    width: 104px;
+    width: 108px;
   }
 
   .gameTitle {
+    font-size: 26px;
+    line-height: 29px;
+  }
+
+  .gameStats {
+    gap: 28px;
+    padding: 24px 0 26px;
+  }
+
+  .gameStatValue {
     font-size: 23px;
-    line-height: 27px;
   }
 }
 

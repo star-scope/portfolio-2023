@@ -208,6 +208,15 @@ const COVER_SIZES = {
   // A landscape source cropped into a portrait card is scaled to cover its
   // height, so it needs far more pixels than its on-screen width suggests.
   hero: 'resize/1280/-',
+  // No transform at all, which is RAWG's original upload.
+  //
+  // 1280 is the largest preset they offer, and for a wide image in a tall
+  // card it is not enough: covering a 2:3 box with 16:9 art uses only about
+  // a third of its width, so a 1280px source contributes roughly 480 usable
+  // pixels across -- under what a card needs on a high-density screen, which
+  // is why the grid looked soft. The originals run to 1920 and cost about
+  // 330KB against 190KB, paid only for cards actually scrolled into view.
+  full: '',
 } as const;
 
 export type CoverSize = keyof typeof COVER_SIZES;
@@ -218,7 +227,9 @@ export function coverUrl(url: string | null | undefined, size: CoverSize = 'card
   // URL must be left alone: chaining transforms redirects to the original.
   if (!url.includes('media.rawg.io/media/')) return url;
   if (/\/media\/(resize|crop)\//.test(url)) return url;
-  return url.replace('/media/', `/media/${COVER_SIZES[size]}/`);
+  const preset = COVER_SIZES[size];
+  if (!preset) return url;
+  return url.replace('/media/', `/media/${preset}/`);
 }
 
 // A personal score reads better as a scale than as one colour applied to every
