@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import { Redis } from '@upstash/redis';
 import { EMPTY_LIBRARY, type LibraryData } from './libraryTypes';
-import seed from '../data/librarySeed.json';
 
 // Server only. Never import this from a component.
 //
@@ -53,29 +52,18 @@ function normalize(raw: unknown): LibraryData {
   };
 }
 
-// Carries the local library to production on a deploy.
+// Nothing here plants a local copy into the live store any more.
 //
-// src/data/librarySeed.json is a snapshot of the dev file, written by
-// `npm run library:snapshot` and committed. On a store that has never held a
-// library it is planted, so a fresh deployment comes up with the real
-// collection rather than an empty page.
+// There used to be a snapshot of the development file, committed and written
+// fresh on every build, which a deployment would plant if the store was
+// empty. That made sense while the collection was being built on this
+// machine. It is now kept in production, so the laptop holds the stale copy
+// and the only thing that mechanism could still do is overwrite good data
+// with old data the day the store was ever empty.
 //
-// The write is conditional on the key not existing (nx), which Redis settles
-// atomically. That is what makes this safe to leave in place: once production
-// has a library of its own, a stale snapshot from someone's laptop can never
-// overwrite it, and two requests arriving at once cannot both seed.
-async function seedIfAbsent(): Promise<LibraryData | null> {
-  const payload = normalize(seed);
-  if (payload.games.length === 0 && Object.keys(payload.goty).length === 0) return null;
-
-  const created = await getRedis().set(REDIS_KEY, payload, { nx: true });
-  if (!created) return null;
-
-  console.log(
-    `[library] seeded an empty store with ${payload.games.length} games from librarySeed.json`
-  );
-  return payload;
-}
+// src/data/librarySeed.json is left in the repository as a frozen backup of
+// what the collection looked like when the sync was switched off. Nothing
+// reads it.
 
 export async function readLibrary(): Promise<LibraryData> {
   if (usingDevFile()) {
@@ -88,13 +76,6 @@ export async function readLibrary(): Promise<LibraryData> {
   }
 
   const stored = await getRedis().get<LibraryData>(REDIS_KEY);
-  // A missing key is the only thing that invites a seed. An empty library that
-  // was saved on purpose is a real state, and refilling it would be a bug.
-  if (stored === null || stored === undefined) {
-    const seeded = await seedIfAbsent();
-    if (seeded) return seeded;
-  }
-
   return normalize(stored);
 }
 
