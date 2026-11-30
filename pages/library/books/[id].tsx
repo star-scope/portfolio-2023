@@ -18,7 +18,8 @@ import {
   bookHeightFor,
   type LibraryBook,
 } from '../../../src/lib/bookTypes';
-import { arriveFlight, flightPendingFor } from '../../../src/lib/bookFlight';
+import { arriveFlight, flightPendingFor, launchReturn } from '../../../src/lib/bookFlight';
+import ShelfBook from '../../../src/components/library/shelfBook';
 import TooltipLayer from '../../../src/components/library/tooltipLayer';
 import BookEditor from '../../../src/components/library/bookEditor';
 
@@ -75,6 +76,11 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
   const [arrived, setArrived] = useState(false);
   const coverRef = useRef<HTMLElement | null>(null);
   const claimed = useRef<string | null>(null);
+  const stencilRef = useRef<HTMLDivElement>(null);
+  // Set when this page is about to stop existing for a reason that is not
+  // "back to the shelf" — the book has been removed — so that nothing is
+  // carried back to a slot that will not be there.
+  const gone = useRef(false);
 
   const workId = initialBook?.id;
 
@@ -140,7 +146,34 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
     [initialBook?.id]
   );
 
+  // Leaving for the library, by the link at the top or by the back button.
+  // Both come through here, which is the point: the book goes back on the
+  // shelf either way.
+  useEffect(() => {
+    const leave = (url: string) => {
+      if (gone.current) return;
+      if (url.split('?')[0] !== '/library') return;
+
+      const still =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) return;
+
+      const stencil = stencilRef.current;
+      const cover = coverRef.current;
+      const slot = stencil?.querySelector<HTMLElement>('[data-flight="slot"]');
+      const shelfBook = stencil?.querySelector<HTMLElement>('[data-flight="book"]');
+      if (!slot || !shelfBook || !cover) return;
+
+      launchReturn(shelfBook, slot, cover, workId ?? '');
+    };
+
+    router.events.on('routeChangeStart', leave);
+    return () => router.events.off('routeChangeStart', leave);
+  }, [router.events, workId]);
+
   const remove = useCallback(() => {
+    gone.current = true;
     fetch('/api/library/books/entry', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
@@ -380,6 +413,13 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
               OPEN LIBRARY
             </a>
           </p>
+        </div>
+
+        {/* The book as it stands on the shelf, kept off the side of the page
+            where it costs nothing, so that going back has an actual book to
+            put back rather than a picture of one. */}
+        <div ref={stencilRef} className={styles.bookStencil} aria-hidden="true">
+          <ShelfBook book={book} onOpen={() => undefined} />
         </div>
 
         {editing && (

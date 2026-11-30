@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './library.module.css';
-import { launchFlight } from '../../lib/bookFlight';
+import { arriveShelf, launchFlight, returnPendingFor } from '../../lib/bookFlight';
 import {
   BOOK_COVER_DEPTH,
   BOOK_STATUS_BY_ID,
@@ -40,6 +40,24 @@ interface ShelfBookProps {
 const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
   const slotRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  // Decided on the first render, before anything is painted: if this is the
+  // book that is on its way back from its own page, the shelf keeps its place
+  // empty until the one in the air has been stood in it.
+  const [tucked, setTucked] = useState(() => returnPendingFor(book.id));
+  const claimed = useRef(false);
+
+  useEffect(() => {
+    if (!tucked || claimed.current) return;
+    // Claiming an arrival is a one way door, and React runs mount effects
+    // twice in development.
+    claimed.current = true;
+    arriveShelf(
+      book.id,
+      () => buttonRef.current,
+      () => slotRef.current,
+      () => setTucked(false)
+    );
+  }, [book.id, tucked]);
 
   const open = () => {
     // An animation nobody asked to see should not stand between a click and
@@ -70,6 +88,7 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
   return (
     <div
       ref={slotRef}
+      data-flight="slot"
       className={styles.bookSlot}
       style={
         {
@@ -85,7 +104,9 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
       <button
         ref={buttonRef}
         type="button"
+        data-flight="book"
         className={styles.book}
+        style={tucked ? { visibility: 'hidden' } : undefined}
         onClick={open}
         onPointerEnter={() => onWarm?.(book.id)}
         onFocus={() => onWarm?.(book.id)}

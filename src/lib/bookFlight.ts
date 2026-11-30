@@ -12,25 +12,52 @@
 // says where to put it down: on the cover in its hero, which it keeps hidden
 // until the copy has arrived and can be swapped for it.
 //
-// Two movements, on two elements, for one reason. The lift is three
-// dimensional — up, forward, and turning to show the cover that was folded
-// into the screen all along — and it happens inside a perspective. The flight
-// across to the next page is a flat translate and scale of the whole stage,
-// which is a thing you can only do reliably from outside that perspective.
-// Hence the plate (2D, viewport sized) holding the camera holding the book.
+// Going back runs the same thing in reverse. The book page has no shelf to
+// copy a book from, so it renders one offscreen purely as a stencil, and the
+// copy made from that is laid exactly over the hero cover before being
+// carried back to the slot it came out of.
+//
+// Two movements, on two elements, for one reason. The turn is three
+// dimensional — the cover folded into the screen coming round to face you —
+// and it happens inside a perspective. The journey across the page is a flat
+// translate and scale of that whole camera, which is a thing you can only do
+// reliably from outside the perspective. Hence the plate (2D, viewport
+// sized) holding the camera holding the book.
 
 // Long enough to read as a hand closing on a book. The route it fires
 // alongside takes about the same time to answer, so the two usually finish
 // together and the flight never visibly pauses.
 const LIFT_MS = 340;
 const LAND_MS = 440;
-// If the page never calls back — a failed route, a user who went elsewhere —
-// the copy puts itself away rather than hanging over the site forever.
+// The least time a book coming back off a page is allowed to hang in the
+// hand before it starts for the shelf. Unlike the outward trip there is
+// nothing to wait for here — the book is already facing you — so without a
+// floor the lift off the page would not be seen at all.
+const HOLD_MS = 160;
+// If the page never calls back — a failed route, a shelf filtered down to
+// nothing, a user who went elsewhere — the copy puts itself away rather than
+// hanging over the site forever.
 const ABANDON_MS = 3000;
+const FADE_MS = 220;
 // How long the landing will wait for the full size cover to arrive before
 // going anyway. The hero asks for a bigger file than the shelf did, so it is
 // usually still in flight when the lift ends.
 const IMAGE_WAIT_MS = 300;
+// And how long a book coming home will wait for the shelf to stop moving.
+// The library restores its scroll position a few frames after it mounts, and
+// a book put back before that lands where the shelf used to be.
+const SETTLE_MS = 900;
+
+const LIFT_EASE = 'cubic-bezier(0.34, 0.1, 0.22, 1)';
+const LAND_EASE = 'cubic-bezier(0.22, 0.68, 0.14, 1)';
+// Going home takes a little longer than coming out, because there are two
+// things to do rather than one: cross the page and turn back spine out.
+const RETURN_MS = 540;
+const PICKUP_EASE = 'cubic-bezier(0.2, 0.74, 0.22, 1)';
+// The turn is held back against the travel on purpose. A book that spins as
+// it leaves reads as a card flipping; one that stays face on most of the way
+// and turns as it reaches the shelf reads as being put away.
+const TURN_EASE = 'cubic-bezier(0.62, 0.02, 0.3, 1)';
 
 // Off the shelf, out into the room, and round to face the viewer. The
 // rotation stops half a degree short of square on: at exactly 90 the face is
@@ -46,21 +73,43 @@ const LIFT_TRANSFORM = 'translateY(-26px) translateZ(88px) rotateY(-89.5deg)';
 const DRIFT_TRANSFORM = 'translateY(-36px) translateZ(108px) rotateY(-89.5deg)';
 const DRIFT_MS = 5000;
 
+// Coming back the other way, that same move is the lift itself, so it goes
+// further and at a pace you can see: up off the page and towards you, which
+// with the perspective means a little larger than the cover it was lying on.
+const PICKUP_TRANSFORM = 'translateY(-38px) translateZ(172px) rotateY(-89.5deg)';
+const PICKUP_MS = 700;
+
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+type Direction = 'out' | 'back';
+
 interface Flight {
   bookId: string;
-  // Viewport sized, fixed, holds everything else. The landing transform goes
-  // here.
+  // 'out' is shelf to page, 'back' is page to shelf.
+  direction: Direction;
+  // Viewport sized, fixed, holds everything else. The journey across the page
+  // is a transform on this.
   plate: HTMLElement;
-  // The book's own box. The lift transform goes here.
+  // Where the perspective lives, laid over the shelf slot so that the copy is
+  // seen through the same point the real shelf is.
+  camera: HTMLElement;
+  // The book's own box. The turn is a transform on this.
   stage: HTMLElement;
   // The cover itself: the thing being carried, and the thing whose position
-  // the landing is worked out from.
+  // every mapping is worked out from.
   art: HTMLElement;
-  // The faked page block at the fore edge. The real cover on the next page
-  // has no such thing, so it is faded out on the way over.
+  // The faked page block at the fore edge. The cover on a book's page has no
+  // such thing, so it is faded across on the way between them.
   edge: HTMLElement | null;
-  liftAt: number;
-  drift: ReturnType<typeof setTimeout>;
+  // Not before this: the book has to have finished being picked up.
+  readyAt: number;
+  // Only the outward trip has one: the book it is waiting for is the page.
+  drift?: ReturnType<typeof setTimeout>;
   abandon: ReturnType<typeof setTimeout>;
   onPop: () => void;
   undo: () => void;
@@ -71,46 +120,60 @@ let current: Flight | null = null;
 
 function clear(flight: Flight) {
   clearTimeout(flight.abandon);
-  clearTimeout(flight.drift);
+  if (flight.drift) clearTimeout(flight.drift);
   window.removeEventListener('popstate', flight.onPop);
   flight.plate.remove();
   if (current === flight) current = null;
 }
 
-// Asked by a book's page, during its first render, whether it is the
-// destination of a book that is currently in the air. If it is, it keeps its
-// own cover hidden and waits to be handed one.
-export function flightPendingFor(id: string): boolean {
-  return current != null && current.bookId === id && !current.landing;
+// Used when a book has nowhere to land: better than leaving it hanging, and
+// better than having it blink out.
+function giveUp(flight: Flight) {
+  if (flight.landing) return;
+  flight.landing = true;
+  flight.undo();
+  flight.plate.style.transition = `opacity ${FADE_MS}ms linear`;
+  flight.plate.style.opacity = '0';
+  setTimeout(() => clear(flight), FADE_MS);
 }
 
-export function launchFlight(
-  bookEl: HTMLElement,
-  slotEl: HTMLElement,
-  bookId: string
-): boolean {
-  if (current || typeof document === 'undefined') return false;
+function boxOf(el: Element): Box {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, width: r.width, height: r.height };
+}
 
-  // Measured with the hover lift taken off, so the book leaves from where it
-  // stands on the shelf rather than from wherever the pointer had nudged it.
-  const priorTransform = bookEl.style.transform;
-  const priorTransition = bookEl.style.transition;
-  bookEl.style.transition = 'none';
-  bookEl.style.transform = 'none';
-  const bookRect = bookEl.getBoundingClientRect();
-  const slotRect = slotEl.getBoundingClientRect();
+function shift(box: Box, dx: number, dy: number): Box {
+  return { ...box, left: box.left + dx, top: box.top + dy };
+}
 
-  const restore = () => {
-    bookEl.style.transform = priorTransform;
-    bookEl.style.transition = priorTransition;
-  };
+// Puts the camera over the slot and the book where it stands inside it, in
+// viewport coordinates. Called again mid-flight when a book coming home finds
+// out where its slot actually is.
+function placeRig(camera: HTMLElement, stage: HTMLElement, book: Box, slot: Box) {
+  camera.style.left = `${slot.left}px`;
+  camera.style.top = `${slot.top}px`;
+  camera.style.width = `${slot.width}px`;
+  camera.style.height = `${slot.height}px`;
+  stage.style.left = `${book.left - slot.left}px`;
+  stage.style.top = `${book.top - slot.top}px`;
+  stage.style.width = `${book.width}px`;
+  stage.style.height = `${book.height}px`;
+}
 
+interface Copy {
+  plate: HTMLElement;
+  camera: HTMLElement;
+  stage: HTMLElement;
+  clone: HTMLElement;
+  art: HTMLElement;
+  edge: HTMLElement | null;
+}
+
+// Builds the stand-in and puts it on the page, unplaced and untransformed.
+function buildCopy(bookEl: HTMLElement, slotEl: HTMLElement): Copy | null {
   const clone = bookEl.cloneNode(true) as HTMLElement;
   const art = clone.querySelector<HTMLElement>('[data-flight="art"]');
-  if (!art) {
-    restore();
-    return false;
-  }
+  if (!art) return null;
 
   // A copy of a button, with everything that made it a button taken off it.
   clone.setAttribute('aria-hidden', 'true');
@@ -126,21 +189,11 @@ export function launchFlight(
   const stage = document.createElement('div');
   stage.setAttribute('style', slotEl.getAttribute('style') ?? '');
   stage.style.position = 'absolute';
-  stage.style.left = `${bookRect.left - slotRect.left}px`;
-  stage.style.top = `${bookRect.top - slotRect.top}px`;
-  stage.style.width = `${bookRect.width}px`;
-  stage.style.height = `${bookRect.height}px`;
   stage.style.transformStyle = 'preserve-3d';
   stage.appendChild(clone);
 
-  // The camera, laid over the slot the book came out of so that it looks
-  // through the same point the shelf's own perspective looks through.
   const camera = document.createElement('div');
   camera.style.position = 'absolute';
-  camera.style.left = `${slotRect.left}px`;
-  camera.style.top = `${slotRect.top}px`;
-  camera.style.width = `${slotRect.width}px`;
-  camera.style.height = `${slotRect.height}px`;
   camera.style.perspective = window.getComputedStyle(slotEl).perspective;
   camera.appendChild(stage);
 
@@ -156,22 +209,85 @@ export function launchFlight(
   plate.appendChild(camera);
   document.body.appendChild(plate);
 
+  return { plate, camera, stage, clone, art, edge: clone.querySelector('[data-flight="edge"]') };
+}
+
+function register(flight: Flight) {
+  window.addEventListener('popstate', flight.onPop);
+  current = flight;
+}
+
+// Maps one rectangle onto another with a transform on the plate. Uniform
+// scale, which holds because a book's face and the cover on its page are cut
+// to the same shape — one cropped differently from the other would jump at
+// the swap however exactly the boxes lined up.
+function mapPlate(plate: HTMLElement, from: Box, to: Box) {
+  plate.style.transformOrigin = `${from.left}px ${from.top}px`;
+  plate.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${
+    to.width / from.width
+  })`;
+}
+
+export function flightPendingFor(id: string): boolean {
+  return current != null && current.direction === 'out' && current.bookId === id && !current.landing;
+}
+
+export function returnPendingFor(id: string): boolean {
+  return (
+    current != null && current.direction === 'back' && current.bookId === id && !current.landing
+  );
+}
+
+// --- Shelf to page ---------------------------------------------------------
+
+export function launchFlight(
+  bookEl: HTMLElement,
+  slotEl: HTMLElement,
+  bookId: string
+): boolean {
+  if (current || typeof document === 'undefined') return false;
+
+  // Measured with the hover lift taken off, so the book leaves from where it
+  // stands on the shelf rather than from wherever the pointer had nudged it.
+  const priorTransform = bookEl.style.transform;
+  const priorTransition = bookEl.style.transition;
+  bookEl.style.transition = 'none';
+  bookEl.style.transform = 'none';
+  const bookBox = boxOf(bookEl);
+  const slotBox = boxOf(slotEl);
+
+  const restore = () => {
+    bookEl.style.transform = priorTransform;
+    bookEl.style.transition = priorTransition;
+  };
+
+  const copy = buildCopy(bookEl, slotEl);
+  if (!copy) {
+    restore();
+    return false;
+  }
+
+  const { plate, camera, stage, art, edge } = copy;
+  placeRig(camera, stage, bookBox, slotBox);
+
   // The copy has to be given a resting style of its own before it is told to
   // move, or the browser has nothing to transition from and the book simply
   // appears in the air.
   void stage.offsetWidth;
-  stage.style.transition = `transform ${LIFT_MS}ms cubic-bezier(0.34, 0.1, 0.22, 1)`;
+  stage.style.transition = `transform ${LIFT_MS}ms ${LIFT_EASE}`;
   stage.style.transform = LIFT_TRANSFORM;
 
   bookEl.style.visibility = 'hidden';
 
   const flight: Flight = {
     bookId,
+    direction: 'out',
     plate,
+    camera,
     stage,
     art,
-    edge: clone.querySelector<HTMLElement>('[data-flight="edge"]'),
-    liftAt: performance.now() + LIFT_MS,
+    edge,
+    readyAt: performance.now() + LIFT_MS,
     drift: setTimeout(() => {
       stage.style.transition = `transform ${DRIFT_MS}ms linear`;
       stage.style.transform = DRIFT_TRANSFORM;
@@ -186,18 +302,14 @@ export function launchFlight(
     // forward buttons do, which is exactly the case being caught.
     onPop: () => {
       if (current !== flight) return;
-      flight.undo();
-      clear(flight);
+      giveUp(flight);
     },
     abandon: setTimeout(() => {
-      if (!current) return;
-      current.undo();
-      clear(current);
+      if (current) giveUp(current);
     }, ABANDON_MS),
   };
 
-  window.addEventListener('popstate', flight.onPop);
-  current = flight;
+  register(flight);
   return true;
 }
 
@@ -208,6 +320,7 @@ export function launchFlight(
 // A page that is not the destination still has to say so: the book in the air
 // is going somewhere that will now never ask for it, and it should be put
 // away rather than left hanging over the site until the timeout notices.
+//
 // `slot` is asked for the destination element rather than given it, because
 // the page can swap that element out while the book is still in the air: a
 // book with no cover of its own renders an empty box, and then the record
@@ -220,7 +333,7 @@ export function arriveFlight(
   reveal: () => void
 ): void {
   const flight = current;
-  if (!flight) {
+  if (!flight || flight.direction !== 'out') {
     reveal();
     return;
   }
@@ -241,49 +354,22 @@ export function arriveFlight(
     if (started) return;
     started = true;
 
-    // Wherever the book has got to — the end of the lift, or some way into
-    // the drift that follows it — is where the flight starts from. Pinning
-    // the transform to its current value first means reading the cover's
-    // position and then moving it cannot disagree.
-    clearTimeout(flight.drift);
-    const held = window.getComputedStyle(flight.stage).transform;
-    flight.stage.style.transition = 'none';
-    flight.stage.style.transform = held;
-
+    const from = freeze(flight);
     const landingOn = slot();
-    const to = landingOn ? landingOn.getBoundingClientRect() : null;
-    const from = flight.art.getBoundingClientRect();
+    const to = landingOn ? boxOf(landingOn) : null;
     if (!to || to.width < 1 || from.width < 1) {
       reveal();
       clear(flight);
       return;
     }
 
-    // One scale for both axes, which holds because the hero sizes its cover
-    // to the same shape as the book's face. A cover cropped one way on the
-    // shelf and another on the page would jump at the swap however well the
-    // boxes lined up.
-    const scale = to.width / from.width;
-    flight.plate.style.transformOrigin = `${from.left}px ${from.top}px`;
-    flight.plate.style.transition = `transform ${LAND_MS}ms cubic-bezier(0.22, 0.68, 0.14, 1)`;
-    flight.plate.style.transform = `translate(${to.left - from.left}px, ${
-      to.top - from.top
-    }px) scale(${scale})`;
-
-    if (flight.edge) {
-      flight.edge.style.transition = `opacity ${Math.round(LAND_MS * 0.7)}ms linear`;
-      flight.edge.style.opacity = '0';
-    }
-
-    window.setTimeout(() => {
-      reveal();
-      // A frame later, so the real cover is painted before the copy over it
-      // goes away.
-      requestAnimationFrame(() => clear(flight));
-    }, LAND_MS);
+    flight.plate.style.transition = `transform ${LAND_MS}ms ${LAND_EASE}`;
+    mapPlate(flight.plate, from, to);
+    fadeEdge(flight, 0);
+    finish(flight, reveal);
   };
 
-  const wait = Math.max(0, flight.liftAt - performance.now());
+  const wait = Math.max(0, flight.readyAt - performance.now());
   window.setTimeout(() => {
     const landingOn = slot();
     const img = landingOn instanceof HTMLImageElement ? landingOn : null;
@@ -299,4 +385,207 @@ export function arriveFlight(
     img.addEventListener('load', ready, { once: true });
     img.addEventListener('error', ready, { once: true });
   }, wait);
+}
+
+// --- Page to shelf ---------------------------------------------------------
+
+// `bookEl` and `slotEl` are the offscreen stencil the book's page keeps for
+// this purpose; `heroEl` is the cover on that page, which the copy is laid
+// over before either of them moves.
+export function launchReturn(
+  bookEl: HTMLElement,
+  slotEl: HTMLElement,
+  heroEl: HTMLElement,
+  bookId: string
+): boolean {
+  if (current || typeof document === 'undefined') return false;
+
+  const heroBox = boxOf(heroEl);
+  if (heroBox.width < 1) return false;
+
+  const copy = buildCopy(bookEl, slotEl);
+  if (!copy) return false;
+
+  const { plate, camera, stage, art, edge } = copy;
+
+  // The page's cover is already loaded and at a better size than the shelf's
+  // would be, so the copy carries that picture rather than fetching its own.
+  if (art instanceof HTMLImageElement && heroEl instanceof HTMLImageElement) {
+    art.src = heroEl.src;
+  }
+
+  // The stencil is parked far off the page, so the rig is placed by the shape
+  // of it rather than the position: the book's own box put where the cover on
+  // this page is.
+  const stencilBook = boxOf(bookEl);
+  const dx = heroBox.left - stencilBook.left;
+  const dy = heroBox.top - stencilBook.top;
+  placeRig(camera, stage, shift(stencilBook, dx, dy), shift(boxOf(slotEl), dx, dy));
+
+  // Turned to face the viewer and laid exactly over the cover it is standing
+  // in for, before anything is allowed to move.
+  stage.style.transition = 'none';
+  stage.style.transform = LIFT_TRANSFORM;
+  if (edge) edge.style.opacity = '0';
+  mapPlate(plate, boxOf(art), heroBox);
+
+  const priorVisibility = heroEl.style.visibility;
+  heroEl.style.visibility = 'hidden';
+
+  // And then picked up off the page: the same move the outward trip makes
+  // while it waits, taken at a pace you can see.
+  void stage.offsetWidth;
+  stage.style.transition = `transform ${PICKUP_MS}ms ${PICKUP_EASE}`;
+  stage.style.transform = PICKUP_TRANSFORM;
+  if (edge) {
+    edge.style.transition = `opacity ${HOLD_MS * 2}ms linear`;
+    edge.style.opacity = '1';
+  }
+
+  const flight: Flight = {
+    bookId,
+    direction: 'back',
+    plate,
+    camera,
+    stage,
+    art,
+    edge,
+    readyAt: performance.now() + HOLD_MS,
+    landing: false,
+    undo: () => {
+      heroEl.style.visibility = priorVisibility;
+    },
+    onPop: () => {
+      if (current !== flight) return;
+      giveUp(flight);
+    },
+    abandon: setTimeout(() => {
+      if (current) giveUp(current);
+    }, ABANDON_MS),
+  };
+
+  register(flight);
+  return true;
+}
+
+// Called by every book on the shelf as it mounts. The one that is being
+// brought back hides itself until the copy is standing in its place.
+export function arriveShelf(
+  bookId: string,
+  book: () => HTMLElement | null,
+  slot: () => HTMLElement | null,
+  reveal: () => void
+): void {
+  const flight = current;
+  if (!flight || flight.direction !== 'back' || flight.bookId !== bookId) {
+    reveal();
+    return;
+  }
+  if (flight.landing) return;
+
+  if (!book() || !slot()) {
+    flight.landing = true;
+    reveal();
+    clear(flight);
+    return;
+  }
+
+  flight.landing = true;
+  clearTimeout(flight.abandon);
+
+  const start = () => {
+    const bookEl = book();
+    const slotEl = slot();
+    if (!bookEl || !slotEl) {
+      reveal();
+      clear(flight);
+      return;
+    }
+
+    // Where the cover is now, before the rig is moved out from under it.
+    const from = freeze(flight);
+
+    // The rig goes to the shelf. Nothing has been told to animate yet, so the
+    // copy jumps there with it — and is put straight back where it was by a
+    // transform on the plate, which is then what gets animated away. The book
+    // is in two places for no frames at all.
+    //
+    // The plate is cleared before the measurement, not after. It is still
+    // carrying the transform that laid this copy over the hero, and a
+    // position read through that is not the position the new transform will
+    // replace it with: the book would be put back somewhere it never was.
+    flight.plate.style.transition = 'none';
+    flight.plate.style.transform = 'none';
+    placeRig(flight.camera, flight.stage, boxOf(bookEl), boxOf(slotEl));
+    const moved = boxOf(flight.art);
+    if (moved.width < 1 || from.width < 1) {
+      reveal();
+      clear(flight);
+      return;
+    }
+    mapPlate(flight.plate, moved, from);
+    void flight.plate.offsetWidth;
+
+    // Home is the rig's own geometry with nothing applied to it: the plate
+    // back to no transform, the book back to standing straight. Both at once,
+    // so it turns spine out as it goes.
+    flight.plate.style.transition = `transform ${RETURN_MS}ms ${LAND_EASE}`;
+    flight.plate.style.transform = 'none';
+    flight.stage.style.transition = `transform ${RETURN_MS}ms ${TURN_EASE}`;
+    flight.stage.style.transform = 'none';
+    finish(flight, reveal, RETURN_MS);
+  };
+
+  // The library puts its scroll position back a few frames after it mounts,
+  // so the shelf is still moving when the first book reports in. Waiting for
+  // two frames that agree is what stops the book being filed where the slot
+  // was rather than where it is.
+  const deadline = performance.now() + SETTLE_MS;
+  let previous: string | null = null;
+  const settle = () => {
+    const bookEl = book();
+    if (!bookEl) {
+      reveal();
+      clear(flight);
+      return;
+    }
+    const r = bookEl.getBoundingClientRect();
+    const here = `${Math.round(r.left)}:${Math.round(r.top)}`;
+    const still = here === previous || performance.now() > deadline;
+    previous = here;
+    if (!still || performance.now() < flight.readyAt) {
+      requestAnimationFrame(settle);
+      return;
+    }
+    start();
+  };
+  requestAnimationFrame(settle);
+}
+
+// --- Shared ----------------------------------------------------------------
+
+// Pins the book to wherever it has got to — the end of a lift, some way into
+// a drift — and reports where its cover is. Reading a position and then
+// moving from it cannot disagree if the movement is stopped first.
+function freeze(flight: Flight): Box {
+  if (flight.drift) clearTimeout(flight.drift);
+  const held = window.getComputedStyle(flight.stage).transform;
+  flight.stage.style.transition = 'none';
+  flight.stage.style.transform = held;
+  return boxOf(flight.art);
+}
+
+function fadeEdge(flight: Flight, to: number) {
+  if (!flight.edge) return;
+  flight.edge.style.transition = `opacity ${Math.round(LAND_MS * 0.7)}ms linear`;
+  flight.edge.style.opacity = String(to);
+}
+
+function finish(flight: Flight, reveal: () => void, after: number = LAND_MS) {
+  window.setTimeout(() => {
+    reveal();
+    // A frame later, so the real thing is painted before the copy over it
+    // goes away.
+    requestAnimationFrame(() => clear(flight));
+  }, after);
 }

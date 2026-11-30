@@ -1889,10 +1889,17 @@
    For that to hold, every line has to be exactly one plank pitch tall, which
    is why each slot is a fixed height with its book standing on the bottom of
    it rather than the slot growing to fit the book. */
-.shelfWall {
+/* A slot gets its height from the shelf it is standing on, so anywhere a book
+   is built outside one — the stencil a book's own page keeps, so that it has
+   something to copy when the book goes back — has to bring these with it. */
+.shelfMetrics {
   --shelf-tall: 222px;
   --shelf-plank: 17px;
   --shelf-pitch: 239px;
+}
+
+.shelfWall {
+  composes: shelfMetrics;
   margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
@@ -2217,6 +2224,27 @@
   box-shadow:
     inset 6px 0 10px -6px rgba(0, 0, 0, 0.8),
     0 20px 44px rgba(0, 0, 0, 0.7);
+}
+
+/* A whole book, rendered where nobody will ever see it.
+   A book's page has no shelf on it, so when the book has to go back to one
+   there is nothing to make the copy from. This is that something: the real
+   component, with the real binding and the real measurements, parked off the
+   side of the page and taking up no room. */
+.bookStencil {
+  composes: shelfMetrics;
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  /* Room enough for the widest spine and a full slot. A box of nothing would
+     squeeze the slot inside it and the copy would be built from a book with
+     no width. */
+  width: 200px;
+  height: 260px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 /* Held back while a book is on its way here from the shelf. The hero is the
