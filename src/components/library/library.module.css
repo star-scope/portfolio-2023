@@ -1942,15 +1942,6 @@
   z-index: 6;
 }
 
-/* Qualified so it outranks the hover rule above, which is a class and a
-   pseudo-class and would otherwise win on specificity. The pointer is always
-   still over a book that has just been clicked, so without this the one
-   coming off the shelf passed behind the books beside it. */
-.bookSlotPulling,
-.bookSlotPulling:hover {
-  z-index: 40;
-}
-
 /* The shadow the book casts on the plank it is standing on. A ::before so it
    paints under the book; the book's own transform lifts it into a layer
    above this one. */
@@ -1995,13 +1986,10 @@
   outline-offset: 4px;
 }
 
-/* Off the shelf: up, forward out of the row, and turned far enough that the
-   cover that was folded into the screen all along comes round to face you. */
-.bookPulling,
-.bookPulling:hover {
-  transform: translateY(-40px) translateZ(120px) rotateY(-58deg);
-  transition: transform 460ms cubic-bezier(0.32, 0.86, 0.3, 1);
-}
+/* Taking a book off the shelf happens somewhere else: the moment it is
+   clicked, a copy of it is parked on top of the page in plain DOM and that
+   copy does the moving, because this one is inside the library page and is
+   about to be thrown away by the route change. See src/lib/bookFlight.ts. */
 
 /* The face in the room. Cloth, with the light falling across it: bright down
    the rounded edge nearest the viewer and dark where it turns away. */
@@ -2165,9 +2153,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book,
-  .bookPulling,
-  .bookPulling:hover {
+  .book {
     transition: none;
   }
 }
@@ -2216,6 +2202,12 @@
 
 .bookHeroCover {
   width: 172px;
+  /* The same shape as the book's face on the shelf, handed down per book
+     because the shelf gives each one a slightly different height. It is what
+     lets a book arriving from the shelf land on this slot exactly, and it
+     stops the page shifting while the cover loads. */
+  aspect-ratio: var(--cover-ar, 2 / 3);
+  object-fit: cover;
   flex: 0 0 auto;
   border-radius: 3px;
   display: block;
@@ -2225,6 +2217,41 @@
   box-shadow:
     inset 6px 0 10px -6px rgba(0, 0, 0, 0.8),
     0 20px 44px rgba(0, 0, 0, 0.7);
+}
+
+/* Held back while a book is on its way here from the shelf. The hero is the
+   binding colour and nothing else until the book itself arrives in it. */
+.bookWaiting {
+  opacity: 0;
+}
+
+/* And then what the book was carrying comes up under it. Two speeds rather
+   than one, so it reads as information being drawn out of the book rather
+   than as a panel appearing. */
+.bookRise {
+  animation: bookRise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.bookRiseLate {
+  animation: bookRise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both;
+}
+
+@keyframes bookRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookRise,
+  .bookRiseLate {
+    animation: none;
+  }
 }
 
 @media (max-width: 760px) {
