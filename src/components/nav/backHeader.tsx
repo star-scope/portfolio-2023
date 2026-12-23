@@ -1,7 +1,7 @@
 import React, { FC } from "react";
-import Link from "next/link";
 import { Toaster, toast } from 'sonner';
 
+import BackButton from "./backButton";
 import styles from "./header.module.css";
 
 interface BackButtonHeaderProps {
@@ -12,10 +12,7 @@ const BackButtonHeader: FC<BackButtonHeaderProps> = ({ title }) => {
   return (
     <div id={styles.headerContainer}>
       <header className={styles.header}>
-        <Link id={styles.backButton} href="/">
-            <img src="/images/arrow-left.svg" alt=""/>
-            <span id={styles.backButtonText}>BACK</span>
-        </Link>
+        <BackButton />
         <div id={styles.titleContainer}>
           <h1>{title}</h1>
         </div>
