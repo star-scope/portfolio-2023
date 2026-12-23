@@ -12,9 +12,9 @@ const About: React.FC = () => (
     <div id={styles.spacerTop}>
       <p id="section1" className={styles.body}>Hi, I’m Caleb, a Senior UX/UI Designer based in Billings, MT. I currently work at Tactacam, where I lead design across our mobile apps, web experiences, and digital products. Tactacam develops industry-leading trail cameras for hunting, security cameras for home protection, and a growing ecosystem of connected products.</p>
       <div className={styles.spacer}></div>
-      <p id="section2" className={styles.body}>I work primarily on <a className={styles.a} href="https://www.tactacam.com" target="_blank" rel="noopener noreferrer">Tactacam Reveal</a>, <a className={styles.a} href="https://www.habitatiq.com" target="_blank" rel="noopener noreferrer">HabitatIQ</a>, and our partnership app for Cabela’s. HabitatIQ helps hunters better understand and manage their land through mapping, property insights, and habitat planning tools. I also contribute to internal tools, user-facing websites, and a variety of other digital experiences. My focus is creating intuitive, scalable products that balance user needs with business goals.</p>
+      <p id="section2" className={styles.body}>I work primarily on <a className={styles.a} href="https://www.tactacam.com" target="_blank" rel="noopener noreferrer">Tactacam Reveal</a>, <a className={styles.a} href="https://www.habitatiq.com" target="_blank" rel="noopener noreferrer">HabitatIQ</a>, and other partnership apps. I also contribute to internal tools, user-facing websites, and a variety of other digital experiences. My focus is creating intuitive, scalable products that balance user needs with business goals.</p>
       <div className={styles.spacer}></div>
-      <p id="section3" className={styles.body}>My skill set includes UX Design, UI Design, Motion Graphics, Graphic Design, 3D, and Front-End Development.</p>
+      <p id="section3" className={styles.body}>My skill set includes UX/UI Design, Motion Graphics, Graphic Design, 3D, and Front-End Development.</p>
       <div className={styles.spacer}></div>
       <p id="section4" className={styles.body}>In my free time, I enjoy producing electronic music, learning new skills, playing video games, and enjoying a nice glass of bourbon.</p>
       <div className={styles.spacer}></div>
