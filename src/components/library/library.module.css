@@ -49,6 +49,7 @@
 }
 
 .tabs {
+  position: relative;
   display: flex;
   gap: 8px;
   margin: 28px 0 32px;
@@ -58,14 +59,15 @@
 .tab {
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   color: #666666;
   cursor: pointer;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.3em;
-  padding: 10px 14px;
-  transition: color 0.15s, border-color 0.15s;
+  /* The extra two at the bottom stand in for the border this used to carry,
+     so swapping it for the sliding bar below did not move the tab row. */
+  padding: 10px 14px 12px;
+  transition: color 0.15s;
 }
 
 .tab:hover {
@@ -74,7 +76,101 @@
 
 .tabActive {
   color: #cccccc;
-  border-bottom-color: #00a9fb;
+}
+
+/* One underline that travels between the tabs, rather than a border on each.
+   Borders can only cross-fade, which says a tab changed but not which way you
+   went.
+
+   Width is set in pixels rather than as scaleX on a 1px bar. The scaled
+   version multiplies whatever that 1px actually rounded to, and at any
+   browser zoom where it does not land on exactly 1 the error is multiplied
+   by eighty as well, which put the bar well to the right of its tab.
+
+   Both numbers come from pages/library.tsx, which measures the active label.
+
+   Sits directly above the row's own rule, where the old per-tab border was,
+   rather than straddling it. */
+.tabInk {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: #00a9fb;
+  transform: translateX(0);
+  pointer-events: none;
+}
+
+/* Added a frame after the first measurement: without it the bar would slide
+   in from the left edge on load, as though a tab had just been clicked. */
+.tabInkReady {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Switching tabs replaces the entire panel, which read as a hard cut. It now
+   opens the way the rest of the site does: each section lifts twenty pixels
+   into place as it fades, a tenth of a second after the one above it. Same
+   keyframes, duration and gap as the homepage sections in src/styles/styles.css.
+
+   The editors are excluded. They are direct children of these tabs too, but
+   they are position: fixed and they appear on a click rather than with the
+   tab, so a reveal would both fade a modal in over a second and, while the
+   transform was live, have it lay itself out against this panel instead of
+   the viewport.
+
+   For the same reason the fill is backwards, never forwards: once a section
+   has arrived it keeps no transform of its own. */
+.tabPanel > *:not(.overlay) {
+  animation: tabReveal 1s backwards;
+}
+
+.tabPanel > *:nth-child(2):not(.overlay) {
+  animation-delay: 0.1s;
+}
+
+.tabPanel > *:nth-child(3):not(.overlay) {
+  animation-delay: 0.2s;
+}
+
+.tabPanel > *:nth-child(4):not(.overlay) {
+  animation-delay: 0.3s;
+}
+
+/* Everything past the fourth comes in together. The homepage stops at five
+   sections; GOTY has a block per year, and letting those keep counting would
+   have the last one arrive three seconds after the click. */
+.tabPanel > *:nth-child(n + 5):not(.overlay) {
+  animation-delay: 0.4s;
+}
+
+@keyframes tabReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keep the arrival legible, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .tabInkReady {
+    transition: none;
+  }
+
+  .tabPanel > *:not(.overlay) {
+    animation: tabFade 140ms ease backwards;
+  }
+}
+
+@keyframes tabFade {
+  from {
+    opacity: 0;
+  }
 }
 
 .sectionLabel {
@@ -724,6 +820,17 @@
   /* A button centres its text by default, which was centring the title and
      date along with it. */
   text-align: left;
+  /* The lift every other card on the site does: five pixels, a tenth of a
+     second, shadow left where it is. The tilt below belongs to this card
+     alone; this is the part that makes it one of the family. It sits on the
+     button and the tilt sits on the inner, so the two never contend for the
+     same transform. */
+  transition: transform 100ms ease;
+}
+
+.gameCard:hover,
+.gameCard:focus-visible {
+  transform: translateY(-5px);
 }
 
 .gameCardInner {
@@ -973,6 +1080,11 @@
   .gameCardInner {
     transform: none !important;
     transition: box-shadow 220ms ease;
+  }
+
+  .gameCard:hover,
+  .gameCard:focus-visible {
+    transform: none;
   }
 
   .gameCardSheen {
@@ -1352,11 +1464,21 @@
   color: inherit;
   display: flex;
   flex-direction: column;
-  transition: transform 0.12s;
+  /* Same lift as the cards everywhere else on the site. */
+  transition: transform 100ms ease;
 }
 
+/* No resting shadow to add here, unlike the cards this lift came from: every
+   filled slot already carries one in its rank colour, set inline in
+   gotyTab.tsx, and that is what the lift reads against. */
 .slot:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot:hover {
+    transform: none;
+  }
 }
 
 .slotEmpty {
@@ -2141,24 +2263,6 @@
   opacity: 0.6;
 }
 
-/* The page block at the fore edge. Painted on the cover rather than built as
-   its own face, which would mean modelling both covers to hold it between. */
-.bookFaceEdge {
-  position: absolute;
-  top: 2px;
-  right: 0;
-  bottom: 2px;
-  width: 6px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #efe6d4 0,
-    #efe6d4 1px,
-    #c7bca5 1px,
-    #c7bca5 2px
-  );
-  box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.35);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .book {
     transition: none;
@@ -2167,35 +2271,11 @@
 
 /* ---- A book's own page ---- */
 
-/* A game has key art wide enough to carry the top of a page. A book has a
-   cover and nothing else, so its binding colour does that job and the cover
-   is blown up behind it, heavily blurred, for the colour it brings. */
+/* The cover on the plain page. There is no key art to fill the top with the
+   way a game has. */
 .bookHero {
-  position: relative;
-  margin: calc(-1 * var(--page-pad-top)) calc(-1 * var(--page-pad-x)) 0;
-  min-height: 56vh;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--binding) 0%, var(--binding-edge) 70%, #111111 100%);
-}
-
-.bookHeroWash {
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  object-fit: cover;
-  filter: blur(46px) saturate(1.25);
-  opacity: 0.6;
-}
-
-.bookHeroFade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(17, 17, 17, 0.72) 0%, rgba(17, 17, 17, 0) 30%),
-    linear-gradient(180deg, rgba(17, 17, 17, 0) 38%, rgba(17, 17, 17, 0.9) 84%, #111111 100%);
+  /* Clear of the back link and edit button, which sit over the top edge. */
+  padding-top: 64px;
 }
 
 .bookHeroBody {
@@ -2204,14 +2284,13 @@
   align-items: flex-end;
   gap: 28px;
   width: 100%;
-  padding: 0 var(--page-pad-x) 34px;
+  padding-bottom: 34px;
 }
 
 .bookHeroCover {
   width: 172px;
-  /* The same shape as the book's face on the shelf, handed down per book
-     because the shelf gives each one a slightly different height. It is what
-     lets a book arriving from the shelf land on this slot exactly, and it
+  /* The cover's own shape, handed down per book. The book's face on the shelf
+     is cut to the same one, which is what lets a book arriving from the shelf land on this slot exactly, and it
      stops the page shifting while the cover loads. */
   aspect-ratio: var(--cover-ar, 2 / 3);
   object-fit: cover;
@@ -2394,42 +2473,206 @@
   opacity: 0.35;
 }
 
-.coverRow {
+/* A book's cover in a slot made for a poster: whole, at its own shape. */
+.wholeCover {
+  height: auto;
+  aspect-ratio: auto 2 / 3;
+  object-fit: contain;
+}
+
+.resultThumb.wholeCover {
+  width: 34px;
+}
+
+/* ---- Choosing an edition ---- */
+
+.editionRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.coverPick {
-  width: 62px;
-  height: 93px;
+.editionCurrent {
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
+.editionModal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editionModal .searchInput {
+  flex: 0 0 auto;
+}
+
+.editionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  align-items: end;
+  gap: 20px 14px;
+  margin: 18px -6px 0;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-color: #3a3a3a transparent;
+}
+
+.editionPick {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #1b1b1b;
+  background: none;
+  color: #cccccc;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transition: transform 0.12s, box-shadow 0.12s;
 }
 
-.coverPick img {
+.editionArt {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  /* The 2:3 only holds the space until the picture arrives with its own. */
+  aspect-ratio: auto 2 / 3;
   display: block;
+  border-radius: 3px;
+  background: #1b1b1b;
+  margin-bottom: 9px;
+  transition: opacity 0.12s;
 }
 
-.coverPick:hover {
-  transform: translateY(-3px);
+.editionPick:hover .editionArt {
+  opacity: 0.8;
 }
 
-.coverPickActive {
+.editionArtActive {
   box-shadow: 0 0 0 2px #00a9fb;
 }
 
-.coverPick:focus-visible {
+.editionPick:focus-visible {
   outline: 2px solid #00a9fb;
-  outline-offset: 3px;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.editionName,
+.editionMeta {
+  font-size: 11px;
+  line-height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editionMeta {
+  color: #777777;
+}
+
+/* ---- The rest of the series ---- */
+
+.seriesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.seriesItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #1c1c1c;
+}
+
+.seriesItem:first-child {
+  border-top: 0;
+}
+
+.seriesCover {
+  width: 44px;
+  height: auto;
+  aspect-ratio: auto 2 / 3;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: #1b1b1b;
+}
+
+.seriesText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seriesTitle {
+  font-size: 14px;
+  line-height: 19px;
+  color: #cccccc;
+}
+
+.seriesTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.seriesTitle a:hover {
+  text-decoration: underline;
+}
+
+.seriesMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: #777777;
+}
+
+.seriesActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.seriesStatus:not(:last-child) {
+  margin-right: 0;
+}
+
+.seriesActions .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.seriesStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-left: -14px;
+  margin-right: -14px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #888888;
+}
+
+@media (max-width: 640px) {
+  .seriesItem {
+    flex-wrap: wrap;
+  }
+
+  .seriesText {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .seriesActions {
+    justify-content: flex-start;
+    padding-left: 60px;
+  }
 }

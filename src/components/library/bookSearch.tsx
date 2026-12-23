@@ -169,7 +169,7 @@ const BookSearch: React.FC<BookSearchProps> = ({
                 onClick={() => pick(book)}
               >
                 {cover ? (
-                  <img className={styles.resultThumb} src={cover} alt="" loading="lazy" />
+                  <img className={`${styles.resultThumb} ${styles.wholeCover}`} src={cover} alt="" loading="lazy" />
                 ) : (
                   <span className={styles.resultThumb} aria-hidden="true" />
                 )}

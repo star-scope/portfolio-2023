@@ -20,14 +20,13 @@ interface BooksTabProps {
   onChange: (books: LibraryBook[]) => void;
 }
 
-type SortKey = 'released' | 'author' | 'title' | 'added' | 'rating';
+type SortKey = 'released' | 'author' | 'title' | 'added';
 
 const SORTS: { value: SortKey; label: string }[] = [
   { value: 'released', label: 'BY RELEASE' },
   { value: 'author', label: 'BY AUTHOR' },
   { value: 'title', label: 'BY TITLE' },
   { value: 'added', label: 'RECENTLY ADDED' },
-  { value: 'rating', label: 'BEST RATED' },
 ];
 
 // Surnames, as a shelf is actually ordered. "Frank Herbert" files under H.
@@ -79,14 +78,6 @@ const BooksTab: React.FC<BooksTabProps> = ({ books, onChange }) => {
           return (b.addedAt ?? 0) - (a.addedAt ?? 0);
         case 'title':
           return sortableTitle(a.title).localeCompare(sortableTitle(b.title));
-        case 'rating': {
-          // Unrated books are not bad books, so they gather at the end
-          // rather than being read as zeroes.
-          if (a.rating == null && b.rating == null) return a.title.localeCompare(b.title);
-          if (a.rating == null) return 1;
-          if (b.rating == null) return -1;
-          return b.rating - a.rating;
-        }
         case 'author': {
           const byAuthor = surname(a.authors).localeCompare(surname(b.authors));
           return byAuthor !== 0 ? byAuthor : (a.published ?? 0) - (b.published ?? 0);

@@ -27,10 +27,31 @@ export const BOOK_STATUS_BY_ID: Record<BookStatus, BookStatusMeta> = BOOK_STATUS
   {} as Record<BookStatus, BookStatusMeta>
 );
 
+// One printing of a book: what tells the copy on the shelf from the others.
+export interface BookEdition {
+  // Open Library edition id, e.g. OL7357422M.
+  id: string;
+  title: string;
+  // Null where Open Library has no picture of it. The ISBN may still find one.
+  coverId: number | null;
+  publisher: string | null;
+  year: number | null;
+  format: string | null;
+  // Null for English, which is what goes without saying here.
+  language: string | null;
+  pages: number | null;
+  isbns: string[];
+}
+
+export interface SpineColors {
+  base: string;
+  edge: string;
+  ink: string;
+}
+
 export interface LibraryBook {
-  // Open Library work id without the path, e.g. OL893414W. Works rather than
-  // editions: an edition is one printing of a book, and tracking "the hardback
-  // Penguin 1987 printing" rather than "Dune" would be the wrong unit.
+  // Open Library work id without the path, e.g. OL893414W. The book rather
+  // than the printing, so it stays the same when a different edition is chosen.
   id: string;
   title: string;
   authors: string[];
@@ -51,10 +72,17 @@ export interface LibraryBook {
   genre?: BookGenre;
   // Index into the bindings below, when the colour was chosen by hand.
   // Absent means the one its id lands on.
-  binding?: number;
+  binding?: number | null;
+  // The printing that is actually owned, when one was picked.
+  edition?: BookEdition | null;
+  // Binding colours read off the cover in use. A binding chosen by hand
+  // still wins over these.
+  spine?: SpineColors | null;
   // A cover chosen over the one Open Library supplies: an uploaded image,
   // served from the art store.
   poster?: string | null;
+  // Width over height of the cover in use, so it is never cropped.
+  coverRatio?: number | null;
   customArt?: boolean;
   status: BookStatus;
   // Personal score out of 10, sharing the games' scale and colours.
@@ -70,6 +98,43 @@ export function bookCoverUrl(
 ): string | null {
   if (coverId == null) return null;
   return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
+}
+
+// The thirteen digit form, whichever one was written down. Null for a 979
+// number, which has no ten digit form and is looked up nowhere here.
+export function isbn13Of(isbn: string): string | null {
+  if (/^978\d{10}$/.test(isbn)) return isbn;
+  if (!/^\d{9}[\dXx]$/.test(isbn)) return null;
+  const digits = `978${isbn.slice(0, 9)}`;
+  let sum = 0;
+  for (let i = 0; i < 12; i += 1) sum += Number(digits[i]) * (i % 2 ? 3 : 1);
+  return digits + ((10 - (sum % 10)) % 10);
+}
+
+const RETAIL_COVER = '/api/library/books/cover?isbn=';
+
+// The cover a printing is sold with now, as opposed to the one on file.
+export function retailCoverUrl(edition: BookEdition | null | undefined): string | null {
+  for (const isbn of edition?.isbns ?? []) {
+    const full = isbn13Of(isbn);
+    if (full) return RETAIL_COVER + full;
+  }
+  return null;
+}
+
+export function isRetailCover(url: string | null | undefined): boolean {
+  return Boolean(url && url.startsWith(RETAIL_COVER));
+}
+
+// The same cover at the size it is wanted: `small` for shelves and lists, `full`
+// for the book's own page. An uploaded cover only comes in the one.
+export function coverAt(url: string | null, size: 'small' | 'full'): string | null {
+  if (!url) return null;
+  if (isRetailCover(url)) return `${url}&size=${size}`;
+  if (url.startsWith('https://covers.openlibrary.org/')) {
+    return url.replace(/-[SML]\.jpg$/, size === 'full' ? '.jpg' : '-L.jpg');
+  }
+  return url;
 }
 
 // Open Library hands back work keys as paths. Only the id is stored, since it
@@ -116,17 +181,37 @@ export function bindingAt(index: number) {
   return BINDINGS[((index % BINDINGS.length) + BINDINGS.length) % BINDINGS.length];
 }
 
-// The colour its id lands on, unless one was picked.
-export function bindingFor(book: { id: string; binding?: number }) {
+type Bound = Pick<LibraryBook, 'id' | 'binding' | 'spine'>;
+
+// Picked by hand, or matched to the cover, or failing both the one its id
+// lands on.
+export function bindingFor(book: Bound): SpineColors {
   if (typeof book.binding === 'number') return bindingAt(book.binding);
+  if (book.spine) return book.spine;
   return BINDINGS[hashOf(book.id) % BINDINGS.length];
 }
 
-export function bindingIndexFor(book: { id: string; binding?: number }): number {
+// Null when the spine is matched to the cover, which is none of the bindings.
+export function bindingIndexFor(book: Bound): number | null {
   if (typeof book.binding === 'number') {
     return ((book.binding % BINDINGS.length) + BINDINGS.length) % BINDINGS.length;
   }
+  if (book.spine) return null;
   return hashOf(book.id) % BINDINGS.length;
+}
+
+// The owned printing's own length where it is known, so the spine is as thick
+// as that copy is.
+export function pagesOf(book: Pick<LibraryBook, 'pages' | 'edition'>): number | null {
+  return book.edition?.pages ?? book.pages;
+}
+
+export function editionLabel(edition: BookEdition): string {
+  return (
+    [edition.publisher, edition.year, edition.format, edition.language]
+      .filter(Boolean)
+      .join(' · ') || 'Edition unknown'
+  );
 }
 
 // Page count is the only honest signal of thickness on offer, and it is the
@@ -143,9 +228,8 @@ export function bookHeightFor(id: string): number {
   return 184 + (hashOf(`h${id}`) % 5) * 9;
 }
 
-// How far back the covers go. Fixed, unlike the other two: real books vary
-// here as well, but a ragged front edge on the shelf looks like a mistake.
-export const BOOK_COVER_DEPTH = 132;
+// The shape of a cover until its picture has been measured.
+export const DEFAULT_COVER_RATIO = 2 / 3;
 
 export function authorLine(authors: string[] | undefined): string {
   if (!authors || authors.length === 0) return 'AUTHOR UNKNOWN';

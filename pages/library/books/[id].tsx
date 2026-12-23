@@ -7,21 +7,27 @@ import styles from '../../../src/components/library/library.module.css';
 import { LIBRARY_COOKIE_NAME, isValidLibraryAccessToken } from '../../../src/lib/libraryAuth';
 import { readLibrary } from '../../../src/lib/libraryStore';
 import type { BookDetail } from '../../../src/lib/bookDetail';
-import { ratingColor } from '../../../src/lib/libraryTypes';
 import {
-  BOOK_COVER_DEPTH,
   BOOK_STATUSES,
   BOOK_STATUS_BY_ID,
   authorLine,
-  bindingFor,
   bookCoverUrl,
-  bookHeightFor,
+  coverAt,
+  editionLabel,
+  pagesOf,
+  type BookEdition,
   type LibraryBook,
 } from '../../../src/lib/bookTypes';
 import { arriveFlight, flightPendingFor, launchReturn } from '../../../src/lib/bookFlight';
 import ShelfBook from '../../../src/components/library/shelfBook';
 import TooltipLayer from '../../../src/components/library/tooltipLayer';
 import BookEditor from '../../../src/components/library/bookEditor';
+import EditionPicker from '../../../src/components/library/editionPicker';
+import useCoverRatio from '../../../src/components/library/useCoverRatio';
+import useSharpCover from '../../../src/components/library/useSharpCover';
+import SeriesList from '../../../src/components/library/seriesList';
+import { amazonUrl } from '../../../src/lib/bookSeries';
+import { spineFromCover } from '../../../src/lib/coverColor';
 
 interface BookPageProps {
   book: LibraryBook | null;
@@ -52,8 +58,6 @@ export const getServerSideProps: GetServerSideProps<BookPageProps> = async (cont
   return { props: { book } };
 };
 
-const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
 const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
   const router = useRouter();
   // Held locally so an edit shows at once, then saved a field at a time
@@ -65,6 +69,9 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
   // the second was true.
   const [detailState, setDetailState] = useState<'loading' | 'done' | 'failed'>('loading');
   const [editing, setEditing] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const saves = useRef<Promise<void>>(Promise.resolve());
+  const latestCover = useRef<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   // Set on the first render, before anything is painted, because the answer
@@ -133,11 +140,16 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
     (fields: Partial<LibraryBook>) => {
       setBook((current) => (current ? { ...current, ...fields } : current));
       setSaveError(null);
-      fetch('/api/library/books/entry', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: initialBook?.id, patch: fields }),
-      })
+      // One at a time. Each save reads the shelf and writes it back, so two in
+      // flight together could each undo the other.
+      saves.current = saves.current
+        .then(() =>
+          fetch('/api/library/books/entry', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: initialBook?.id, patch: fields }),
+          })
+        )
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
         })
@@ -145,6 +157,36 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
     },
     [initialBook?.id]
   );
+
+  // A new cover, and the spine to go with it. The cover is saved at once and the
+  // colour follows when the image has been read, unless another cover has been
+  // picked in the meantime.
+  const changeCover = useCallback(
+    (fields: Partial<LibraryBook>, url: string | null) => {
+      latestCover.current = url;
+      patch({ ...fields, coverRatio: null });
+      if (!url) {
+        patch({ spine: null });
+        return;
+      }
+      spineFromCover(url).then((spine) => {
+        if (latestCover.current === url) patch({ spine });
+      });
+    },
+    [patch]
+  );
+
+  const pickEdition = useCallback(
+    (coverId: number | null, edition: BookEdition | null, poster: string | null) => {
+      changeCover(
+        { coverId, edition, poster, customArt: false },
+        poster ?? bookCoverUrl(coverId, 'M')
+      );
+      setChoosing(false);
+    },
+    [changeCover]
+  );
+  const closePicker = useCallback(() => setChoosing(false), []);
 
   // Leaving for the library, by the link at the top or by the back button.
   // Both come through here, which is the point: the book goes back on the
@@ -181,16 +223,23 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
     }).finally(() => router.push('/library'));
   }, [initialBook?.id, router]);
 
+  // The work record often has better art than the search index did, and an
+  // uploaded cover wins here as it does on the shelf.
+  const chosen = book?.poster ?? bookCoverUrl(book?.coverId ?? detail?.covers?.[0] ?? null);
+  const cover = useSharpCover(chosen);
+  const { ratio, measured } = useCoverRatio(coverAt(chosen, 'small'), book?.coverRatio);
+
+  // Kept with the book once known, so the next visit starts at the right shape.
+  useEffect(() => {
+    if (measured) patch({ coverRatio: measured });
+  }, [measured, patch]);
+
   if (!book) return null;
 
   const status = BOOK_STATUS_BY_ID[book.status];
-  const binding = bindingFor(book);
-  // The work record often has better art than the search index did.
-  const coverId = book.coverId ?? detail?.covers?.[0] ?? null;
-  const cover = bookCoverUrl(coverId, 'L');
-  const subjects = detail?.subjects?.length ? detail.subjects : book.subjects ?? [];
+  const pages = pagesOf(book);
   const coverShape = {
-    ['--cover-ar' as string]: `${BOOK_COVER_DEPTH} / ${bookHeightFor(book.id)}`,
+    ['--cover-ar' as string]: String(ratio),
     visibility: flying ? ('hidden' as const) : undefined,
   };
 
@@ -209,7 +258,6 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
           <button
             type="button"
             className={styles.editAction}
-            data-tip="Edit the shelf, spine and cover"
             aria-label="Edit this book"
             onClick={() => setEditing(true)}
           >
@@ -226,17 +274,7 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
           </button>
         </div>
 
-        {/* No key art to run edge to edge the way a game has, so the book's own
-            binding colour carries the top of the page instead. */}
-        <div
-          className={styles.bookHero}
-          style={{ ['--binding' as string]: binding.base, ['--binding-edge' as string]: binding.edge }}
-        >
-          {cover && (
-            <img className={styles.bookHeroWash} src={cover} alt="" aria-hidden="true" />
-          )}
-          <div className={styles.bookHeroFade} aria-hidden="true" />
-
+        <div className={styles.bookHero}>
           <div className={styles.bookHeroBody}>
             {/* Shaped to match the book's own face on the shelf, so the one
                 flying over can simply be scaled onto it: a cover cropped one
@@ -274,7 +312,25 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
                 >
                   {status?.label || book.status}
                 </span>
-                {book.pages ? <span className={styles.gameCardTag}>{book.pages} PAGES</span> : null}
+                {pages ? <span className={styles.gameCardTag}>{pages} PAGES</span> : null}
+              </div>
+              <div className={styles.editionRow}>
+                <button type="button" className={styles.chip} onClick={() => setChoosing(true)}>
+                  {book.edition ? 'CHANGE EDITION' : 'CHOOSE EDITION'}
+                </button>
+                {book.edition && (
+                  <span className={styles.editionCurrent}>{editionLabel(book.edition)}</span>
+                )}
+                {book.status === 'wishlist' && (
+                  <a
+                    className={styles.gameLink}
+                    href={amazonUrl(book, book.edition)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    AMAZON ↗
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -286,16 +342,6 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
           className={`${flying ? styles.bookWaiting : ''} ${arrived ? styles.bookRiseLate : ''}`}
         >
           <div className={styles.gameStats}>
-            <div className={styles.gameStat} data-tip="Your own score out of 10">
-              <span className={styles.gameStatLabel}>MINE</span>
-              <span
-                className={styles.gameStatValue}
-                style={{ color: book.rating != null ? ratingColor(book.rating) : '#555555' }}
-              >
-                {book.rating ?? '—'}
-              </span>
-            </div>
-
             <div
               className={styles.gameStat}
               data-tip={`Average across ${detail?.readerRatingCount ?? 0} Open Library readers, out of 10`}
@@ -304,9 +350,11 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
               <span className={styles.gameStatValue}>{detail?.readerRating ?? '—'}</span>
             </div>
 
-            <div className={styles.gameStat} data-tip="Median page count across editions">
+            <div className={styles.gameStat} data-tip={
+                book.edition?.pages ? 'Pages in this edition' : 'Median page count across editions'
+              }>
               <span className={styles.gameStatLabel}>PAGES</span>
-              <span className={styles.gameStatValue}>{book.pages ?? '—'}</span>
+              <span className={styles.gameStatValue}>{pages ?? '—'}</span>
             </div>
 
             <div className={styles.gameStat} data-tip="Year the work was first published">
@@ -341,28 +389,6 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
           </div>
 
           <div className={styles.gameSection}>
-            <h2 className={styles.gameSectionTitle}>WHAT YOU MADE OF IT</h2>
-            <div className={styles.optionRow}>
-              {RATINGS.map((n) => {
-                const active = book.rating === n;
-                return (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                    style={active ? { backgroundColor: ratingColor(n) } : undefined}
-                    // Clicking the score already set clears it, so a rating
-                    // given by accident is not permanent.
-                    onClick={() => patch({ rating: active ? null : n })}
-                  >
-                    {n}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className={styles.gameSection}>
             <h2 className={styles.gameSectionTitle}>ABOUT</h2>
             {detail?.description ? (
               <div className={styles.gameDescription}>
@@ -381,18 +407,7 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
             )}
           </div>
 
-          {subjects.length > 0 && (
-            <div className={styles.gameSection}>
-              <h2 className={styles.gameSectionTitle}>SUBJECTS</h2>
-              <div className={styles.optionRow}>
-                {subjects.map((s) => (
-                  <span key={s} className={styles.chip}>
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+          <SeriesList book={book} />
 
           <div className={styles.gameSection}>
             <a
@@ -425,10 +440,19 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
         {editing && (
           <BookEditor
             book={book}
-            otherCovers={detail?.covers ?? []}
             onPatch={patch}
+            onCover={changeCover}
             onRemove={remove}
             onClose={() => setEditing(false)}
+          />
+        )}
+
+        {choosing && (
+          <EditionPicker
+            book={book}
+            otherCovers={detail?.covers ?? []}
+            onPick={pickEdition}
+            onClose={closePicker}
           />
         )}
 
@@ -438,4 +462,10 @@ const BookPage: React.FC<BookPageProps> = ({ book: initialBook }) => {
   );
 };
 
-export default BookPage;
+// Keyed by book, so following a link to another in the series starts that page
+// afresh instead of leaving this one's book on it.
+const KeyedBookPage: React.FC<BookPageProps> = (props) => (
+  <BookPage key={props.book?.id} {...props} />
+);
+
+export default KeyedBookPage;

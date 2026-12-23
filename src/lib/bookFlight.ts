@@ -79,6 +79,14 @@ const DRIFT_MS = 5000;
 const PICKUP_TRANSFORM = 'translateY(-38px) translateZ(172px) rotateY(-89.5deg)';
 const PICKUP_MS = 700;
 
+// Because the turn stops short of square, the spine never quite goes: it ends
+// as a sliver under a pixel wide, on the very line where it is decided whether
+// it is facing you, and shimmers there for as long as the book is moving. So it
+// is faded away while it still has some width, and back in on the way home once
+// it has some again. Fractions of the turn each belongs to.
+const SPINE_OUT = { delay: 0.5, length: 0.28 };
+const SPINE_IN = { delay: 0.14, length: 0.16 };
+
 interface Box {
   left: number;
   top: number;
@@ -103,9 +111,8 @@ interface Flight {
   // The cover itself: the thing being carried, and the thing whose position
   // every mapping is worked out from.
   art: HTMLElement;
-  // The faked page block at the fore edge. The cover on a book's page has no
-  // such thing, so it is faded across on the way between them.
-  edge: HTMLElement | null;
+  // Only seen while the book is turned towards the shelf.
+  spine: HTMLElement | null;
   // Not before this: the book has to have finished being picked up.
   readyAt: number;
   // Only the outward trip has one: the book it is waiting for is the page.
@@ -166,14 +173,48 @@ interface Copy {
   stage: HTMLElement;
   clone: HTMLElement;
   art: HTMLElement;
-  edge: HTMLElement | null;
+  spine: HTMLElement | null;
+}
+
+// The picture as it is right now, painted rather than loaded. A new image
+// element can spend its first frames blank even when the file is already in the
+// cache, and those are the frames being watched. Null if there is no picture to
+// take yet.
+function paint(from: Element | null, like: HTMLElement): HTMLCanvasElement | null {
+  if (!(from instanceof HTMLImageElement) || !from.complete || !from.naturalWidth) return null;
+  // Some covers are scans thousands of pixels wide.
+  const width = Math.min(from.naturalWidth, 800);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = Math.round((width * from.naturalHeight) / from.naturalWidth);
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(from, 0, 0, canvas.width, canvas.height);
+  canvas.className = like.className;
+  canvas.setAttribute('data-flight', 'art');
+  return canvas;
 }
 
 // Builds the stand-in and puts it on the page, unplaced and untransformed.
-function buildCopy(bookEl: HTMLElement, slotEl: HTMLElement): Copy | null {
+// `picture` is the element whose cover it should carry.
+function buildCopy(
+  bookEl: HTMLElement,
+  slotEl: HTMLElement,
+  picture: Element | null
+): Copy | null {
   const clone = bookEl.cloneNode(true) as HTMLElement;
-  const art = clone.querySelector<HTMLElement>('[data-flight="art"]');
+  let art = clone.querySelector<HTMLElement>('[data-flight="art"]');
   if (!art) return null;
+
+  const painted = paint(picture, art);
+  if (painted) {
+    art.replaceWith(painted);
+    art = painted;
+  } else if (art instanceof HTMLImageElement) {
+    art.loading = 'eager';
+    art.decoding = 'sync';
+  }
 
   // A copy of a button, with everything that made it a button taken off it.
   clone.setAttribute('aria-hidden', 'true');
@@ -209,7 +250,14 @@ function buildCopy(bookEl: HTMLElement, slotEl: HTMLElement): Copy | null {
   plate.appendChild(camera);
   document.body.appendChild(plate);
 
-  return { plate, camera, stage, clone, art, edge: clone.querySelector('[data-flight="edge"]') };
+  return {
+    plate,
+    camera,
+    stage,
+    clone,
+    art,
+    spine: clone.querySelector<HTMLElement>('[data-flight="spine"]'),
+  };
 }
 
 function register(flight: Flight) {
@@ -247,8 +295,10 @@ export function launchFlight(
 ): boolean {
   if (current || typeof document === 'undefined') return false;
 
-  // Measured with the hover lift taken off, so the book leaves from where it
-  // stands on the shelf rather than from wherever the pointer had nudged it.
+  // Measured with the hover lift taken off, since that is where the rig has to
+  // stand. The lift itself is given back to the copy below, or the book would
+  // drop onto the shelf for a frame before rising off it.
+  const nudge = new DOMMatrixReadOnly(window.getComputedStyle(bookEl).transform).m42;
   const priorTransform = bookEl.style.transform;
   const priorTransition = bookEl.style.transition;
   bookEl.style.transition = 'none';
@@ -261,14 +311,15 @@ export function launchFlight(
     bookEl.style.transition = priorTransition;
   };
 
-  const copy = buildCopy(bookEl, slotEl);
+  const copy = buildCopy(bookEl, slotEl, bookEl.querySelector('[data-flight="art"]'));
   if (!copy) {
     restore();
     return false;
   }
 
-  const { plate, camera, stage, art, edge } = copy;
+  const { plate, camera, stage, art, spine } = copy;
   placeRig(camera, stage, bookBox, slotBox);
+  stage.style.transform = `translateY(${nudge}px) translateZ(0px) rotateY(0deg)`;
 
   // The copy has to be given a resting style of its own before it is told to
   // move, or the browser has nothing to transition from and the book simply
@@ -276,6 +327,7 @@ export function launchFlight(
   void stage.offsetWidth;
   stage.style.transition = `transform ${LIFT_MS}ms ${LIFT_EASE}`;
   stage.style.transform = LIFT_TRANSFORM;
+  fadeSpine(spine, 0, LIFT_MS, SPINE_OUT);
 
   bookEl.style.visibility = 'hidden';
 
@@ -286,7 +338,7 @@ export function launchFlight(
     camera,
     stage,
     art,
-    edge,
+    spine,
     readyAt: performance.now() + LIFT_MS,
     drift: setTimeout(() => {
       stage.style.transition = `transform ${DRIFT_MS}ms linear`;
@@ -365,7 +417,6 @@ export function arriveFlight(
 
     flight.plate.style.transition = `transform ${LAND_MS}ms ${LAND_EASE}`;
     mapPlate(flight.plate, from, to);
-    fadeEdge(flight, 0);
     finish(flight, reveal);
   };
 
@@ -403,16 +454,12 @@ export function launchReturn(
   const heroBox = boxOf(heroEl);
   if (heroBox.width < 1) return false;
 
-  const copy = buildCopy(bookEl, slotEl);
+  // The page's cover is already loaded and at a better size than the shelf's
+  // would be, so the copy carries that picture.
+  const copy = buildCopy(bookEl, slotEl, heroEl);
   if (!copy) return false;
 
-  const { plate, camera, stage, art, edge } = copy;
-
-  // The page's cover is already loaded and at a better size than the shelf's
-  // would be, so the copy carries that picture rather than fetching its own.
-  if (art instanceof HTMLImageElement && heroEl instanceof HTMLImageElement) {
-    art.src = heroEl.src;
-  }
+  const { plate, camera, stage, art, spine } = copy;
 
   // The stencil is parked far off the page, so the rig is placed by the shape
   // of it rather than the position: the book's own box put where the cover on
@@ -426,7 +473,7 @@ export function launchReturn(
   // in for, before anything is allowed to move.
   stage.style.transition = 'none';
   stage.style.transform = LIFT_TRANSFORM;
-  if (edge) edge.style.opacity = '0';
+  if (spine) spine.style.opacity = '0';
   mapPlate(plate, boxOf(art), heroBox);
 
   const priorVisibility = heroEl.style.visibility;
@@ -437,10 +484,6 @@ export function launchReturn(
   void stage.offsetWidth;
   stage.style.transition = `transform ${PICKUP_MS}ms ${PICKUP_EASE}`;
   stage.style.transform = PICKUP_TRANSFORM;
-  if (edge) {
-    edge.style.transition = `opacity ${HOLD_MS * 2}ms linear`;
-    edge.style.opacity = '1';
-  }
 
   const flight: Flight = {
     bookId,
@@ -449,7 +492,7 @@ export function launchReturn(
     camera,
     stage,
     art,
-    edge,
+    spine,
     readyAt: performance.now() + HOLD_MS,
     landing: false,
     undo: () => {
@@ -533,6 +576,7 @@ export function arriveShelf(
     flight.plate.style.transform = 'none';
     flight.stage.style.transition = `transform ${RETURN_MS}ms ${TURN_EASE}`;
     flight.stage.style.transform = 'none';
+    fadeSpine(flight.spine, 1, RETURN_MS, SPINE_IN);
     finish(flight, reveal, RETURN_MS);
   };
 
@@ -575,10 +619,17 @@ function freeze(flight: Flight): Box {
   return boxOf(flight.art);
 }
 
-function fadeEdge(flight: Flight, to: number) {
-  if (!flight.edge) return;
-  flight.edge.style.transition = `opacity ${Math.round(LAND_MS * 0.7)}ms linear`;
-  flight.edge.style.opacity = String(to);
+function fadeSpine(
+  spine: HTMLElement | null,
+  to: number,
+  turn: number,
+  when: { delay: number; length: number }
+) {
+  if (!spine) return;
+  spine.style.transition = `opacity ${Math.round(turn * when.length)}ms linear ${Math.round(
+    turn * when.delay
+  )}ms`;
+  spine.style.opacity = String(to);
 }
 
 function finish(flight: Flight, reveal: () => void, after: number = LAND_MS) {

@@ -5,11 +5,11 @@
 // they are better read fresh than baked into a document that is rewritten on
 // every edit.
 
-import { isValidWorkId } from './bookTypes';
+import { isValidWorkId, workIdFromKey, type BookEdition } from './bookTypes';
+import type { BookSeries, SeriesBook } from './bookSeries';
 
 export interface BookDetail {
   description: string | null;
-  subjects: string[];
   covers: number[];
   // Open Library's own reader score, rescaled from its five stars to the ten
   // point scale everything else on the page uses.
@@ -51,6 +51,8 @@ function cleanDescription(raw: unknown): string | null {
   if (!text) return null;
 
   const cleaned = text
+    // First, or a divider typed on Windows is not recognised as one.
+    .replace(/\r\n/g, '\n')
     // "([source][1])" and "----------" dividers, which is how the footers are
     // written. Everything after the first one is cataloguing, not description.
     .split(/\n-{3,}\n/)[0]
@@ -60,32 +62,10 @@ function cleanDescription(raw: unknown): string | null {
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/(^|\s)\*(\S[^*]*?)\*/g, '$1$2')
     .replace(/<[^>]+>/g, '')
-    .replace(/\r\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
   return cleaned.length > 0 ? cleaned : null;
-}
-
-// Subject lists are long and full of cataloguing terms that mean nothing to a
-// reader. These are the ones worth none of the space.
-const SUBJECT_NOISE = /^(accessible book|protected daisy|in library|overdrive|large type|open library|internet archive|lending library|popular print disabled)/i;
-
-function usefulSubjects(raw: unknown, limit: number): string[] {
-  if (!Array.isArray(raw)) return [];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const entry of raw) {
-    if (typeof entry !== 'string') continue;
-    const value = entry.trim();
-    if (!value || value.length > 34 || SUBJECT_NOISE.test(value)) continue;
-    const key = value.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(value);
-    if (out.length >= limit) break;
-  }
-  return out;
 }
 
 // A work whose record was merged into another answers with a redirect record
@@ -120,7 +100,6 @@ export async function fetchBookDetail(id: string): Promise<BookDetail | null> {
 
   return {
     description: cleanDescription(work.description),
-    subjects: usefulSubjects(work.subjects, 10),
     covers: Array.isArray(work.covers)
       ? work.covers.filter((c: unknown): c is number => typeof c === 'number' && c > 0)
       : [],
@@ -132,4 +111,164 @@ export async function fetchBookDetail(id: string): Promise<BookDetail | null> {
         : null,
     readerRatingCount: typeof count === 'number' ? count : 0,
   };
+}
+
+const LANGUAGES: Record<string, string> = {
+  fre: 'French', fra: 'French', ger: 'German', deu: 'German', spa: 'Spanish', ita: 'Italian',
+  por: 'Portuguese', dut: 'Dutch', nld: 'Dutch', swe: 'Swedish', nor: 'Norwegian', dan: 'Danish',
+  fin: 'Finnish', pol: 'Polish', rus: 'Russian', jpn: 'Japanese', chi: 'Chinese', zho: 'Chinese',
+  kor: 'Korean', tur: 'Turkish', heb: 'Hebrew', ara: 'Arabic', gre: 'Greek', cze: 'Czech',
+  hun: 'Hungarian', rum: 'Romanian', ukr: 'Ukrainian', cat: 'Catalan', per: 'Persian',
+};
+
+function firstText(value: unknown): string | null {
+  const first = Array.isArray(value) ? value.find((v) => typeof v === 'string' && v.trim()) : value;
+  return typeof first === 'string' && first.trim() ? first.trim() : null;
+}
+
+function toEdition(raw: any): BookEdition | null {
+  const id = typeof raw?.key === 'string' ? raw.key.match(/OL\d+M/)?.[0] : null;
+  const coverId = Array.isArray(raw?.covers)
+    ? raw.covers.find((c: unknown) => typeof c === 'number' && c > 0)
+    : null;
+  const isbns = [raw?.isbn_13, raw?.isbn_10]
+    .flat()
+    .filter((v): v is string => typeof v === 'string')
+    .map((v) => v.replace(/[^0-9Xx]/g, ''));
+  // Neither a picture nor a number to find one by.
+  if (!id || (!coverId && isbns.length === 0)) return null;
+
+  const code = raw.languages?.[0]?.key?.split('/').pop() ?? null;
+  // Dates are typed by hand in every format there is. The year is the part
+  // they agree on.
+  const year = String(raw.publish_date ?? '').match(/\b(1[5-9]|20)\d{2}\b/)?.[0];
+  const format = firstText(raw.physical_format);
+
+  return {
+    id,
+    title: firstText(raw.title) ?? '',
+    coverId: coverId ?? null,
+    publisher: firstText(raw.publishers),
+    year: year ? Number(year) : null,
+    format: format ? format.charAt(0).toUpperCase() + format.slice(1) : null,
+    language: !code || code === 'eng' ? null : LANGUAGES[code] ?? code.toUpperCase(),
+    pages:
+      typeof raw.number_of_pages === 'number' && raw.number_of_pages > 0
+        ? raw.number_of_pages
+        : null,
+    isbns,
+  };
+}
+
+// Null when Open Library could not be reached, which is not the same as a book
+// with no editions on file.
+export async function fetchBookEditions(id: string): Promise<BookEdition[] | null> {
+  if (!isValidWorkId(id)) return null;
+
+  const data = await getJson(`https://openlibrary.org/works/${id}/editions.json?limit=1000`);
+  if (!data || !Array.isArray(data.entries)) return null;
+
+  const seen = new Set<string>();
+  const editions: BookEdition[] = [];
+  for (const raw of data.entries) {
+    const edition = toEdition(raw);
+    if (!edition) continue;
+    const key = edition.coverId ? String(edition.coverId) : edition.isbns.join();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    editions.push(edition);
+  }
+
+  // English first, then newest, which is likeliest to be the copy in hand.
+  return editions.sort(
+    (a, b) =>
+      Number(a.language !== null) - Number(b.language !== null) || (b.year ?? 0) - (a.year ?? 0)
+  );
+}
+
+const SERIES_FIELDS = [
+  'key',
+  'title',
+  'author_name',
+  'author_key',
+  'first_publish_year',
+  'cover_i',
+  'number_of_pages_median',
+  'subject',
+  'series_key',
+  'series_name',
+  'series_position',
+].join(',');
+const AUTHOR_LIMIT = 12;
+
+function searchBooks(query: string, extra: string): Promise<any | null> {
+  return getJson(
+    `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=${SERIES_FIELDS}${extra}`
+  );
+}
+
+function toSeriesBook(doc: any, seriesKey: string | null): SeriesBook | null {
+  const id = workIdFromKey(doc?.key);
+  const title = firstText(doc?.title);
+  if (!id || !title) return null;
+  const at = seriesKey ? (doc.series_key ?? []).indexOf(seriesKey) : -1;
+  return {
+    id,
+    title,
+    authors: Array.isArray(doc.author_name) ? doc.author_name.slice(0, 4) : [],
+    published: typeof doc.first_publish_year === 'number' ? doc.first_publish_year : null,
+    coverId: typeof doc.cover_i === 'number' && doc.cover_i > 0 ? doc.cover_i : null,
+    pages: typeof doc.number_of_pages_median === 'number' ? doc.number_of_pages_median : null,
+    subjects: Array.isArray(doc.subject) ? doc.subject.slice(0, 8) : [],
+    position: at >= 0 ? doc.series_position?.[at] || null : null,
+    status: null,
+  };
+}
+
+// Null when there is nothing else to list, undefined when Open Library could
+// not be reached.
+export async function fetchBookSeries(id: string): Promise<BookSeries | null | undefined> {
+  if (!isValidWorkId(id)) return null;
+
+  const own = await searchBooks(`key:/works/${id}`, '&limit=1');
+  if (!own) return undefined;
+  const doc = own.docs?.[0];
+  if (!doc) return null;
+
+  const gather = (found: any, seriesKey: string | null): SeriesBook[] =>
+    (Array.isArray(found?.docs) ? found.docs : [])
+      .map((d: any) => toSeriesBook(d, seriesKey))
+      .filter((b: SeriesBook | null): b is SeriesBook => b !== null && b.id !== id);
+
+  const seriesKey = firstText(doc.series_key);
+  if (seriesKey && /^OL\d+L$/.test(seriesKey)) {
+    const found = await searchBooks(`series_key:${seriesKey}`, '&limit=60');
+    if (!found) return undefined;
+    const books = gather(found, seriesKey).sort((a, b) => {
+      const order =
+        (parseFloat(a.position ?? '') || Infinity) - (parseFloat(b.position ?? '') || Infinity);
+      // Two unnumbered books subtract to NaN.
+      return order || (a.published ?? 9999) - (b.published ?? 9999);
+    });
+    if (books.length > 0) {
+      return { kind: 'series', name: firstText(doc.series_name) ?? 'Series', books };
+    }
+  }
+
+  // Plenty of books that belong together were never filed as a series, The
+  // Hobbit among them.
+  const authorKey = firstText(doc.author_key);
+  if (!authorKey || !/^OL\d+A$/.test(authorKey)) return null;
+  const found = await searchBooks(
+    `author_key:${authorKey} language:eng`,
+    `&sort=editions&limit=${AUTHOR_LIMIT + 8}`
+  );
+  if (!found) return undefined;
+  const books = gather(
+    // Only what they wrote themselves, not what they are credited on.
+    { docs: (found.docs ?? []).filter((d: any) => d.author_key?.[0] === authorKey) },
+    null
+  ).slice(0, AUTHOR_LIMIT);
+  if (books.length === 0) return null;
+  return { kind: 'author', name: firstText(doc.author_name) ?? 'this author', books };
 }

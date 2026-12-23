@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './library.module.css';
+import useCoverRatio from './useCoverRatio';
 import { arriveShelf, launchFlight, returnPendingFor } from '../../lib/bookFlight';
 import {
-  BOOK_COVER_DEPTH,
   BOOK_STATUS_BY_ID,
   authorLine,
   bindingFor,
   bookCoverUrl,
+  coverAt,
   bookHeightFor,
+  pagesOf,
   spineWidthFor,
   type LibraryBook,
 } from '../../lib/bookTypes';
@@ -20,8 +22,7 @@ import {
 // swapping one image for another.
 //
 // Only two of the six faces are built. Nothing ever rotates far enough to
-// show the back cover, the foot or the fore-edge, and the page block that
-// would be visible is faked with a strip on the cover itself.
+// show the back cover, the foot or the fore-edge.
 //
 // Taking one off the shelf is handled by src/lib/bookFlight.ts, because the
 // movement has to outlive this component: it carries on through the route
@@ -82,7 +83,8 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
   const binding = bindingFor(book);
   const status = BOOK_STATUS_BY_ID[book.status];
   // An uploaded cover wins over whatever Open Library has on file.
-  const cover = book.poster ?? bookCoverUrl(book.coverId, 'M');
+  const cover = coverAt(book.poster ?? bookCoverUrl(book.coverId), 'small');
+  const { ratio } = useCoverRatio(cover, book.coverRatio);
   const author = authorLine(book.authors);
 
   return (
@@ -92,9 +94,9 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
       className={styles.bookSlot}
       style={
         {
-          '--spine-w': `${spineWidthFor(book.pages)}px`,
+          '--spine-w': `${spineWidthFor(pagesOf(book))}px`,
           '--book-h': `${bookHeightFor(book.id)}px`,
-          '--cover-d': `${BOOK_COVER_DEPTH}px`,
+          '--cover-d': `${bookHeightFor(book.id) * ratio}px`,
           '--binding': binding.base,
           '--binding-edge': binding.edge,
           '--binding-ink': binding.ink,
@@ -113,7 +115,7 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
         data-tip={`${book.title} — ${author}`}
         aria-label={`Open ${book.title} by ${author}`}
       >
-        <span className={styles.bookSpine}>
+        <span className={styles.bookSpine} data-flight="spine">
           {/* The status, read the way a library sticker is: a band of colour
               near the head of the spine, legible from across the shelf. */}
           <span className={styles.bookBand} style={{ backgroundColor: status?.color ?? '#555' }} />
@@ -127,8 +129,8 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
         <span className={styles.bookFace}>
           {/* data-flight marks the parts the flight to the next page has to
               find on its copy of this book: the cover, which is the thing
-              being moved, and the page block, which the page it lands on
-              does not have. */}
+              being moved, and the spine, which the page it lands on does
+              not have. */}
           {cover ? (
             <img
               className={styles.bookFaceArt}
@@ -144,9 +146,6 @@ const ShelfBook: React.FC<ShelfBookProps> = ({ book, onOpen, onWarm }) => {
               <span className={styles.bookFaceBlankAuthor}>{author}</span>
             </span>
           )}
-          {/* The page block. Faking it on the cover costs one element; a real
-              face would need the two covers and the fore-edge between them. */}
-          <span className={styles.bookFaceEdge} data-flight="edge" aria-hidden="true" />
         </span>
       </button>
     </div>

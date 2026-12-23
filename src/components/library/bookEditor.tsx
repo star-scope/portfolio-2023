@@ -13,29 +13,23 @@ import {
 
 interface BookEditorProps {
   book: LibraryBook;
-  // Other covers Open Library holds for this work, which is usually where a
-  // better one is. Empty until the detail fetch lands.
-  otherCovers: number[];
   onPatch: (patch: Partial<LibraryBook>) => void;
+  // A change of cover, which takes the spine with it.
+  onCover: (patch: Partial<LibraryBook>, url: string | null) => void;
   onRemove: () => void;
   onClose: () => void;
 }
 
 const BookEditor: React.FC<BookEditorProps> = ({
   book,
-  otherCovers,
   onPatch,
+  onCover,
   onRemove,
   onClose,
 }) => {
   const currentBinding = bindingIndexFor(book);
   const currentGenre = genreOf(book);
   const shelfCover = book.poster ?? bookCoverUrl(book.coverId, 'M');
-
-  // Whatever Open Library has, with the one in use first and no repeats.
-  const covers = Array.from(
-    new Set([...(book.coverId != null ? [book.coverId] : []), ...otherCovers])
-  );
 
   return (
     <div
@@ -75,10 +69,21 @@ const BookEditor: React.FC<BookEditorProps> = ({
         </div>
 
         <span className={styles.fieldLabel}>SPINE</span>
-        <p className={styles.artHint}>
-          The binding on the shelf. Picked from the title when nothing is chosen.
-        </p>
         <div className={styles.spineRow}>
+          {book.spine && (
+            <button
+              type="button"
+              className={`${styles.spineSwatch} ${
+                book.binding == null ? styles.spineSwatchActive : ''
+              }`}
+              style={{ backgroundColor: book.spine.base, color: book.spine.ink }}
+              aria-label="Match the cover"
+              aria-pressed={book.binding == null}
+              onClick={() => onPatch({ binding: null })}
+            >
+              <span className={styles.spineSwatchLine} />
+            </button>
+          )}
           {Array.from({ length: BINDING_COUNT }, (_, i) => {
             const swatch = bindingAt(i);
             const active = currentBinding === i;
@@ -98,52 +103,26 @@ const BookEditor: React.FC<BookEditorProps> = ({
               </button>
             );
           })}
-          {book.binding != null && (
+          {book.binding != null && !book.spine && (
             <button
               type="button"
               className={styles.chip}
-              onClick={() => onPatch({ binding: undefined })}
+              onClick={() => onPatch({ binding: null })}
             >
               AUTO
             </button>
           )}
         </div>
 
-        <span className={styles.fieldLabel}>COVER</span>
-        {covers.length > 1 && (
-          <>
-            <p className={styles.artHint}>
-              Open Library holds {covers.length} for this one. Editions differ, so a better
-              cover is often just a different printing.
-            </p>
-            <div className={styles.coverRow}>
-              {covers.slice(0, 12).map((coverId) => {
-                const active = !book.customArt && book.coverId === coverId;
-                return (
-                  <button
-                    key={coverId}
-                    type="button"
-                    className={`${styles.coverPick} ${active ? styles.coverPickActive : ''}`}
-                    aria-label={`Use cover ${coverId}`}
-                    aria-pressed={active}
-                    // Choosing one of these means the uploaded image is no
-                    // longer what is wanted, so the override is dropped.
-                    onClick={() => onPatch({ coverId, poster: undefined, customArt: false })}
-                  >
-                    <img src={bookCoverUrl(coverId, 'M') ?? undefined} alt="" loading="lazy" />
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-
         <ArtUpload
           gameId={book.id}
+          keepShape
           currentArt={shelfCover}
           hasCustomArt={Boolean(book.customArt)}
-          onUploaded={(url) => onPatch({ poster: url, customArt: true })}
-          onCleared={() => onPatch({ poster: undefined, customArt: false })}
+          onUploaded={(url) => onCover({ poster: url, customArt: true }, url)}
+          onCleared={() =>
+            onCover({ poster: null, customArt: false }, bookCoverUrl(book.coverId, 'M'))
+          }
         />
 
         <div className={styles.modalActions}>
