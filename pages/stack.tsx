@@ -123,7 +123,7 @@ const Stack: React.FC = () => (
     <div id="mainContainer">
     <main id="cardContainer">
         {stackSections.map((section) => (
-        <StackCard {...section} itemsPerRow={section.itemsPerRow || 4} />
+        <StackCard key={section.title} {...section} itemsPerRow={section.itemsPerRow || 4} />
         ))}
     </main>
     </div>

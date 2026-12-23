@@ -6,25 +6,33 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@types/node": "20.4.0",
-    "@types/react-dom": "18.2.6",
+    "@types/node": "^20.19.43",
+    "@types/react-dom": "^19.3.0",
     "@upstash/redis": "^1.34.0",
     "autoprefixer": "10.4.14",
     "axios": "^1.7.2",
     "googleapis": "^140.0.0",
-    "next": "^13.4.8",
-    "postcss": "8.4.25",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
+    "next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-masonry-css": "^1.0.16",
     "sonner": "^0.5.0",
     "tailwindcss": "3.3.2"
   },
   "devDependencies": {
-    "@types/react": "^18.2.14",
-    "typescript": "^5.1.6"
+    "@types/react": "^19.3.4",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "sonner": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    }
   }
 }

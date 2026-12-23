@@ -2,7 +2,13 @@ module.exports = {
     reactStrictMode: true,
     // assetPrefix: process.env.DEPLOY_GH_PAGES ? '/portfolio-2023/' : '',
     images: {
-      domains: ['lh3.googleusercontent.com', 'drive.google.com', 'res.cloudinary.com'],
+      // The same three hosts as before. Newer Next dropped the old `domains`
+      // list in favour of patterns, which also pin these to https.
+      remotePatterns: [
+        { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+        { protocol: 'https', hostname: 'drive.google.com' },
+        { protocol: 'https', hostname: 'res.cloudinary.com' },
+      ],
     },
     // `next dev` and `next build` both own .next, and running one while the
     // other is up corrupts it: the dev server starts serving "missing required
