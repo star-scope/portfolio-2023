@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // wrapped, because storage throws rather than returning null in a private
 // window or with site data blocked.
 
-export type TabId = 'games' | 'goty';
+export type TabId = 'games' | 'goty' | 'books';
 
 const STORAGE_KEY = 'library:view';
 const SCROLL_SAVE_MS = 250;
@@ -27,7 +27,8 @@ function readState(): ViewState | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const tab: TabId = parsed?.tab === 'goty' ? 'goty' : 'games';
+    const tab: TabId =
+      parsed?.tab === 'goty' || parsed?.tab === 'books' ? parsed.tab : 'games';
     const scroll = parsed?.scroll && typeof parsed.scroll === 'object' ? parsed.scroll : {};
     return { tab, scroll };
   } catch {

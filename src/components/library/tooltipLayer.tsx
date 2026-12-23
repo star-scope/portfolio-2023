@@ -70,6 +70,10 @@ const TooltipLayer: React.FC = () => {
 
     document.addEventListener('mouseover', onOver);
     document.addEventListener('mouseout', onOut);
+    // A hint about what a control does has done its job once the control has
+    // been used, and the pointer is still sitting on it afterwards. It was
+    // left hanging over a book on its way off the shelf.
+    document.addEventListener('click', hide, true);
     document.addEventListener('focusin', onOver);
     document.addEventListener('focusout', onOut);
     document.addEventListener('keydown', onKey);
@@ -82,6 +86,7 @@ const TooltipLayer: React.FC = () => {
     return () => {
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseout', onOut);
+      document.removeEventListener('click', hide, true);
       document.removeEventListener('focusin', onOver);
       document.removeEventListener('focusout', onOut);
       document.removeEventListener('keydown', onKey);

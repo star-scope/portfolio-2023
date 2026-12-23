@@ -49,6 +49,7 @@
 }
 
 .tabs {
+  position: relative;
   display: flex;
   gap: 8px;
   margin: 28px 0 32px;
@@ -58,14 +59,15 @@
 .tab {
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   color: #666666;
   cursor: pointer;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.3em;
-  padding: 10px 14px;
-  transition: color 0.15s, border-color 0.15s;
+  /* The extra two at the bottom stand in for the border this used to carry,
+     so swapping it for the sliding bar below did not move the tab row. */
+  padding: 10px 14px 12px;
+  transition: color 0.15s;
 }
 
 .tab:hover {
@@ -74,7 +76,101 @@
 
 .tabActive {
   color: #cccccc;
-  border-bottom-color: #00a9fb;
+}
+
+/* One underline that travels between the tabs, rather than a border on each.
+   Borders can only cross-fade, which says a tab changed but not which way you
+   went.
+
+   Width is set in pixels rather than as scaleX on a 1px bar. The scaled
+   version multiplies whatever that 1px actually rounded to, and at any
+   browser zoom where it does not land on exactly 1 the error is multiplied
+   by eighty as well, which put the bar well to the right of its tab.
+
+   Both numbers come from pages/library.tsx, which measures the active label.
+
+   Sits directly above the row's own rule, where the old per-tab border was,
+   rather than straddling it. */
+.tabInk {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: #00a9fb;
+  transform: translateX(0);
+  pointer-events: none;
+}
+
+/* Added a frame after the first measurement: without it the bar would slide
+   in from the left edge on load, as though a tab had just been clicked. */
+.tabInkReady {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Switching tabs replaces the entire panel, which read as a hard cut. It now
+   opens the way the rest of the site does: each section lifts twenty pixels
+   into place as it fades, a tenth of a second after the one above it. Same
+   keyframes, duration and gap as the homepage sections in src/styles/styles.css.
+
+   The editors are excluded. They are direct children of these tabs too, but
+   they are position: fixed and they appear on a click rather than with the
+   tab, so a reveal would both fade a modal in over a second and, while the
+   transform was live, have it lay itself out against this panel instead of
+   the viewport.
+
+   For the same reason the fill is backwards, never forwards: once a section
+   has arrived it keeps no transform of its own. */
+.tabPanel > *:not(.overlay) {
+  animation: tabReveal 1s backwards;
+}
+
+.tabPanel > *:nth-child(2):not(.overlay) {
+  animation-delay: 0.1s;
+}
+
+.tabPanel > *:nth-child(3):not(.overlay) {
+  animation-delay: 0.2s;
+}
+
+.tabPanel > *:nth-child(4):not(.overlay) {
+  animation-delay: 0.3s;
+}
+
+/* Everything past the fourth comes in together. The homepage stops at five
+   sections; GOTY has a block per year, and letting those keep counting would
+   have the last one arrive three seconds after the click. */
+.tabPanel > *:nth-child(n + 5):not(.overlay) {
+  animation-delay: 0.4s;
+}
+
+@keyframes tabReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keep the arrival legible, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .tabInkReady {
+    transition: none;
+  }
+
+  .tabPanel > *:not(.overlay) {
+    animation: tabFade 140ms ease backwards;
+  }
+}
+
+@keyframes tabFade {
+  from {
+    opacity: 0;
+  }
 }
 
 .sectionLabel {
@@ -733,6 +829,17 @@
   /* A button centres its text by default, which was centring the title and
      date along with it. */
   text-align: left;
+  /* The lift every other card on the site does: five pixels, a tenth of a
+     second, shadow left where it is. The tilt below belongs to this card
+     alone; this is the part that makes it one of the family. It sits on the
+     button and the tilt sits on the inner, so the two never contend for the
+     same transform. */
+  transition: transform 100ms ease;
+}
+
+.gameCard:hover,
+.gameCard:focus-visible {
+  transform: translateY(-5px);
 }
 
 .gameCardFrame {
@@ -956,6 +1063,11 @@
   .gameCardFrame {
     transform: none !important;
     transition: box-shadow 220ms ease;
+  }
+
+  .gameCard:hover,
+  .gameCard:focus-visible {
+    transform: none;
   }
 
   .gameCardSheen {
@@ -1335,11 +1447,21 @@
   color: inherit;
   display: flex;
   flex-direction: column;
-  transition: transform 0.12s;
+  /* Same lift as the cards everywhere else on the site. */
+  transition: transform 100ms ease;
 }
 
+/* No resting shadow to add here, unlike the cards this lift came from: every
+   filled slot already carries one in its rank colour, set inline in
+   gotyTab.tsx, and that is what the lift reads against. */
 .slot:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot:hover {
+    transform: none;
+  }
 }
 
 .slotEmpty {
@@ -1855,4 +1977,686 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+
+/* ==========================================================================
+   BOOKS
+   ========================================================================== */
+
+/* The shelves.
+   One wrapping row of books with the planks painted on behind them, rather
+   than a list of shelf elements each holding a slice of the collection. A
+   real shelf per row would have to know how many books fit before it could
+   render, which means measuring, which means the shelves rebuild themselves
+   on every resize. A repeating background cannot get that wrong: the books
+   wrap wherever they wrap and a plank is already waiting under each line.
+
+   For that to hold, every line has to be exactly one plank pitch tall, which
+   is why each slot is a fixed height with its book standing on the bottom of
+   it rather than the slot growing to fit the book. */
+/* A slot gets its height from the shelf it is standing on, so anywhere a book
+   is built outside one — the stencil a book's own page keeps, so that it has
+   something to copy when the book goes back — has to bring these with it. */
+.shelfMetrics {
+  --shelf-tall: 222px;
+  --shelf-plank: 17px;
+  --shelf-pitch: 239px;
+}
+
+.shelfWall {
+  composes: shelfMetrics;
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  /* Room on the right for a book to swing out at the end of a line without
+     pushing the page sideways. The planks run under it, which reads as the
+     empty end of a shelf rather than as a margin. */
+  padding: 0 120px 0 4px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) var(--shelf-tall),
+    #4a4038 var(--shelf-tall),
+    #2a241f calc(var(--shelf-tall) + 3px),
+    #1a1613 calc(var(--shelf-tall) + 12px),
+    #0c0a09 calc(var(--shelf-tall) + var(--shelf-plank)),
+    rgba(0, 0, 0, 0) calc(var(--shelf-tall) + var(--shelf-plank)),
+    rgba(0, 0, 0, 0) var(--shelf-pitch)
+  );
+}
+
+.shelfEmpty {
+  margin: 48px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #6a6a6a;
+}
+
+.bookSlot {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--shelf-pitch);
+  padding-bottom: var(--shelf-plank);
+  margin-right: 3px;
+  display: flex;
+  align-items: flex-end;
+  /* Per book rather than on the whole wall. One perspective across a grid
+     this wide puts its vanishing point in the middle of the page, so books
+     at the ends would be seen almost edge on and lean away from the centre
+     like a fisheye photograph. A camera each keeps every book square. */
+  perspective: 1100px;
+}
+
+/* Over its neighbours while it is moving, or the book coming off the shelf
+   would slide behind the one beside it. */
+.bookSlot:hover {
+  z-index: 6;
+}
+
+/* The shadow the book casts on the plank it is standing on. A ::before so it
+   paints under the book; the book's own transform lifts it into a layer
+   above this one. */
+.bookSlot::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: calc(var(--shelf-plank) - 3px);
+  height: 12px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+
+.bookSlot:hover::before {
+  opacity: 0.45;
+}
+
+.book {
+  position: relative;
+  width: var(--spine-w);
+  height: var(--book-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  /* What makes the spine and the cover two faces of one object rather than
+     two pictures stacked on each other. */
+  transform-style: preserve-3d;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The little lift. */
+.book:hover {
+  transform: translateY(-9px);
+}
+
+.book:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 4px;
+}
+
+/* Taking a book off the shelf happens somewhere else: the moment it is
+   clicked, a copy of it is parked on top of the page in plain DOM and that
+   copy does the moving, because this one is inside the library page and is
+   about to be thrown away by the route change. See src/lib/bookFlight.ts. */
+
+/* The face in the room. Cloth, with the light falling across it: bright down
+   the rounded edge nearest the viewer and dark where it turns away. */
+.bookSpine {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 1px 1px 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(255, 255, 255, 0.13) 12%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(0, 0, 0, 0.26) 86%,
+      rgba(0, 0, 0, 0.62) 100%
+    ),
+    var(--binding);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  backface-visibility: hidden;
+}
+
+/* Where it is in the reading, as a band near the head of the spine. */
+.bookBand {
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 2px;
+  opacity: 0.92;
+}
+
+/* The gilt line at the tail, which is what most cloth bindings actually have
+   down there and what stops the spine reading as a plain block of colour. */
+.bookFoot {
+  position: absolute;
+  bottom: 12px;
+  left: 5px;
+  right: 5px;
+  height: 1px;
+  background: currentColor;
+  color: var(--binding-ink);
+  opacity: 0.3;
+}
+
+.bookSpineInk {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Clear of the band at the head and the gilt line at the tail, and no
+     more: every pixel given back here is a title that does not need an
+     ellipsis. */
+  max-height: calc(100% - 34px);
+  padding: 2px 0;
+  color: var(--binding-ink);
+  /* Tied to the thickness: an eleven point title on a twenty one pixel spine
+     has nowhere to sit. */
+  font-size: clamp(8px, calc(var(--spine-w) * 0.3), 12px);
+  letter-spacing: 0.05em;
+  overflow: hidden;
+}
+
+/* In a vertical writing mode the flex main axis runs down the spine, so these
+   are heights where they would usually be widths. The title takes whatever
+   the author leaves, rather than the two splitting the spine evenly and both
+   ending in an ellipsis. */
+.bookSpineTitle {
+  flex: 0 1 auto;
+  min-height: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookSpineAuthor {
+  flex: 0 0 auto;
+  font-size: 0.82em;
+  opacity: 0.62;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 48px;
+}
+
+/* The front cover, hinged to the spine's right edge and folded back into the
+   screen so the book has a body. Edge on at rest, which is exactly how much
+   of its cover a book on a shelf shows. */
+.bookFace {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--cover-d);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: var(--binding-edge);
+  border-radius: 0 3px 3px 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.bookFaceArt {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Plenty of older works have no cover on file, and a grey rectangle says
+   nothing. A set title page in the binding colour at least reads as a book. */
+.bookFaceBlank {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 16px 14px;
+  background: var(--binding);
+  color: var(--binding-ink);
+  text-align: center;
+}
+
+.bookFaceBlankTitle {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.bookFaceBlankAuthor {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book {
+    transition: none;
+  }
+}
+
+/* ---- A book's own page ---- */
+
+/* The cover on the plain page. There is no key art to fill the top with the
+   way a game has. */
+.bookHero {
+  /* Clear of the back link and edit button, which sit over the top edge. */
+  padding-top: 64px;
+}
+
+.bookHeroBody {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  width: 100%;
+  padding-bottom: 34px;
+}
+
+.bookHeroCover {
+  width: 172px;
+  /* The cover's own shape, handed down per book. The book's face on the shelf
+     is cut to the same one, which is what lets a book arriving from the shelf land on this slot exactly, and it
+     stops the page shifting while the cover loads. */
+  aspect-ratio: var(--cover-ar, 2 / 3);
+  object-fit: cover;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  display: block;
+  background: #1b1b1b;
+  /* Standing on the page the way it stands on the shelf: lit from the left,
+     with a spine's worth of shadow down that edge. */
+  box-shadow:
+    inset 6px 0 10px -6px rgba(0, 0, 0, 0.8),
+    0 20px 44px rgba(0, 0, 0, 0.7);
+}
+
+/* A whole book, rendered where nobody will ever see it.
+   A book's page has no shelf on it, so when the book has to go back to one
+   there is nothing to make the copy from. This is that something: the real
+   component, with the real binding and the real measurements, parked off the
+   side of the page and taking up no room. */
+.bookStencil {
+  composes: shelfMetrics;
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  /* Room enough for the widest spine and a full slot. A box of nothing would
+     squeeze the slot inside it and the copy would be built from a book with
+     no width. */
+  width: 200px;
+  height: 260px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Held back while a book is on its way here from the shelf. The hero is the
+   binding colour and nothing else until the book itself arrives in it. */
+.bookWaiting {
+  opacity: 0;
+}
+
+/* And then what the book was carrying comes up under it. Two speeds rather
+   than one, so it reads as information being drawn out of the book rather
+   than as a panel appearing. */
+.bookRise {
+  animation: bookRise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.bookRiseLate {
+  animation: bookRise 460ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both;
+}
+
+@keyframes bookRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookRise,
+  .bookRiseLate {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .bookHeroBody {
+    gap: 18px;
+  }
+
+  .bookHeroCover {
+    width: 112px;
+  }
+}
+
+
+/* ---- One shelf per genre ---- */
+
+.shelfBlock {
+  margin-top: 36px;
+}
+
+.shelfBlock:first-of-type {
+  margin-top: 26px;
+}
+
+.shelfHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.shelfLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8a8a8a;
+  white-space: nowrap;
+}
+
+.shelfRule {
+  flex: 1;
+  height: 1px;
+  background: #1f1f1f;
+}
+
+.shelfCount {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #4a4a4a;
+}
+
+/* The shelf's own margin is gone now that the block above provides it. */
+.shelfBlock .shelfWall {
+  margin-top: 12px;
+}
+
+/* ---- Picking a binding and a cover ---- */
+
+.spineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* A swatch shaped like the thing it makes: a spine, upright, with the same
+   light across it and the same gilt line at the foot. A row of flat circles
+   would not tell you what you were choosing. */
+.spineSwatch {
+  position: relative;
+  width: 26px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 1px 1px 3px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(255, 255, 255, 0.13) 12%,
+    rgba(255, 255, 255, 0.03) 42%,
+    rgba(0, 0, 0, 0.26) 86%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.spineSwatch:hover {
+  transform: translateY(-3px);
+}
+
+.spineSwatchActive {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 0 0 2px #00a9fb;
+}
+
+.spineSwatch:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 3px;
+}
+
+.spineSwatchLine {
+  position: absolute;
+  bottom: 7px;
+  left: 4px;
+  right: 4px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+/* A book's cover in a slot made for a poster: whole, at its own shape. */
+.wholeCover {
+  height: auto;
+  aspect-ratio: auto 2 / 3;
+  object-fit: contain;
+}
+
+.resultThumb.wholeCover {
+  width: 34px;
+}
+
+/* ---- Choosing an edition ---- */
+
+.editionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.editionCurrent {
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
+.editionModal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editionModal .searchInput {
+  flex: 0 0 auto;
+}
+
+.editionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  align-items: end;
+  gap: 20px 14px;
+  margin: 18px -6px 0;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-color: #3a3a3a transparent;
+}
+
+.editionPick {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #cccccc;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editionArt {
+  width: 100%;
+  height: auto;
+  /* The 2:3 only holds the space until the picture arrives with its own. */
+  aspect-ratio: auto 2 / 3;
+  display: block;
+  border-radius: 3px;
+  background: #1b1b1b;
+  margin-bottom: 9px;
+  transition: opacity 0.12s;
+}
+
+.editionPick:hover .editionArt {
+  opacity: 0.8;
+}
+
+.editionArtActive {
+  box-shadow: 0 0 0 2px #00a9fb;
+}
+
+.editionPick:focus-visible {
+  outline: 2px solid #00a9fb;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.editionName,
+.editionMeta {
+  font-size: 11px;
+  line-height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editionMeta {
+  color: #777777;
+}
+
+/* ---- The rest of the series ---- */
+
+.seriesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.seriesItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #1c1c1c;
+}
+
+.seriesItem:first-child {
+  border-top: 0;
+}
+
+.seriesCover {
+  width: 44px;
+  height: auto;
+  aspect-ratio: auto 2 / 3;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: #1b1b1b;
+}
+
+.seriesText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seriesTitle {
+  font-size: 14px;
+  line-height: 19px;
+  color: #cccccc;
+}
+
+.seriesTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.seriesTitle a:hover {
+  text-decoration: underline;
+}
+
+.seriesMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: #777777;
+}
+
+.seriesActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.seriesStatus:not(:last-child) {
+  margin-right: 0;
+}
+
+.seriesActions .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.seriesStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-left: -14px;
+  margin-right: -14px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #888888;
+}
+
+@media (max-width: 640px) {
+  .seriesItem {
+    flex-wrap: wrap;
+  }
+
+  .seriesText {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .seriesActions {
+    justify-content: flex-start;
+    padding-left: 60px;
+  }
 }

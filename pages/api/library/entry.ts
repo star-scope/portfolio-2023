@@ -56,7 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           .map((p, i) => ({ ...p, rank: i + 1 }));
         if (kept.length > 0) goty[year] = kept;
       }
-      await writeLibrary({ games, goty });
+      await writeLibrary({ ...data, games, goty });
       return res.status(200).json({ ok: true });
     }
 

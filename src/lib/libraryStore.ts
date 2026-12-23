@@ -49,6 +49,9 @@ function normalize(raw: unknown): LibraryData {
   return {
     games: Array.isArray(value.games) ? value.games : [],
     goty: value.goty && typeof value.goty === 'object' ? value.goty : {},
+    // Absent on every record written before the books section existed, which
+    // is most of them. An empty list is the right reading of "no books yet".
+    books: Array.isArray(value.books) ? value.books : [],
   };
 }
 

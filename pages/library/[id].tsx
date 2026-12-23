@@ -121,7 +121,6 @@ const GamePage: React.FC<GamePageProps> = ({ game: initialGame, detail }) => {
           <button
             type="button"
             className={styles.editAction}
-            data-tip="Edit this game"
             aria-label="Edit this game"
             onClick={() => setEditing(true)}
           >

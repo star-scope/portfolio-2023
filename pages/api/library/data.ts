@@ -19,7 +19,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!body || !Array.isArray(body.games) || typeof body.goty !== 'object' || body.goty === null) {
         return res.status(400).json({ error: 'Expected a body with games[] and goty{}' });
       }
-      await writeLibrary({ games: body.games, goty: body.goty });
+      // A page loaded before the books section existed posts no books field.
+      // Writing that straight through would erase the shelf, so what is
+      // already stored stands in rather than an empty list.
+      const books = Array.isArray(body.books) ? body.books : (await readLibrary()).books;
+      await writeLibrary({ games: body.games, goty: body.goty, books });
       return res.status(200).json({ success: true });
     }
 

@@ -49,10 +49,13 @@ function devPath(id: string): string {
   return path.join(DEV_DIR, `${id}.jpg`);
 }
 
-// Ids come from the URL, so they decide a filename and a storage key. Only
-// digits are ever valid here, which keeps both out of reach of anything else.
+// Ids come from the URL, so they decide a filename and a storage key, and
+// only these two shapes are ever valid: a RAWG game id, which is digits, and
+// an Open Library work id, which is OL, digits and a W. Both are safe as a
+// filename and neither can reach anything else. They cannot collide with
+// each other either, so one key space holds both.
 export function isValidArtId(id: string): boolean {
-  return /^\d{1,12}$/.test(id);
+  return /^(\d{1,12}|OL\d{1,10}W)$/.test(id);
 }
 
 export async function readArt(id: string): Promise<Buffer | null> {

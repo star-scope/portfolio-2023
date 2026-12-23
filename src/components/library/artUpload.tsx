@@ -12,6 +12,8 @@ interface ArtUploadProps {
   // a replacement against.
   currentArt: string | null;
   hasCustomArt: boolean;
+  // Books come in every shape, so theirs are scaled down but never cropped.
+  keepShape?: boolean;
   onUploaded: (url: string) => void;
   onCleared: () => void;
 }
@@ -25,7 +27,7 @@ interface ArtUploadProps {
 //
 // Cropped rather than letterboxed: these are posters, and a poster with bars
 // down the side is worse than one with its edges trimmed.
-function resizeToCover(file: File): Promise<string> {
+function resizeToCover(file: File, keepShape: boolean): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read that file'));
@@ -34,19 +36,22 @@ function resizeToCover(file: File): Promise<string> {
       image.onerror = () => reject(new Error('That file is not an image the browser can open'));
       image.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = ART_WIDTH;
-        canvas.height = ART_HEIGHT;
+        const fit = Math.min(1, ART_WIDTH / image.width, ART_HEIGHT / image.height);
+        const width = keepShape ? Math.round(image.width * fit) : ART_WIDTH;
+        const height = keepShape ? Math.round(image.height * fit) : ART_HEIGHT;
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
           reject(new Error('Could not prepare the image'));
           return;
         }
 
-        const scale = Math.max(ART_WIDTH / image.width, ART_HEIGHT / image.height);
+        const scale = Math.max(width / image.width, height / image.height);
         const w = image.width * scale;
         const h = image.height * scale;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(image, (ART_WIDTH - w) / 2, (ART_HEIGHT - h) / 2, w, h);
+        ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 
         resolve(canvas.toDataURL('image/jpeg', 0.88));
       };
@@ -60,6 +65,7 @@ const ArtUpload: React.FC<ArtUploadProps> = ({
   gameId,
   currentArt,
   hasCustomArt,
+  keepShape = false,
   onUploaded,
   onCleared,
 }) => {
@@ -72,7 +78,7 @@ const ArtUpload: React.FC<ArtUploadProps> = ({
     setError(null);
     setBusy(true);
     try {
-      const image = await resizeToCover(file);
+      const image = await resizeToCover(file, keepShape);
       const response = await fetch('/api/library/art', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -108,19 +114,25 @@ const ArtUpload: React.FC<ArtUploadProps> = ({
 
       <div className={styles.artRow}>
         {currentArt ? (
-          <img className={styles.artPreview} src={currentArt} alt="Current cover art" />
+          <img
+            className={`${styles.artPreview} ${keepShape ? styles.wholeCover : ''}`}
+            src={currentArt} alt="Current cover art" />
         ) : (
           <span className={styles.artPreview} />
         )}
 
         <div className={styles.artSide}>
-          <p className={styles.artSpec}>
-            {ART_WIDTH} × {ART_HEIGHT}, 2:3 portrait
-          </p>
-          <p className={styles.artHint}>
-            Anything else is scaled to fill and centre-cropped, so a wide image loses its sides.
-            JPEG, PNG or WebP.
-          </p>
+          {!keepShape && (
+            <>
+              <p className={styles.artSpec}>
+                {ART_WIDTH} × {ART_HEIGHT}, 2:3 portrait
+              </p>
+              <p className={styles.artHint}>
+                Anything else is scaled to fill and centre-cropped, so a wide image loses its
+                sides. JPEG, PNG or WebP.
+              </p>
+            </>
+          )}
 
           <div className={styles.artButtons}>
             <button
