@@ -108,6 +108,20 @@
     transition: 0.1s;
   }
 
+  /* Laid over the page so centered content underneath stays centered, and only
+     the link itself takes clicks. */
+  .backBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .backBar #backButton {
+    pointer-events: auto;
+  }
+
   #backButton:hover {
     transform: translateX(-3px);
     transition: 0.1s;

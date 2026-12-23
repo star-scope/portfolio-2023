@@ -9,6 +9,7 @@ import styles from "../pages/work.module.css";
 
 // Components
 import BackButtonHeader from '../src/components/nav/backHeader'
+import { BackButtonBar } from '../src/components/nav/backButton'
 import WorkCard from "../src/components/cards/workCard";
 
 import { WORK_COOKIE_NAME, isValidWorkAccessToken } from '../src/lib/workAuth';
@@ -99,6 +100,7 @@ const Work: React.FC<WorkProps> = ({ initialHasAccess, initialItems }) => {
         <Head>
           <title>Caleb Faulkner - Work</title>
         </Head>
+        <BackButtonBar />
         <img id="logo" src="/images/Logo.png" alt="Logo" />
         <h1 id="section1">PLEASE ENTER PASSWORD</h1>
         <form className={styles.form} onSubmit={handlePasswordSubmit}>
