@@ -1,6 +1,5 @@
 import { google, drive_v3 } from 'googleapis';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { GaxiosResponse } from 'gaxios';
 
 const drive = google.drive('v3');
 
@@ -33,7 +32,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let pageToken: string | null = null;
 
     do {
-      const response: GaxiosResponse<drive_v3.Schema$FileList> = await drive.files.list({
+      const response: { data: drive_v3.Schema$FileList } = await drive.files.list({
         q: `'${folderId}' in parents and mimeType contains 'image/'`,
         fields: 'nextPageToken, files(id, name, thumbnailLink)',
         pageToken: pageToken || undefined,
