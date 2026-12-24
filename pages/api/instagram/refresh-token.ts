@@ -1,5 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getStoredAccessToken, refreshLongLivedToken, setStoredAccessToken } from '../../../src/lib/instagram';
+import {
+  getStoredAccessToken,
+  refreshLongLivedToken,
+  rememberOwnerFromToken,
+  setStoredAccessToken,
+} from '../../../src/lib/instagram';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -14,6 +19,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const refreshedToken = await refreshLongLivedToken(token);
     await setStoredAccessToken(refreshedToken);
+
+    // Note whose account this is, so reconnects stay locked to it even if the token lapses.
+    // A failure here must not fail the refresh itself.
+    try {
+      await rememberOwnerFromToken(refreshedToken);
+    } catch (ownerError) {
+      console.error('Could not record the Instagram owner:', ownerError);
+    }
 
     res.status(200).json({ success: true });
   } catch (error) {

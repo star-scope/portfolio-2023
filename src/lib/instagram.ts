@@ -53,6 +53,91 @@ export async function setStoredAccessToken(token: string): Promise<void> {
   await getRedis().set(TOKEN_KEY, token);
 }
 
+// The one Instagram account allowed to feed /photography. Without this check, anyone who
+// signed in through /api/instagram/authorize would have their token saved in place of ours.
+// Stored as {"id": "..."} rather than a bare string: the Redis client turns a stored
+// all-digit string back into a number, and Instagram ids are too long for that to be exact.
+const OWNER_KEY = 'instagram:owner_user_id';
+
+interface InstagramAccount {
+  id: string;
+  user_id?: string;
+}
+
+export async function fetchInstagramAccount(token: string): Promise<InstagramAccount> {
+  const params = new URLSearchParams({ fields: 'id,user_id', access_token: token });
+  const response = await fetch(`https://graph.instagram.com/me?${params}`);
+
+  if (!response.ok) {
+    throw new Error(`Failed to look up the Instagram account: ${await response.text()}`);
+  }
+
+  const data = await response.json();
+  return { id: String(data.id), user_id: data.user_id != null ? String(data.user_id) : undefined };
+}
+
+function accountKey(account: InstagramAccount): string {
+  return account.user_id ?? account.id;
+}
+
+function sameAccount(allowedId: string, account: InstagramAccount): boolean {
+  return allowedId === account.id || allowedId === account.user_id;
+}
+
+// Remembers which account the saved token belongs to, so the owner stays known even if the
+// token itself later expires. Safe to call repeatedly; it only writes the first time.
+export async function rememberOwnerFromToken(token: string): Promise<string> {
+  const ownerId = accountKey(await fetchInstagramAccount(token));
+  await getRedis().set(OWNER_KEY, { id: ownerId }, { nx: true });
+  return ownerId;
+}
+
+// Who may connect, in order: INSTAGRAM_ALLOWED_USER_ID if set, the owner remembered in
+// Redis, or the account behind the token that is saved right now. Null means none of
+// those is available, and the caller should refuse rather than guess.
+async function getAllowedOwnerId(): Promise<string | null> {
+  const fromEnv = process.env.INSTAGRAM_ALLOWED_USER_ID?.trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+
+  const remembered = await getRedis().get<{ id?: string }>(OWNER_KEY);
+  if (remembered?.id) {
+    return remembered.id;
+  }
+
+  const currentToken = await getStoredAccessToken();
+  if (!currentToken) {
+    return null;
+  }
+
+  try {
+    return await rememberOwnerFromToken(currentToken);
+  } catch {
+    return null;
+  }
+}
+
+export type ConnectResult = 'saved' | 'wrong-account' | 'owner-unknown';
+
+// Saves a newly authorized token only when it belongs to the site owner's account.
+// Any other account is turned away and the saved token is left exactly as it was.
+export async function saveTokenIfOwner(token: string): Promise<ConnectResult> {
+  const allowedId = await getAllowedOwnerId();
+  if (!allowedId) {
+    return 'owner-unknown';
+  }
+
+  const account = await fetchInstagramAccount(token);
+  if (!sameAccount(allowedId, account)) {
+    return 'wrong-account';
+  }
+
+  await setStoredAccessToken(token);
+  await getRedis().set(OWNER_KEY, { id: allowedId }, { nx: true });
+  return 'saved';
+}
+
 export async function exchangeCodeForShortLivedToken(code: string): Promise<string> {
   const appId = process.env.INSTAGRAM_APP_ID;
   const appSecret = process.env.INSTAGRAM_APP_SECRET;

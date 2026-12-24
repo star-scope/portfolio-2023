@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import {
   exchangeCodeForShortLivedToken,
   exchangeForLongLivedToken,
-  setStoredAccessToken,
+  saveTokenIfOwner,
 } from '../../../src/lib/instagram';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -26,7 +26,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const cleanCode = code.replace(/#_$/, '');
     const shortLivedToken = await exchangeCodeForShortLivedToken(cleanCode);
     const longLivedToken = await exchangeForLongLivedToken(shortLivedToken);
-    await setStoredAccessToken(longLivedToken);
+    const result = await saveTokenIfOwner(longLivedToken);
+
+    if (result === 'wrong-account') {
+      return res.status(403).send('This Instagram account is not allowed to connect to this site.');
+    }
+    if (result === 'owner-unknown') {
+      return res
+        .status(403)
+        .send('Instagram was not connected: set INSTAGRAM_ALLOWED_USER_ID so the site knows which account to accept.');
+    }
 
     res.status(200).send('Instagram connected successfully. You can close this tab — /photography is ready to go.');
   } catch (err) {
